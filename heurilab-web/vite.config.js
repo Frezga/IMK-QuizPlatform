@@ -10,4 +10,19 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('@supabase')) return 'supabase-vendor'
+          if (id.includes('motion-v') || id.includes('framer-motion') || id.includes('motion-dom')) {
+            return 'motion-vendor'
+          }
+          if (id.includes('lucide-vue-next')) return 'icons-vendor'
+          if (id.includes('vue') || id.includes('@vue')) return 'vue-vendor'
+        },
+      },
+    },
+  },
 })

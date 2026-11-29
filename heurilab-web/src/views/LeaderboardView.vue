@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Award,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-vue-next'
 import { BADGES_CATALOG, HEURISTICS_DATA } from '@/data/missionsData'
 import { useGameSession } from '@/composables/useGameSession'
+import ProgressBar from '@/components/ui/ProgressBar.vue'
 
 const router = useRouter()
 const {
@@ -28,6 +29,8 @@ const {
 
 const leaderboardRows = ref([])
 const isLoadingLeaderboard = ref(true)
+
+const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1)
 
 const badgeIcons = {
   SearchCheck,
@@ -65,30 +68,36 @@ function goToRecommendedMission() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-    <!-- Header Halaman -->
-    <div class="flex flex-col gap-4 border-b border-[#E4E4E7] pb-6 sm:flex-row sm:items-end sm:justify-between">
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+    <!-- Header Halaman & Ringkasan Metrik -->
+    <div class="flex flex-col gap-5 border-b border-[#E5E5E0] pb-7 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <p class="font-mono-tabular text-xs font-medium uppercase tracking-wider text-[#71717A]">
-          RINGKASAN CAPAIAN
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#526B58]">
+          LAPORAN PENCAPAIAN &amp; PERINGKAT
         </p>
-        <h1 class="mt-1 text-2xl font-semibold tracking-tight text-[#18181B]">
-          Progres Penguasaan & Papan Peringkat
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-[#20211F] sm:text-3xl">
+          Progres Penguasaan &amp; Papan Peringkat
         </h1>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-xs">
-          <span class="text-[#71717A]">Total Poin Anda: </span>
-          <strong class="font-mono-tabular text-sm font-semibold text-[#18181B]">
+      <div class="grid grid-cols-3 divide-x divide-[#E5E5E0] rounded-lg border border-[#E5E5E0] bg-[#FFFFFF]">
+        <div class="px-4 py-2.5">
+          <p class="text-[11px] font-medium text-[#777873]">Total XP</p>
+          <p class="mt-0.5 text-base font-bold text-[#526B58] tabular-nums">
             {{ totalScore }}
-          </strong>
+          </p>
         </div>
-        <div class="rounded-lg border border-[#E4E4E7] bg-white px-4 py-2 text-xs">
-          <span class="text-[#71717A]">Materi Dikuasai: </span>
-          <strong class="font-mono-tabular text-sm font-semibold text-[#18181B]">
+        <div class="px-4 py-2.5">
+          <p class="text-[11px] font-medium text-[#777873]">Level</p>
+          <p class="mt-0.5 text-base font-bold text-[#20211F] tabular-nums">
+            Lv.{{ currentLevel }}
+          </p>
+        </div>
+        <div class="px-4 py-2.5">
+          <p class="text-[11px] font-medium text-[#777873]">Dikuasai</p>
+          <p class="mt-0.5 text-base font-bold text-[#20211F] tabular-nums">
             {{ completedCount }}/10
-          </strong>
+          </p>
         </div>
       </div>
     </div>
@@ -98,49 +107,47 @@ function goToRecommendedMission() {
       <!-- Kolom Kiri -->
       <div class="space-y-6 lg:col-span-5">
         <!-- Progres Penguasaan 10 Heuristik -->
-        <section class="rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] p-5">
-          <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-3.5">
-            <h2 class="text-sm font-semibold text-[#18181B]">
+        <section class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-5">
+          <div class="flex items-center justify-between border-b border-[#E5E5E0] pb-3.5">
+            <h2 class="text-sm font-bold text-[#20211F]">
               Progres Penguasaan 10 Heuristik
             </h2>
-            <span class="font-mono-tabular text-xs text-[#71717A]">0%–100%</span>
+            <span class="text-xs font-medium text-[#777873] tabular-nums">0%–100%</span>
           </div>
 
-          <div class="mt-4 space-y-3">
+          <div class="mt-4 divide-y divide-[#E5E5E0]">
             <div
               v-for="item in HEURISTICS_DATA"
               :key="item.number"
-              class="rounded-lg border border-[#E4E4E7] bg-white p-2.5"
+              class="py-3 first:pt-0 last:pb-0"
             >
               <div class="flex items-center justify-between gap-2 text-xs">
                 <div class="flex min-w-0 items-center gap-2">
-                  <span class="font-mono-tabular font-semibold text-[#18181B]">
+                  <span class="font-bold text-[#526B58] tabular-nums">
                     #{{ item.number }}
                   </span>
-                  <span class="truncate font-medium text-[#18181B]">
+                  <span class="truncate font-medium text-[#20211F]">
                     {{ item.title }}
                   </span>
                 </div>
-                <span class="font-mono-tabular shrink-0 font-semibold text-[#18181B]">
+                <span class="shrink-0 font-bold text-[#20211F] tabular-nums">
                   {{ heuristicMasteryMap[item.missionCode] ?? 0 }}%
                 </span>
               </div>
 
-              <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E4E4E7]">
-                <div
-                  class="h-full rounded-full bg-[#18181B] transition-[width] duration-300"
-                  :style="{ width: `${heuristicMasteryMap[item.missionCode] ?? 0}%` }"
-                ></div>
-              </div>
+              <ProgressBar
+                class="mt-2"
+                :value="heuristicMasteryMap[item.missionCode] ?? 0"
+              />
             </div>
           </div>
         </section>
 
-        <!-- Badges Pencapaian (6 Slot) -->
-        <section class="rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] p-5">
-          <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-3.5">
-            <h2 class="text-sm font-semibold text-[#18181B]">Badges Pencapaian</h2>
-            <span class="font-mono-tabular text-xs text-[#71717A]">
+        <!-- Badges Pencapaian (6 Slot Minimalis Geometris) -->
+        <section class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-5">
+          <div class="flex items-center justify-between border-b border-[#E5E5E0] pb-3.5">
+            <h2 class="text-sm font-bold text-[#20211F]">Badges Pencapaian</h2>
+            <span class="text-xs font-semibold text-[#526B58] tabular-nums">
               {{ userBadges.length }}/{{ BADGES_CATALOG.length }} Terbuka
             </span>
           </div>
@@ -149,20 +156,20 @@ function goToRecommendedMission() {
             <div
               v-for="badge in BADGES_CATALOG"
               :key="badge.id"
-              class="flex flex-col justify-between rounded-lg border p-3 transition-colors"
+              class="flex flex-col justify-between rounded-md border p-3 transition-colors"
               :class="
                 isBadgeUnlocked(badge.id)
-                  ? 'border-[#18181B] bg-[#FFFFFF]'
-                  : 'border-dashed border-[#E4E4E7] bg-[#F4F4F5] opacity-75'
+                  ? 'border-[#526B58]/40 bg-[#FFFFFF]'
+                  : 'border-dashed border-[#E5E5E0] bg-[#F7F7F4] opacity-75'
               "
             >
               <div class="flex items-center justify-between">
                 <span
-                  class="flex h-8 w-8 items-center justify-center rounded-md border"
+                  class="flex h-8 w-8 items-center justify-center rounded border"
                   :class="
                     isBadgeUnlocked(badge.id)
-                      ? 'border-[#18181B] bg-[#18181B] text-white'
-                      : 'border-[#E4E4E7] bg-white text-[#71717A]'
+                      ? 'border-[#526B58] bg-[#526B58] text-white'
+                      : 'border-[#E5E5E0] bg-[#FFFFFF] text-[#777873]'
                   "
                 >
                   <component
@@ -174,10 +181,10 @@ function goToRecommendedMission() {
               </div>
 
               <div class="mt-3">
-                <p class="text-xs font-semibold text-[#18181B]">
+                <p class="text-xs font-bold text-[#20211F]">
                   {{ badge.name }}
                 </p>
-                <p class="mt-1 text-[11px] leading-snug text-[#71717A]">
+                <p class="mt-1 text-[11px] leading-snug text-[#777873]">
                   {{ isBadgeUnlocked(badge.id) ? badge.description : badge.unlockHint }}
                 </p>
               </div>
@@ -189,57 +196,68 @@ function goToRecommendedMission() {
       <!-- Kolom Kanan -->
       <div class="space-y-6 lg:col-span-7">
         <!-- Leaderboard Kelas IMK -->
-        <section class="overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#FFFFFF]">
-          <div class="flex items-center justify-between border-b border-[#E4E4E7] px-5 py-4">
+        <section class="overflow-hidden rounded-lg border border-[#E5E5E0] bg-[#FFFFFF]">
+          <div class="flex items-center justify-between border-b border-[#E5E5E0] px-5 py-4">
             <div class="flex items-center gap-2">
-              <Trophy class="h-4 w-4 text-[#18181B]" :stroke-width="1.75" />
-              <h2 class="text-sm font-semibold text-[#18181B]">Leaderboard Kelas IMK</h2>
+              <Trophy class="h-4 w-4 text-[#526B58]" :stroke-width="1.75" />
+              <h2 class="text-sm font-bold text-[#20211F]">Leaderboard Kelas IMK</h2>
             </div>
-            <span class="text-xs text-[#71717A]">Urutan Poin Tertinggi</span>
+            <span class="text-xs text-[#777873]">Urutan XP Tertinggi</span>
           </div>
 
-          <div v-if="isLoadingLeaderboard" class="p-6 text-center text-xs text-[#71717A]">
+          <div v-if="isLoadingLeaderboard" class="p-6 text-center text-xs text-[#777873]">
             Memuat data peringkat kelas...
           </div>
 
           <div v-else class="overflow-x-auto">
             <table class="w-full border-collapse text-left text-sm">
               <thead>
-                <tr class="border-b border-[#E4E4E7] bg-[#F4F4F5] text-xs font-medium text-[#71717A]">
+                <tr class="border-b border-[#E5E5E0] bg-[#F7F7F4] text-xs font-semibold text-[#777873]">
                   <th class="px-5 py-3">Peringkat</th>
                   <th class="px-5 py-3">Nama mahasiswa</th>
                   <th class="px-5 py-3 text-right">Kuasai %</th>
-                  <th class="px-5 py-3 text-right">Total poin</th>
+                  <th class="px-5 py-3 text-right">Total XP</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-[#E4E4E7]">
+              <tbody class="divide-y divide-[#E5E5E0]">
                 <tr
                   v-for="row in leaderboardRows"
                   :key="row.id"
                   :class="
                     row.isCurrentUser
-                      ? 'bg-[#F4F4F5] font-semibold'
-                      : 'bg-white hover:bg-[#FAFAFA]'
+                      ? 'bg-[#EAE6DA]/55 font-semibold'
+                      : 'bg-[#FFFFFF] hover:bg-[#F7F7F4]'
                   "
                 >
-                  <td class="font-mono-tabular px-5 py-3.5 text-xs text-[#18181B]">
-                    #{{ row.rank }}
+                  <td class="px-5 py-3.5 text-xs tabular-nums">
+                    <span
+                      class="inline-flex h-6 min-w-6 items-center justify-center rounded px-1.5 font-bold"
+                      :class="
+                        row.rank === 1
+                          ? 'bg-[#526B58] text-white'
+                          : row.rank <= 3
+                            ? 'bg-[#EAE6DA] text-[#20211F]'
+                            : 'text-[#777873]'
+                      "
+                    >
+                      #{{ row.rank }}
+                    </span>
                   </td>
-                  <td class="px-5 py-3.5 text-sm text-[#18181B]">
+                  <td class="px-5 py-3.5 text-sm text-[#20211F]">
                     <div class="flex items-center gap-2">
                       <span>{{ row.name }}</span>
                       <span
                         v-if="row.isCurrentUser"
-                        class="rounded bg-[#18181B] px-1.5 py-0.5 text-[10px] font-medium text-white"
+                        class="rounded bg-[#526B58] px-1.5 py-0.5 text-[10px] font-semibold text-white"
                       >
                         Anda
                       </span>
                     </div>
                   </td>
-                  <td class="font-mono-tabular px-5 py-3.5 text-right text-xs text-[#71717A]">
+                  <td class="px-5 py-3.5 text-right text-xs text-[#777873] tabular-nums">
                     {{ row.masteryPercent }}%
                   </td>
-                  <td class="font-mono-tabular px-5 py-3.5 text-right text-sm font-semibold text-[#18181B]">
+                  <td class="px-5 py-3.5 text-right text-sm font-bold text-[#20211F] tabular-nums">
                     {{ row.total_score }}
                   </td>
                 </tr>
@@ -249,27 +267,27 @@ function goToRecommendedMission() {
         </section>
 
         <!-- Kartu Rekomendasi Latihan Berikutnya -->
-        <section class="rounded-xl border-2 border-[#18181B] bg-[#FFFFFF] p-6">
+        <section class="rounded-lg border border-[#526B58]/40 bg-[#EAE6DA]/55 p-6">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p class="font-mono-tabular text-xs font-semibold uppercase tracking-wider text-[#71717A]">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
                 LATIHAN BERIKUTNYA
               </p>
-              <h2 class="mt-1.5 text-lg font-semibold text-[#18181B]">
+              <h2 class="mt-1.5 text-lg font-bold text-[#20211F]">
                 #{{ recommendedNextHeuristic.number }} · {{ recommendedNextHeuristic.title }}
               </h2>
-              <p class="mt-1 text-sm text-[#71717A]">
+              <p class="mt-1 text-sm leading-relaxed text-[#777873]">
                 {{
                   completedCount >= 10
                     ? 'Seluruh 10 heuristik telah Anda kuasai. Ulangi studi kasus mana saja untuk memantapkan pemahaman.'
-                    : `Penguasaan prinsip ini masih ${heuristicMasteryMap[recommendedNextHeuristic.missionCode] ?? 0}%. Selesaikan simulasinya untuk menambah +100 poin.`
+                    : `Penguasaan prinsip ini masih ${heuristicMasteryMap[recommendedNextHeuristic.missionCode] ?? 0}%. Selesaikan simulasinya untuk menambah +100 XP.`
                 }}
               </p>
             </div>
 
             <button
               type="button"
-              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#18181B] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444]"
               @click="goToRecommendedMission"
             >
               <span>Mulai Latihan Ini</span>
@@ -278,8 +296,8 @@ function goToRecommendedMission() {
           </div>
         </section>
 
-        <p v-if="currentUser" class="text-xs text-[#71717A]">
-          Masuk sebagai tamu <strong class="text-[#18181B]">{{ currentUser.name }}</strong> · Progres otomatis tersimpan.
+        <p v-if="currentUser" class="text-xs text-[#777873]">
+          Masuk sebagai <strong class="text-[#20211F]">{{ currentUser.name }}</strong> · Progres otomatis tersimpan ke akun Anda.
         </p>
       </div>
     </div>
