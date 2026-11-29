@@ -17,7 +17,15 @@ import {
 import { MISSIONS_DATA, getMissionsByTopic } from '@/data/missionsData'
 import { useGameSession } from '@/composables/useGameSession'
 import EpCartCheckout from '@/components/simulations/error-prevention/EpCartCheckout.vue'
+import EpFlightBooking from '@/components/simulations/error-prevention/EpFlightBooking.vue'
+import EpCloudDeploy from '@/components/simulations/error-prevention/EpCloudDeploy.vue'
+import EpBankTransfer from '@/components/simulations/error-prevention/EpBankTransfer.vue'
+import EpEmailComposer from '@/components/simulations/error-prevention/EpEmailComposer.vue'
 import RrIconNav from '@/components/simulations/recognition-recall/RrIconNav.vue'
+import RrPasswordForm from '@/components/simulations/recognition-recall/RrPasswordForm.vue'
+import RrAnalyticsFilter from '@/components/simulations/recognition-recall/RrAnalyticsFilter.vue'
+import RrPhotoStudio from '@/components/simulations/recognition-recall/RrPhotoStudio.vue'
+import RrWizardCheckout from '@/components/simulations/recognition-recall/RrWizardCheckout.vue'
 import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
 import FeedbackModal from '@/components/common/FeedbackModal.vue'
 
@@ -57,7 +65,15 @@ const feedbackData = ref({
 
 const simulationComponents = {
   EpCartCheckout,
+  EpFlightBooking,
+  EpCloudDeploy,
+  EpBankTransfer,
+  EpEmailComposer,
   RrIconNav,
+  RrPasswordForm,
+  RrAnalyticsFilter,
+  RrPhotoStudio,
+  RrWizardCheckout,
 }
 
 const topicMissions = computed(() => getMissionsByTopic(activeTopicNumber.value))

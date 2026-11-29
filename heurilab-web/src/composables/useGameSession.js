@@ -3,6 +3,7 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import {
   BADGES_CATALOG,
   HEURISTICS_DATA,
+  MISSIONS_DATA,
   SAMPLE_LEADERBOARD_USERS,
   getMissionsByTopic,
 } from '@/data/missionsData'
@@ -554,7 +555,8 @@ export function useGameSession() {
     return merged
       .sort((a, b) => b.total_score - a.total_score)
       .map((entry, index) => {
-        const estimatedMastery = Math.min(100, Math.round((entry.total_score / 1000) * 100))
+        const maxTotalScore = Math.max(100, MISSIONS_DATA.length * 100)
+        const estimatedMastery = Math.min(100, Math.round((entry.total_score / maxTotalScore) * 100))
         const isCurrentUser = Boolean(activeId && entry.id === activeId)
         const masteryPercent = isCurrentUser
           ? Math.round((completedCount.value / 10) * 100)

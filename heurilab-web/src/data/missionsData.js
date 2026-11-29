@@ -212,10 +212,11 @@ export const BADGES_CATALOG = [
   {
     id: 'error_preventer',
     name: 'Error Preventer',
-    description: 'Menguasai simulasi #05 Error Prevention secara tepat.',
-    unlockHint: 'Tuntaskan Misi #05',
+    description: 'Menuntaskan seluruh 5 skenario simulasi #05 Error Prevention.',
+    unlockHint: 'Tuntaskan 5/5 Misi #05',
     icon: 'ShieldAlert',
-    checkUnlocked: ({ completedCodes }) => completedCodes.includes('H5_01'),
+    checkUnlocked: ({ completedCodes }) =>
+      ['H5_01', 'H5_02', 'H5_03', 'H5_04', 'H5_05'].every((code) => completedCodes.includes(code)),
   },
   {
     id: 'top_reviewer',
@@ -228,10 +229,11 @@ export const BADGES_CATALOG = [
   {
     id: 'memory_architect',
     name: 'Memory Architect',
-    description: 'Menguasai simulasi #06 Recognition Rather than Recall.',
-    unlockHint: 'Tuntaskan Misi #06',
+    description: 'Menuntaskan seluruh 5 skenario #06 Recognition Rather than Recall.',
+    unlockHint: 'Tuntaskan 5/5 Misi #06',
     icon: 'Eye',
-    checkUnlocked: ({ completedCodes }) => completedCodes.includes('H6_01'),
+    checkUnlocked: ({ completedCodes }) =>
+      ['H6_01', 'H6_02', 'H6_03', 'H6_04', 'H6_05'].every((code) => completedCodes.includes(code)),
   },
   {
     id: 'sharp_evaluator',
@@ -246,9 +248,12 @@ export const BADGES_CATALOG = [
     id: 'heuristic_master',
     name: 'Heuristic Master',
     description: 'Menuntaskan seluruh 10 Usability Heuristics dengan skor 100%.',
-    unlockHint: 'Selesaikan 10/10 misi',
+    unlockHint: 'Selesaikan 10/10 materi',
     icon: 'Crown',
-    checkUnlocked: ({ completedCodes }) => completedCodes.length >= 10,
+    checkUnlocked: ({ completedCodes }) =>
+      HEURISTICS_DATA.every((h) =>
+        getMissionsByTopic(h.number).every((m) => completedCodes.includes(m.missionCode))
+      ),
   },
 ]
 
@@ -265,7 +270,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: 'EpCartCheckout',
     title: 'Keranjang Belanja E-Commerce',
     instruction:
-      'Cobalah ubah jumlah barang lalu klik tombol "Hapus Item" pada produk Headphone Wireless di keranjang belanja. Amati perilaku antarmuka, lalu masuk ke Mode Tandai Elemen untuk menandai cacat desain paling kritis.',
+      'Simulasikan proses berbelanja di toko ini: ubah jumlah barang, coba kode promo, hapus salah satu produk, atau lanjutkan ke pembayaran. Setelah mencoba alurnya, masuk ke Mode Tandai Elemen dan tandai bagian yang paling bermasalah.',
     correctElementId: 'delete-item-btn',
     correctReasonId: 'r_h5_no_confirm',
     reasonOptions: [
@@ -292,6 +297,142 @@ export const INTERACTIVE_MISSIONS = [
       'Tambahkan modal konfirmasi sebelum menghapus (misalnya: "Yakin ingin menghapus Headphone Wireless dari keranjang?" dengan tombol Batal dan Hapus), atau sediakan toast notifikasi "Item dihapus · Urungkan" selama beberapa detik.',
   },
   {
+    missionCode: 'H5_02',
+    heuristicNumber: '05',
+    heuristicTitle: 'Error Prevention',
+    quizType: 'interactive',
+    componentKey: 'EpFlightBooking',
+    title: 'Pemesanan Tiket Pesawat Pulang-Pergi',
+    instruction:
+      'Cobalah cari tiket pesawat pulang-pergi di SkyPass Travel dengan mengatur rute, jadwal penerbangan, jumlah penumpang, dan opsi bagasi. Amati hasil interaksinya, lalu tandai komponen antarmuka yang bermasalah.',
+    correctElementId: 'date-picker-group',
+    correctReasonId: 'r_h5_invalid_date',
+    reasonOptions: [
+      {
+        id: 'r_h5_invalid_date',
+        label: 'Pemilih tanggal tidak menonaktifkan tanggal pulang yang lebih awal dari tanggal berangkat sehingga jadwal invalid tetap terkirim.',
+      },
+      {
+        id: 'r_h5_swap_icon',
+        label: 'Tombol tukar kota asal dan tujuan tidak memiliki animasi putar 360 derajat.',
+      },
+      {
+        id: 'r_h5_baggage_price',
+        label: 'Opsi bagasi 20 kg tidak menampilkan warna latar merah terang.',
+      },
+    ],
+    wrongElementHint:
+      'Periksa bagian pemilihan jadwal perjalanan yang membiarkan pengguna memilih tanggal kepulangan lebih awal daripada tanggal berangkat.',
+    wrongReasonHint:
+      'Elemen kalender sudah tepat. Fokus pada ketiadaan pembatas/validasi input sebelum pengguna menekan tombol pencarian.',
+    violatedTheory:
+      'Error Prevention (#05) menekankan penerapan constraints (batasan antarmuka) agar pengguna tidak mungkin memilih input yang mustahil secara logis, seperti tanggal pulang sebelum tanggal berangkat atau tanggal masa lampau.',
+    designRecommendation:
+      'Atur atribut batas minimum (min) pada pemilih tanggal pulang sesuai tanggal berangkat yang dipilih, dan nonaktifkan tanggal sebelum hari ini.',
+  },
+  {
+    missionCode: 'H5_03',
+    heuristicNumber: '05',
+    heuristicTitle: 'Error Prevention',
+    quizType: 'interactive',
+    componentKey: 'EpCloudDeploy',
+    title: 'Konsol Infrastruktur Database Cloud',
+    instruction:
+      'Anda sedang mengelola server produksi di VeloCloud Console. Coba eksplorasi pergantian environment, pengaturan backup, serta tombol kontrol layanan di panel bawah, lalu tandai elemen yang memiliki cacat desain paling berisiko.',
+    correctElementId: 'danger-wipe-btn',
+    correctReasonId: 'r_h5_one_click_wipe',
+    reasonOptions: [
+      {
+        id: 'r_h5_one_click_wipe',
+        label: 'Aksi destruktif penghapusan database produksi langsung berjalan dalam 1 klik tanpa dialog konfirmasi ketik ulang nama cluster.',
+      },
+      {
+        id: 'r_h5_dark_theme',
+        label: 'Konsol menggunakan latar belakang gelap yang membuat metrik angka kurang mencolok.',
+      },
+      {
+        id: 'r_h5_missing_logo',
+        label: 'Status snapshot terakhir hanya ditulis dengan teks "2 jam lalu" tanpa ikon kalender.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan tombol berbahaya di panel aksi bawah yang langsung melenyapkan ratusan ribu baris data produksi dalam sekejap.',
+    wrongReasonHint:
+      'Tombol target sudah benar. Pilih alasan mengenai tidak adanya pengaman ganda pada tindakan permanen berisiko tinggi.',
+    violatedTheory:
+      'Error Prevention (#05) mewajibkan proteksi ekstra sebelum aksi destruktif permanen dijalankan, apalagi bila diletakkan bersebelahan dengan tombol operasional rutin seperti Restart.',
+    designRecommendation:
+      'Jauhkan tombol destruktif ke bagian Danger Zone terpisah dan wajibkan konfirmasi eksplisit (misalnya mengetik nama database "prod-primary-db") sebelum penghapusan dieksekusi.',
+  },
+  {
+    missionCode: 'H5_04',
+    heuristicNumber: '05',
+    heuristicTitle: 'Error Prevention',
+    quizType: 'interactive',
+    componentKey: 'EpBankTransfer',
+    title: 'Formulir Transfer Dana Internet Banking',
+    instruction:
+      'Cobalah lakukan transfer dana di portal SakuBank: pilih rekening tujuan, isi atau periksa nominal transfer serta catatan transaksi, lalu proses pengiriman. Temukan bagian antarmuka yang bermasalah pada Mode Tandai Elemen.',
+    correctElementId: 'instant-transfer-btn',
+    correctReasonId: 'r_h5_no_review_limit',
+    reasonOptions: [
+      {
+        id: 'r_h5_no_review_limit',
+        label: 'Mengirim dana secara permanen dalam 1 klik tanpa halaman tinjau konfirmasi penerima maupun pencegahan nominal melebihi saldo.',
+      },
+      {
+        id: 'r_h5_green_card',
+        label: 'Kartu saldo utama menggunakan gradasi warna hijau tua yang terlalu kontras.',
+      },
+      {
+        id: 'r_h5_three_recipients',
+        label: 'Daftar rekening tujuan hanya menampilkan 3 kontak tersimpan.',
+      },
+    ],
+    wrongElementHint:
+      'Amati tombol eksekusi transaksi yang langsung memotong saldo hingga minus tanpa langkah verifikasi apa pun.',
+    wrongReasonHint:
+      'Tombol kirim sudah benar. Identifikasi bahaya utama saat transaksi uang langsung diproses tanpa layar konfirmasi.',
+    violatedTheory:
+      'Pada sistem finansial berisiko tinggi, Error Prevention (#05) menuntut adanya langkah peninjauan ulang (review screen), format pemisah ribuan yang jelas, serta pemblokiran tombol kirim jika saldo tidak mencukupi.',
+    designRecommendation:
+      'Nonaktifkan tombol kirim saat nominal melebihi saldo, format angka dengan pemisah titik ribuan otomatis, dan tampilkan modal ringkasan konfirmasi + verifikasi PIN sebelum dana dikirim.',
+  },
+  {
+    missionCode: 'H5_05',
+    heuristicNumber: '05',
+    heuristicTitle: 'Error Prevention',
+    quizType: 'interactive',
+    componentKey: 'EpEmailComposer',
+    title: 'Pengiriman Email Massal Berlampiran',
+    instruction:
+      'Tinjau draf email pada MailBox Pro beserta penerima, isi pesan, dan status lampirannya, lalu coba kirimkan pesan tersebut. Setelah melihat hasilnya, tandai komponen yang bermasalah.',
+    correctElementId: 'send-mail-btn',
+    correctReasonId: 'r_h5_missing_attach',
+    reasonOptions: [
+      {
+        id: 'r_h5_missing_attach',
+        label: 'Sistem langsung mengirim email ke 45 orang tanpa peringatan lupa lampiran padahal teks menyebut kata "Terlampir" dan tanpa opsi Undo Send.',
+      },
+      {
+        id: 'r_h5_no_cc_field',
+        label: 'Kolom penerima tidak memisahkan input CC dan BCC menjadi dua baris berbeda.',
+      },
+      {
+        id: 'r_h5_toolbar_icons',
+        label: 'Bilah format teks hanya memuat ikon Bold, Italic, dan List.',
+      },
+    ],
+    wrongElementHint:
+      'Periksa tombol aksi utama yang langsung menyebarkan email keliru kepada 45 penerima tanpa penjagaan.',
+    wrongReasonHint:
+      'Tombol kirim sudah tepat. Fokus pada absennya deteksi lampiran yang terlupa dan jeda pembatalan.',
+    violatedTheory:
+      'Error Prevention (#05) membantu mengantisipasi kelupaan manusiawi (slips), seperti mengirim pesan yang menjanjikan lampiran namun berkasnya belum diunggah, serta mencegah salah kirim massal.',
+    designRecommendation:
+      'Deteksi kata kunci seperti "terlampir/lampiran" saat 0 berkas terunggah dan tampilkan dialog pengingat, serta berikan jeda "Urungkan Pengiriman (Undo)" selama 5–10 detik.',
+  },
+  {
     missionCode: 'H6_01',
     heuristicNumber: '06',
     heuristicTitle: 'Recognition Rather than Recall',
@@ -299,7 +440,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: 'RrIconNav',
     title: 'Bilah Alat Workspace Dokumen',
     instruction:
-      'Amati bilah alat (toolbar) di bagian atas editor dokumen ini. Cobalah pahami fungsi tiap tombol aksi cepat, lalu tandai elemen yang memaksa pengguna menebak dan mengingat arti simbol tanpa bantuan label.',
+      'Eksplorasi ruang kerja editor DocsCraft di bawah ini: coba gunakan pencarian, tombol simpan, dan tombol kontrol di bagian atas. Tandai elemen antarmuka yang menurut Anda melanggar prinsip desain.',
     correctElementId: 'icon-only-toolbar',
     correctReasonId: 'r_h6_abstract_icons',
     reasonOptions: [
@@ -323,7 +464,143 @@ export const INTERACTIVE_MISSIONS = [
     violatedTheory:
       'Recognition Rather than Recall (#06) menekankan bahwa pengguna seharusnya mengenali fungsi langsung dari tampilan yang terlihat, bukan dipaksa mengingat arti ikon abstrak dari pengalaman sebelumnya.',
     designRecommendation:
-      'Sertakan label teks singkat di samping ikon utama atau tampilkan tooltip deskriptif saat kursor diarahkan (serta teks aria-label yang jelas) agar fungsi setiap alat langsung dikenali.',
+      'Sertakan label teks singkat di samping ikon utama atau tampilkan tooltip deskriptif saat kursor diarahkan agar fungsi setiap alat langsung dikenali.',
+  },
+  {
+    missionCode: 'H6_02',
+    heuristicNumber: '06',
+    heuristicTitle: 'Recognition Rather than Recall',
+    quizType: 'interactive',
+    componentKey: 'RrPasswordForm',
+    title: 'Formulir Keamanan Kata Sandi',
+    instruction:
+      'Cobalah selesaikan proses pendaftaran akun baru di portal VaultAuth dengan mengisi formulir dan menekan tombol daftar. Perhatikan respons yang muncul, lalu tandai bagian formulir yang bermasalah.',
+    correctElementId: 'password-field-group',
+    correctReasonId: 'r_h6_hidden_rules',
+    reasonOptions: [
+      {
+        id: 'r_h6_hidden_rules',
+        label: 'Daftar syarat kata sandi disembunyikan dari layar sehingga pengguna harus menebak aturan panjang, huruf besar, dan simbol saat mengisi.',
+      },
+      {
+        id: 'r_h6_role_dropdown',
+        label: 'Dropdown peran hanya menyediakan tiga pilihan divisi tim.',
+      },
+      {
+        id: 'r_h6_left_sidebar',
+        label: 'Panel informasi kiri tidak menampilkan gambar foto kantor perusahaan.',
+      },
+    ],
+    wrongElementHint:
+      'Cari kolom isian yang aturannya baru ketahuan setelah pengisian gagal, bukannya ditampilkan secara langsung di dekat kolom.',
+    wrongReasonHint:
+      'Kolom kata sandi sudah tepat. Pilih alasan mengapa menyembunyikan aturan membuat pengguna harus mengandalkan ingatan.',
+    violatedTheory:
+      'Recognition Rather than Recall (#06) menyarankan agar instruksi dan kriteria format selalu terlihat di antarmuka secara langsung (visible checklist), sehingga pengguna tidak perlu menghafal atau menebak syarat tersembunyi.',
+    designRecommendation:
+      'Tampilkan daftar kriteria kata sandi secara persisten di bawah kolom input (misalnya indikator centang langsung untuk min. 10 karakter, huruf kapital, dan simbol).',
+  },
+  {
+    missionCode: 'H6_03',
+    heuristicNumber: '06',
+    heuristicTitle: 'Recognition Rather than Recall',
+    quizType: 'interactive',
+    componentKey: 'RrAnalyticsFilter',
+    title: 'Filter Kueri Dashboard Analitik',
+    instruction:
+      'Gunakan dasbor PulseMetrics untuk menyaring daftar transaksi (misalnya mencari transaksi berstatus "Lunas" atau wilayah "Jakarta"), mengubah rentang tanggal, atau mengekspor laporan. Tandai elemen yang paling bermasalah.',
+    correctElementId: 'command-filter-input',
+    correctReasonId: 'r_h6_syntax_recall',
+    reasonOptions: [
+      {
+        id: 'r_h6_syntax_recall',
+        label: 'Filter memaksa pengguna menghafal kode sintaks kueri teks tanpa menyediakan chip kategori, dropdown, atau saran otomatis.',
+      },
+      {
+        id: 'r_h6_kpi_three_cols',
+        label: 'Ringkasan KPI di atas filter terbagi menjadi tiga kartu berdampingan.',
+      },
+      {
+        id: 'r_h6_table_borders',
+        label: 'Baris tabel transaksi menggunakan garis pemisah tipis berwarna abu-abu.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan kotak pencarian/filter tepat di atas tabel yang menolak kata biasa dan tidak memberi daftar opsi untuk dipilih.',
+    wrongReasonHint:
+      'Komponen filter sudah benar. Fokus pada mengapa memaksa pengguna menghafal sintaks melanggar Recognition Rather than Recall.',
+    violatedTheory:
+      'Recognition Rather than Recall (#06) menegaskan bahwa memilih dari daftar opsi atau filter visual yang terlihat jauh lebih ringan secara kognitif daripada mengetik sintaks perintah dari ingatan.',
+    designRecommendation:
+      'Sediakan tombol chip filter cepat ("Status: Lunas / Tertunda", "Wilayah") dan daftar saran otomatis (autocomplete) ketika kotak filter diklik.',
+  },
+  {
+    missionCode: 'H6_04',
+    heuristicNumber: '06',
+    heuristicTitle: 'Recognition Rather than Recall',
+    quizType: 'interactive',
+    componentKey: 'RrPhotoStudio',
+    title: 'Panel Efek Studio Editor Foto',
+    instruction:
+      'Cobalah edit tampilan gambar di PixelCanvas Studio menggunakan kontrol zoom, rasio kanvas, dan panel pengaturan yang tersedia. Setelah mencoba, tandai area antarmuka yang bermasalah.',
+    correctElementId: 'cryptic-sliders-panel',
+    correctReasonId: 'r_h6_cryptic_codes',
+    reasonOptions: [
+      {
+        id: 'r_h6_cryptic_codes',
+        label: 'Preset dan slider hanya memakai kode abstrak (P-01..P-04, LUM, CHR) tanpa nama efek yang jelas atau pratinjau visual.',
+      },
+      {
+        id: 'r_h6_canvas_aspect',
+        label: 'Pemilih rasio aspek hanya menyediakan opsi persegi dan layar lebar.',
+      },
+      {
+        id: 'r_h6_zoom_buttons',
+        label: 'Kontrol perbesaran kanvas diletakkan di bagian header kanan atas.',
+      },
+    ],
+    wrongElementHint:
+      'Cari panel kontrol yang menggunakan kode huruf/angka abstrak sehingga Anda harus mencoba satu per satu atau menghafal fungsinya.',
+    wrongReasonHint:
+      'Panel kontrol sudah tepat. Pilih alasan tentang penggunaan kode dan singkatan internal yang memaksa pengguna mengingat arti tiap kontrol.',
+    violatedTheory:
+      'Recognition Rather than Recall (#06) meminta label alat dan preset menggambarkan efeknya secara langsung—baik melalui nama bahasa manusia maupun thumbnail pratinjau—bukan kode arbitrer.',
+    designRecommendation:
+      'Ganti kode "P-01..P-04" dengan thumbnail pratinjau dan nama deskriptif (mis. "Hitam Putih", "Hangat Retro"), serta tulis label lengkap "Kecerahan" dan "Saturasi".',
+  },
+  {
+    missionCode: 'H6_05',
+    heuristicNumber: '06',
+    heuristicTitle: 'Recognition Rather than Recall',
+    quizType: 'interactive',
+    componentKey: 'RrWizardCheckout',
+    title: 'Alur Klaim Garansi Dua Langkah',
+    instruction:
+      'Jalankan alur pengajuan klaim garansi di CareService Hub mulai dari Langkah 1 hingga mencoba mengirim formulir pada Langkah 2. Tandai bagian antarmuka yang bermasalah.',
+    correctElementId: 'memory-dependent-step2',
+    correctReasonId: 'r_h6_cross_step_recall',
+    reasonOptions: [
+      {
+        id: 'r_h6_cross_step_recall',
+        label: 'Informasi Nomor Seri dari Langkah 1 dihilangkan dan pengguna dipaksa mengetik ulang kode tersebut dari ingatan di Langkah 2.',
+      },
+      {
+        id: 'r_h6_warm_palette',
+        label: 'Tema warna portal menggunakan palet hangat bernuansa cokelat keemasan.',
+      },
+      {
+        id: 'r_h6_issue_select',
+        label: 'Dropdown kategori keluhan sudah menyediakan pilihan kerusakan standar.',
+      },
+    ],
+    wrongElementHint:
+      'Masuklah ke Langkah 2 (atau aktifkan Mode Tandai Elemen) dan periksa kotak input yang menyuruh Anda mengingat detail dari halaman sebelumnya.',
+    wrongReasonHint:
+      'Area formulir Langkah 2 sudah benar. Fokus pada hilangnya konteks lintas langkah yang memaksa pengguna mengandalkan ingatan.',
+    violatedTheory:
+      'Recognition Rather than Recall (#06) menyatakan pengguna tidak boleh dipaksa mengingat informasi dari satu layar ke layar berikutnya; konteks pilihan sebelumnya harus tetap terlihat atau terisi otomatis.',
+    designRecommendation:
+      'Tampilkan panel ringkasan perangkat terpilih beserta Nomor Seri secara otomatis di Langkah 2 sehingga pengguna cukup mengenali dan memverifikasinya tanpa mengetik ulang dari ingatan.',
   },
 ]
 

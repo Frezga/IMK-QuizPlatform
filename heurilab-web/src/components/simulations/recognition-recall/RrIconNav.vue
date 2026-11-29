@@ -1,10 +1,7 @@
 <script setup>
 /**
- * RrIconNav.vue — Komponen Starter Simulasi #2 (Heuristik #06: Recognition Rather than Recall)
- *
- * Panduan untuk anggota tim pengembang:
- * Komponen ini sudah menerapkan kontrak standar (@flag-element, :is-flag-mode, :reset-trigger, :selected-element-id).
- * Tim dapat memperkaya skenario interaksi editor dokumen di bawah ini tanpa mengubah kontrak props/emit.
+ * RrIconNav.vue — Simulasi Interaktif #1 (Heuristik #06: Recognition Rather than Recall)
+ * Gaya Web: Cloud Docs Workspace "DocsCraft" (Cobalt Blue & Clean Notion Aesthetic)
  */
 import { ref, watch } from 'vue'
 import {
@@ -17,45 +14,44 @@ import {
   Cpu,
   Search,
   Save,
+  Users,
 } from 'lucide-vue-next'
+import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
+import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
 const props = defineProps({
-  isFlagMode: {
-    type: Boolean,
-    default: false,
-  },
-  resetTrigger: {
-    type: Number,
-    default: 0,
-  },
-  selectedElementId: {
-    type: String,
-    default: '',
-  },
+  isFlagMode: { type: Boolean, default: false },
+  resetTrigger: { type: Number, default: 0 },
+  selectedElementId: { type: String, default: '' },
 })
 
 const emit = defineEmits(['flag-element'])
+const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
+  ringColor: 'ring-blue-600',
+  hoverRingColor: 'hover:ring-sky-400',
+  selectedBg: 'bg-blue-50',
+})
 
 const searchQuery = ref('')
-const docTitle = ref('Laporan Evaluasi Antarmuka - Draf 2')
-const actionNotice = ref('Coba klik salah satu tombol ikon di bilah alat atas untuk melihat perilakunya.')
+const docTitle = ref('Spec Antarmuka v2.4')
+const actionNotice = ref('Dokumen siap. Pilih perintah di bilah atas atau gunakan pencarian untuk menavigasi isi.')
 
 watch(
   () => props.resetTrigger,
   () => {
     searchQuery.value = ''
-    docTitle.value = 'Laporan Evaluasi Antarmuka - Draf 2'
-    actionNotice.value = 'Coba klik salah satu tombol ikon di bilah alat atas untuk melihat perilakunya.'
+    docTitle.value = 'Spec Antarmuka v2.4'
+    actionNotice.value = 'Dokumen siap. Pilih perintah di bilah atas atau gunakan pencarian untuk menavigasi isi.'
   }
 )
 
 const abstractIcons = [
-  { id: 'act-1', icon: SlidersHorizontal, feedback: 'Aksi ikon #1 dijalankan (tanpa label, pengguna harus menebak artinya).' },
-  { id: 'act-2', icon: GitBranch, feedback: 'Aksi ikon #2 dijalankan (simbol cabang tanpa teks keterangan).' },
-  { id: 'act-3', icon: Layers, feedback: 'Aksi ikon #3 dijalankan (ikon tumpukan tanpa tooltip).' },
-  { id: 'act-4', icon: Bookmark, feedback: 'Aksi ikon #4 dijalankan (ikon penanda tanpa label fungsi).' },
-  { id: 'act-5', icon: Share2, feedback: 'Aksi ikon #5 dijalankan (ikon jaringan tanpa konteks tindakan).' },
-  { id: 'act-6', icon: Cpu, feedback: 'Aksi ikon #6 dijalankan (ikon prosesor abstrak tanpa deskripsi).' },
+  { id: 'act-1', icon: SlidersHorizontal, feedback: 'Perintah #1 (Panel Pengaturan Tampilan) aktif.' },
+  { id: 'act-2', icon: GitBranch, feedback: 'Perintah #2 (Cabang Revisi) aktif.' },
+  { id: 'act-3', icon: Layers, feedback: 'Perintah #3 (Susunan Blok) aktif.' },
+  { id: 'act-4', icon: Bookmark, feedback: 'Perintah #4 (Tandai Bagian) aktif.' },
+  { id: 'act-5', icon: Share2, feedback: 'Perintah #5 (Tautan Berbagi) aktif.' },
+  { id: 'act-6', icon: Cpu, feedback: 'Perintah #6 (Otomasi Dokumen) aktif.' },
 ]
 
 function handleIconClick(item) {
@@ -63,64 +59,51 @@ function handleIconClick(item) {
   actionNotice.value = item.feedback
 }
 
-function handleFlag(elementId, elementLabel, event) {
-  if (!props.isFlagMode) return
-  const rect = event.currentTarget.getBoundingClientRect()
-  emit('flag-element', {
-    elementId,
-    elementLabel,
-    anchorRect: {
-      top: rect.top,
-      left: rect.left,
-      bottom: rect.bottom,
-      width: rect.width,
-      height: rect.height,
-    },
-  })
-}
-
 function handleSaveClick(event) {
   if (props.isFlagMode) {
-    handleFlag('doc-save-btn', 'Tombol "Simpan Draf" Berlabel Jelas', event)
+    handleFlagClick('doc-save-btn', 'Tombol "Simpan Draf"', event)
     return
   }
-  actionNotice.value = 'Draf dokumen disimpan secara lokal.'
-}
-
-function flagRingClass(elementId) {
-  if (!props.isFlagMode) return ''
-  if (props.selectedElementId === elementId) {
-    return 'ring-2 ring-[#526B58] ring-offset-2 border-[#526B58] bg-[#EDF3EE]/60 cursor-pointer'
-  }
-  return 'hover:ring-2 hover:ring-[#A3A58A] hover:ring-offset-1 cursor-crosshair'
+  actionNotice.value = 'Draf dokumen berhasil disimpan secara otomatis.'
 }
 </script>
 
 <template>
-  <div class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-4 sm:p-6">
-    <!-- Top Workspace Bar -->
-    <div class="flex flex-col gap-3 border-b border-[#E5E5E0] pb-4 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="flex h-8 w-8 items-center justify-center rounded-md border border-[#E5E5E0] bg-[#F7F7F4] text-[#20211F]">
-          <FileText class="h-4 w-4" :stroke-width="1.75" />
+  <SimBrowserChrome
+    url="https://app.docscraft.io/docs/spec-v24"
+    app-name="DocsCraft Cloud"
+    chrome-class="bg-slate-100 border-slate-200 text-slate-600"
+    url-pill-class="bg-white border-slate-200 text-slate-600"
+    surface-class="bg-white text-slate-900"
+  >
+    <!-- Top Workspace App Header -->
+    <div class="flex flex-col gap-3 border-b border-slate-200 bg-slate-50/70 px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+      <!-- Decoy 1: Judul Dokumen -->
+      <div
+        class="flex items-center gap-2.5 rounded-lg p-1.5 transition-shadow"
+        :class="flagRingClass('doc-title-header')"
+        @click="isFlagMode && handleFlagClick('doc-title-header', 'Header Judul & Lokasi Dokumen', $event)"
+      >
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white">
+          <FileText class="h-4 w-4" :stroke-width="2" />
         </span>
         <div>
-          <p class="text-sm font-semibold text-[#20211F]">{{ docTitle }}</p>
-          <p class="text-xs text-[#777873]">Workspace Kolaborasi Dokumen</p>
+          <p class="text-sm font-bold text-slate-900">{{ docTitle }}</p>
+          <p class="text-[11px] text-slate-500">Folder Tim Produk · Diedit barusan</p>
         </div>
       </div>
 
-      <!-- CACAT DESAIN INTI (#06 Recognition Rather than Recall): Deretan ikon abstrak tanpa label & tanpa tooltip -->
+      <!-- Toolbar Ikon -->
       <div
-        class="inline-flex flex-wrap items-center gap-1 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-1.5 transition-shadow"
+        class="inline-flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-2xs transition-shadow"
         :class="flagRingClass('icon-only-toolbar')"
-        @click="isFlagMode && handleFlag('icon-only-toolbar', 'Bilah Alat Ikon Abstrak Tanpa Label & Tooltip', $event)"
+        @click="isFlagMode && handleFlagClick('icon-only-toolbar', 'Bilah Alat Ikon (Toolbar Atas)', $event)"
       >
         <button
           v-for="item in abstractIcons"
           :key="item.id"
           type="button"
-          class="flex h-8 w-8 items-center justify-center rounded border border-transparent bg-[#FFFFFF] text-[#20211F] transition-colors hover:border-[#E5E5E0]"
+          class="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-blue-600"
           :class="{ 'pointer-events-none': isFlagMode }"
           @click.stop="handleIconClick(item)"
         >
@@ -129,43 +112,60 @@ function flagRingClass(elementId) {
       </div>
     </div>
 
-    <!-- Area Pencarian & Simpan (Elemen Pembanding yang Sudah Jelas) -->
-    <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div
-        class="relative flex-1 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] transition-shadow"
-        :class="flagRingClass('doc-search-bar')"
-        @click="isFlagMode && handleFlag('doc-search-bar', 'Kolom Pencarian Dokumen', $event)"
-      >
-        <Search
-          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]"
-          :stroke-width="1.75"
-        />
-        <input
-          v-model="searchQuery"
-          type="text"
-          :disabled="isFlagMode"
-          placeholder="Cari bagian atau catatan di dokumen..."
-          class="w-full rounded-md bg-transparent py-2 pl-9 pr-3 text-xs text-[#20211F] placeholder:text-[#A3A58A] focus:outline-none"
-        />
+    <div class="p-5 space-y-4">
+      <!-- Action & Search Row -->
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- Decoy 2: Kolom Pencarian -->
+        <div
+          class="relative flex-1 rounded-lg border border-slate-200 bg-slate-50 transition-shadow"
+          :class="flagRingClass('doc-search-bar')"
+          @click="isFlagMode && handleFlagClick('doc-search-bar', 'Kolom Pencarian Isi Dokumen', $event)"
+        >
+          <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            v-model="searchQuery"
+            type="text"
+            :disabled="isFlagMode"
+            placeholder="Cari subjudul atau kata kunci di dokumen..."
+            class="w-full rounded-lg bg-transparent py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Decoy 3: Kolaborator -->
+          <div
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-shadow"
+            :class="flagRingClass('doc-collab-pill')"
+            @click="isFlagMode && handleFlagClick('doc-collab-pill', 'Indikator Anggota Kolaborator Online', $event)"
+          >
+            <Users class="h-3.5 w-3.5 text-blue-600" />
+            <span>3 Online</span>
+          </div>
+
+          <!-- Decoy 4: Tombol Simpan Berlabel -->
+          <button
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+            :class="flagRingClass('doc-save-btn')"
+            @click="handleSaveClick($event)"
+          >
+            <Save class="h-3.5 w-3.5" />
+            <span>Simpan Draf</span>
+          </button>
+        </div>
       </div>
 
-      <button
-        type="button"
-        class="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#20211F] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#3A3B38]"
-        :class="flagRingClass('doc-save-btn')"
-        @click="handleSaveClick($event)"
+      <!-- Decoy 5: Kanvas Dokumen -->
+      <div
+        class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition-shadow"
+        :class="flagRingClass('doc-preview-canvas')"
+        @click="isFlagMode && handleFlagClick('doc-preview-canvas', 'Area Kanvas & Catatan Aktivitas Dokumen', $event)"
       >
-        <Save class="h-3.5 w-3.5" :stroke-width="1.75" />
-        <span>Simpan Draf</span>
-      </button>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Log Aktivitas Bilah Alat</p>
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-700">
+          {{ actionNotice }}
+        </p>
+      </div>
     </div>
-
-    <!-- Kanvas Dokumen Sederhana -->
-    <div class="mt-4 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-4">
-      <p class="text-xs font-semibold text-[#20211F]">Pratinjau Isi Dokumen</p>
-      <p class="mt-1.5 text-xs leading-relaxed text-[#777873]">
-        {{ actionNotice }}
-      </p>
-    </div>
-  </div>
+  </SimBrowserChrome>
 </template>
