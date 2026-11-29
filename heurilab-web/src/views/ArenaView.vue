@@ -26,6 +26,30 @@ import RrPasswordForm from '@/components/simulations/recognition-recall/RrPasswo
 import RrAnalyticsFilter from '@/components/simulations/recognition-recall/RrAnalyticsFilter.vue'
 import RrPhotoStudio from '@/components/simulations/recognition-recall/RrPhotoStudio.vue'
 import RrWizardCheckout from '@/components/simulations/recognition-recall/RrWizardCheckout.vue'
+// H1 — Visibility of System Status
+import VsVideoExport from '@/components/simulations/visibility/VsVideoExport.vue'
+import VsCloudSync from '@/components/simulations/visibility/VsCloudSync.vue'
+// H2 — Match Between System and Real World
+import MwCalendar from '@/components/simulations/match-world/MwCalendar.vue'
+import MwNetworkSettings from '@/components/simulations/match-world/MwNetworkSettings.vue'
+// H3 — User Control and Freedom
+import UcTextEditor from '@/components/simulations/user-control/UcTextEditor.vue'
+import UcPhotoGallery from '@/components/simulations/user-control/UcPhotoGallery.vue'
+// H4 — Consistency and Standards
+import CsDashboard from '@/components/simulations/consistency/CsDashboard.vue'
+import CsAppSettings from '@/components/simulations/consistency/CsAppSettings.vue'
+// H7 — Flexibility and Efficiency of Use
+import FeTaskManager from '@/components/simulations/flexibility/FeTaskManager.vue'
+import FeReportSearch from '@/components/simulations/flexibility/FeReportSearch.vue'
+// H8 — Aesthetic and Minimalist Design
+import AmPortfolio from '@/components/simulations/aesthetic/AmPortfolio.vue'
+import AmLoginPage from '@/components/simulations/aesthetic/AmLoginPage.vue'
+// H9 — Help Users Recognize, Diagnose, and Recover from Errors
+import ErLoginAuth from '@/components/simulations/error-recovery/ErLoginAuth.vue'
+import ErDeadEnd404 from '@/components/simulations/error-recovery/ErDeadEnd404.vue'
+// H10 — Help and Documentation
+import HdOnboarding from '@/components/simulations/help-docs/HdOnboarding.vue'
+import HdHelpCenter from '@/components/simulations/help-docs/HdHelpCenter.vue'
 import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
 import FeedbackModal from '@/components/common/FeedbackModal.vue'
 
@@ -74,6 +98,22 @@ const simulationComponents = {
   RrAnalyticsFilter,
   RrPhotoStudio,
   RrWizardCheckout,
+  VsVideoExport,
+  VsCloudSync,
+  MwCalendar,
+  MwNetworkSettings,
+  UcTextEditor,
+  UcPhotoGallery,
+  CsDashboard,
+  CsAppSettings,
+  FeTaskManager,
+  FeReportSearch,
+  AmPortfolio,
+  AmLoginPage,
+  ErLoginAuth,
+  ErDeadEnd404,
+  HdOnboarding,
+  HdHelpCenter,
 }
 
 const topicMissions = computed(() => getMissionsByTopic(activeTopicNumber.value))

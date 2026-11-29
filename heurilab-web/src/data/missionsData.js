@@ -1,10 +1,8 @@
 /**
  * Dataset terstruktur untuk 10 Usability Heuristics Jakob Nielsen,
- * Katalog Lencana Pencapaian, Daftar Misi Simulasi, dan Data Contoh Leaderboard.
+ * Katalog Lencana Pencapaian, Daftar Misi Simulasi Interaktif, dan Data Contoh Leaderboard.
  *
- * Catatan untuk tim pengembang:
- * Untuk mengganti misi 'BlueprintPreview' dengan komponen Vue simulasi khusus,
- * daftarkan komponen di ArenaView.vue dan ubah properti `componentKey` pada misi terkait.
+ * Semua misi bersifat interactive — tidak ada misi static (BlueprintPreview) lagi.
  */
 
 export const HEURISTICS_DATA = [
@@ -16,7 +14,7 @@ export const HEURISTICS_DATA = [
     title: 'Visibility of System Status',
     shortSummary: 'Sistem harus selalu memberi tahu pengguna apa yang sedang terjadi secara jelas dan tepat waktu.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Desain antarmuka wajib memberikan umpan balik yang sesuai dan cepat terhadap setiap aksi pengguna. Tanpa kejelasan status proses, pengguna akan ragu apakah klik mereka berhasil, memicu klik berulang, atau meninggalkan halaman.',
     uiIndicators: [
@@ -35,7 +33,7 @@ export const HEURISTICS_DATA = [
     title: 'Match Between System and the Real World',
     shortSummary: 'Gunakan bahasa, istilah, dan konsep yang akrab dengan pengguna, bukan jargon teknis sistem.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Sistem seharusnya berbicara dalam bahasa pengguna sehari-hari dan mengikuti konvensi dunia nyata. Penggunaan kode galat internal, istilah basis data, atau metafora yang asing meningkatkan beban kognitif pengguna.',
     uiIndicators: [
@@ -54,7 +52,7 @@ export const HEURISTICS_DATA = [
     title: 'User Control and Freedom',
     shortSummary: 'Sediakan "pintu keluar darurat" yang jelas agar pengguna dapat membatalkan atau keluar dari aksi.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Pengguna sering menekan menu atau memulai alur secara tidak sengaja. Antarmuka yang baik selalu menyediakan tombol Batal, Tutup, Kembali, atau Undo yang mudah dijangkau tanpa memaksa pengguna melalui proses berbelit.',
     uiIndicators: [
@@ -73,7 +71,7 @@ export const HEURISTICS_DATA = [
     title: 'Consistency and Standards',
     shortSummary: 'Pertahankan konsistensi kata, pola tata letak, dan perilaku antarmuka di seluruh halaman.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Pengguna tidak seharusnya menebak apakah istilah atau tombol yang berbeda memiliki arti yang sama. Ikuti konvensi platform dan jaga konsistensi posisi aksi primer/sekunder di seluruh sistem.',
     uiIndicators: [
@@ -130,7 +128,7 @@ export const HEURISTICS_DATA = [
     title: 'Flexibility and Efficiency of Use',
     shortSummary: 'Sediakan jalan pintas atau percepatan alur bagi pengguna mahir tanpa membingungkan pemula.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Sistem yang baik melayani pengguna baru dengan panduan jelas sekaligus memberi akselerator (seperti pintasan keyboard, aksi massal, atau preset cepat) bagi pengguna yang sudah sering berinteraksi.',
     uiIndicators: [
@@ -149,7 +147,7 @@ export const HEURISTICS_DATA = [
     title: 'Aesthetic and Minimalist Design',
     shortSummary: 'Hindari informasi dan elemen visual berlebihan yang bersaing dengan konten utama pengguna.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Setiap unit informasi tambahan di layar akan bersaing dengan informasi yang relevan dan menurunkan visibilitasnya. Fokus pada hierarki visual yang bersih dan tampilkan hanya data yang dibutuhkan saat itu.',
     uiIndicators: [
@@ -168,7 +166,7 @@ export const HEURISTICS_DATA = [
     title: 'Help Users Recognize, Diagnose, and Recover from Errors',
     shortSummary: 'Pesan galat harus dijelaskan dalam bahasa sederhana, menunjukkan masalah, dan memberi solusi.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Saat kesalahan tetap terjadi, pesan error tidak boleh samar seperti "Terjadi kesalahan". Tunjukkan secara presisi field mana yang bermasalah dan langkah konkret untuk memperbaikinya.',
     uiIndicators: [
@@ -187,7 +185,7 @@ export const HEURISTICS_DATA = [
     title: 'Help and Documentation',
     shortSummary: 'Bantuan yang relevan harus mudah dicari, ringkas, dan fokus pada langkah tugas pengguna.',
     isFocus: false,
-    quizType: 'static',
+    quizType: 'interactive',
     theoryExplanation:
       'Meskipun sistem ideal mudah dipakai tanpa manual tebal, pengguna tetap membutuhkan bantuan kontekstual untuk fitur kompleks. Dokumentasi harus ringkas, dapat dicari, dan langsung menjelaskan langkah tindakan.',
     uiIndicators: [
@@ -258,8 +256,8 @@ export const BADGES_CATALOG = [
 ]
 
 /**
- * Daftar Soal Interaktif (#05 Error Prevention & #06 Recognition Rather than Recall).
- * Tim dapat menambahkan variasi soal baru di sini dengan `heuristicNumber: '05'` atau `'06'`.
+ * Daftar seluruh Misi Simulasi Interaktif (semua heuristik #01–#10).
+ * Semua misi menggunakan komponen Vue interaktif tersendiri.
  */
 export const INTERACTIVE_MISSIONS = [
   {
@@ -602,475 +600,564 @@ export const INTERACTIVE_MISSIONS = [
     designRecommendation:
       'Tampilkan panel ringkasan perangkat terpilih beserta Nomor Seri secara otomatis di Langkah 2 sehingga pengguna cukup mengenali dan memverifikasinya tanpa mengetik ulang dari ingatan.',
   },
-]
-
-/**
- * Daftar Soal Statis / Blueprint (#01-#04 dan #07-#10).
- * Menggunakan BlueprintPreview untuk inspeksi kasus antarmuka statis.
- */
-export const STATIC_MISSIONS = [
+  // ── Heuristik #01 ──────────────────────────────────────────────
   {
     missionCode: 'H1_01',
     heuristicNumber: '01',
     heuristicTitle: 'Visibility of System Status',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Unggah Lampiran Tugas',
+    quizType: 'interactive',
+    componentKey: 'VsVideoExport',
+    title: 'Export Video CutLab Studio',
     instruction:
-      'Coba tekan tombol "Kirim Berkas Tugas" di panel unggah dan perhatikan respons sistem. Setelah mencoba, aktifkan Mode Tandai Elemen dan pilih bagian yang gagal memberi kejelasan status proses.',
-    blueprint: {
-      panelTitle: 'Portal Pengumpulan Tugas Akhir',
-      panelSubtitle: 'Maksimal ukuran berkas PDF 15 MB',
-      actionLabel: 'Kirim Berkas Tugas',
-      actionFeedback: 'Klik terdeteksi, namun sistem tidak menampilkan spinner, persentase, atau perubahan status tombol.',
-      elements: [
-        {
-          id: 'file-drop-info',
-          label: 'Nama berkas: Laporan_IMK_Final.pdf (4,2 MB)',
-          tag: 'Info Berkas',
-        },
-        {
-          id: 'upload-submit-btn',
-          label: 'Tombol "Kirim Berkas Tugas" (Diam tanpa indikator progres saat diklik)',
-          tag: 'Aksi Unggah',
-        },
-        {
-          id: 'deadline-note',
-          label: 'Catatan tenggat: Jumat, 23:59 WIB',
-          tag: 'Metadata',
-        },
-      ],
-    },
-    correctElementId: 'upload-submit-btn',
-    correctReasonId: 'r_h1_no_progress',
+      'Cobalah proses export video di CutLab Studio: pilih format output, ubah kualitas render, lalu tekan tombol "Mulai Export". Perhatikan respons sistem setelah tombol ditekan, kemudian tandai elemen yang bermasalah.',
+    correctElementId: 'export-btn',
+    correctReasonId: 'r_h1_no_export_progress',
     reasonOptions: [
       {
-        id: 'r_h1_no_progress',
-        label: 'Tidak ada umpan balik status loading atau persentase progres sehingga pengguna tidak tahu apakah berkas sedang diproses.',
+        id: 'r_h1_no_export_progress',
+        label: 'Tombol Export diklik namun sistem tidak menampilkan indikator progres, persentase, atau konfirmasi apapun sehingga pengguna tidak tahu apakah proses berjalan.',
       },
       {
-        id: 'r_h1_jargon',
-        label: 'Ukuran berkas menggunakan satuan megabita yang tidak dimengerti mahasiswa.',
+        id: 'r_h1_format_missing',
+        label: 'Daftar format output tidak menyertakan pilihan format AVI dan MKV.',
       },
       {
-        id: 'r_h1_no_darkmode',
-        label: 'Latar belakang panel unggah berwarna terang dan tidak menyediakan tema gelap.',
+        id: 'r_h1_no_preview',
+        label: 'Area pratinjau video tidak menampilkan thumbnail dari frame pertama.',
       },
     ],
     wrongElementHint:
-      'Perhatikan elemen pemicu proses pengiriman berkas yang tampak membeku setelah Anda menekannya.',
+      'Perhatikan elemen tombol aksi utama yang memulai proses panjang tanpa memberikan umpan balik visual progres kepada pengguna.',
     wrongReasonHint:
-      'Target elemen sudah tepat. Pilih alasan yang berkaitan dengan ketiadaan umpan balik status proses sistem.',
+      'Tombol Export sudah tepat. Fokus pada ketiadaan indikator proses yang membuat pengguna bingung apakah render sudah berjalan.',
     violatedTheory:
-      'Visibility of System Status (#01) mengharuskan sistem selalu menginformasikan status proses yang sedang berlangsung dalam waktu yang wajar melalui umpan balik visual yang jelas.',
+      'Visibility of System Status (#01) mengharuskan sistem selalu memberi tahu pengguna tentang proses yang sedang berlangsung. Proses render video yang bisa memakan beberapa menit harus disertai indikator progres yang jelas.',
     designRecommendation:
-      'Ubah teks tombol menjadi "Mengunggah..." dalam status nonaktif sementara, tampilkan indikator progres persentase (0%–100%), lalu konfirmasi jelas saat berkas berhasil tersimpan.',
+      'Tampilkan progress bar dengan persentase (0%–100%), estimasi waktu tersisa, dan ubah status tombol menjadi "Merender..." dengan spinner saat proses berjalan.',
   },
+  {
+    missionCode: 'H1_02',
+    heuristicNumber: '01',
+    heuristicTitle: 'Visibility of System Status',
+    quizType: 'interactive',
+    componentKey: 'VsCloudSync',
+    title: 'Sinkronisasi File SyncVault',
+    instruction:
+      'Gunakan SyncVault untuk menyinkronkan file cloud: lihat informasi kapasitas penyimpanan, periksa antrian file, lalu tekan tombol "Sinkronkan Sekarang". Amati apa yang terjadi setelah klik, dan tandai elemen yang bermasalah.',
+    correctElementId: 'sync-now-btn',
+    correctReasonId: 'r_h1_instant_status',
+    reasonOptions: [
+      {
+        id: 'r_h1_instant_status',
+        label: 'Status berubah langsung ke "Tersinkronkan" tanpa indikator proses, sehingga pengguna tidak tahu apakah 340 MB file benar-benar berhasil diunggah.',
+      },
+      {
+        id: 'r_h1_no_folder',
+        label: 'Aplikasi tidak menampilkan struktur folder asal file yang akan disinkronkan.',
+      },
+      {
+        id: 'r_h1_capacity_color',
+        label: 'Bilah kapasitas penyimpanan tidak berubah warna menjadi merah saat hampir penuh.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan tombol yang memulai proses sinkronisasi besar — amati apa yang terjadi segera setelah Anda menekannya.',
+    wrongReasonHint:
+      'Tombol sinkronisasi sudah tepat. Fokus pada perubahan status yang terlalu instan tanpa umpan balik proses yang nyata.',
+    violatedTheory:
+      'Visibility of System Status (#01) mewajibkan sistem memberikan umpan balik yang sesuai dalam waktu yang wajar. Perubahan status instan tanpa indikator proses pada operasi besar menyesatkan pengguna.',
+    designRecommendation:
+      'Tampilkan bilah progres unggah per file, persentase total, dan kecepatan transfer. Status "Tersinkronkan" hanya tampil setelah proses benar-benar selesai.',
+  },
+  // ── Heuristik #02 ──────────────────────────────────────────────
   {
     missionCode: 'H2_01',
     heuristicNumber: '02',
     heuristicTitle: 'Match Between System and the Real World',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Panel Riwayat Transaksi',
+    quizType: 'interactive',
+    componentKey: 'MwCalendar',
+    title: 'Kalender Meeting TeamCal',
     instruction:
-      'Periksa komponen informasi status pesanan pada dasbor pelanggan berikut. Temukan elemen yang memakai bahasa teknis internal sehingga membingungkan pengguna awam.',
-    blueprint: {
-      panelTitle: 'Status Pesanan #ORD-8821',
-      panelSubtitle: 'Ringkasan pelacakan pengiriman paket',
-      actionLabel: 'Periksa Kode Status',
-      actionFeedback: 'Pengguna umum tidak memahami arti kode internal "TX_STATE: 0x04_SETTLED_NON_IDEMPOTENT".',
-      elements: [
-        {
-          id: 'order-date-row',
-          label: 'Tanggal Pemesanan: 14 November 2026',
-          tag: 'Tanggal',
-        },
-        {
-          id: 'system-jargon-badge',
-          label: 'Status Saat Ini: TX_STATE: 0x04_SETTLED_NON_IDEMPOTENT',
-          tag: 'Status Pesanan',
-        },
-        {
-          id: 'shipping-courier',
-          label: 'Kurir Pengiriman: Reguler (Estimasi 2–3 hari)',
-          tag: 'Ekspedisi',
-        },
-      ],
-    },
-    correctElementId: 'system-jargon-badge',
-    correctReasonId: 'r_h2_jargon',
+      'Gunakan TeamCal untuk menjelajahi kalender: klik tombol navigasi "Sebelumnya" dan "Berikutnya" untuk berpindah bulan, pilih tanggal yang ada acara, dan amati format waktu yang ditampilkan. Tandai elemen yang bermasalah.',
+    correctElementId: 'month-nav-arrows',
+    correctReasonId: 'r_h2_reversed_arrows',
     reasonOptions: [
       {
-        id: 'r_h2_jargon',
-        label: 'Menampilkan jargon teknis mesin/database alih-alih istilah bahasa sehari-hari yang dipahami pengguna.',
+        id: 'r_h2_reversed_arrows',
+        label: 'Tombol navigasi kalender terbalik: tombol "‹ Sebelumnya" justru memajukan bulan, sedangkan "Berikutnya ›" malah memundurkan bulan.',
       },
       {
-        id: 'r_h2_missing_undo',
-        label: 'Tidak ada tombol untuk membatalkan kurir ekspedisi setelah paket diterima.',
+        id: 'r_h2_epoch_time',
+        label: 'Waktu acara ditampilkan dalam format angka epoch Unix yang tidak terbaca pengguna awam.',
       },
       {
-        id: 'r_h2_too_minimal',
-        label: 'Tampilan daftar pesanan tidak memiliki animasi gradasi warna.',
+        id: 'r_h2_no_timezone',
+        label: 'Kalender tidak menampilkan informasi zona waktu di header bulan.',
       },
     ],
     wrongElementHint:
-      'Cari baris yang menggunakan kode heksadesimal dan istilah pemrograman internal sebagai status yang dibaca pelanggan.',
+      'Coba klik tombol navigasi untuk berpindah bulan dan perhatikan apakah hasilnya sesuai dengan ekspektasi pengguna.',
     wrongReasonHint:
-      'Baris status sudah tepat. Pilih alasan yang menjelaskan ketidaksesuaian bahasa sistem dengan bahasa pengguna.',
+      'Tombol navigasi sudah tepat. Fokus pada perilaku yang bertentangan dengan kebiasaan dan ekspektasi pengguna di dunia nyata.',
     violatedTheory:
-      'Match Between System and the Real World (#02) meminta antarmuka berbicara dalam bahasa dan konsep yang familier bagi pengguna, bukan istilah teknis backend.',
+      'Match Between System and the Real World (#02) menuntut antarmuka mengikuti konvensi yang familier. Tombol panah kiri (‹) secara universal berarti mundur/sebelumnya, bukan maju.',
     designRecommendation:
-      'Terjemahkan kode status internal menjadi frasa manusiawi yang jelas, misalnya "Pembayaran Diterima · Menunggu Pengemasan".',
+      'Pastikan tombol "‹ Sebelumnya" benar-benar memundurkan bulan dan "Berikutnya ›" memajukan bulan, sesuai ekspektasi konvensi navigasi kalender universal.',
   },
+  {
+    missionCode: 'H2_02',
+    heuristicNumber: '02',
+    heuristicTitle: 'Match Between System and the Real World',
+    quizType: 'interactive',
+    componentKey: 'MwNetworkSettings',
+    title: 'Panel Jaringan NetAdmin Console',
+    instruction:
+      'Jelajahi panel konfigurasi router NetAdmin: lihat informasi uptime, coba toggle pengaturan DHCP dan NAT, lalu tekan tombol Apply. Temukan elemen yang menggunakan bahasa teknis membingungkan bagi pengguna awam.',
+    correctElementId: 'jargon-settings-panel',
+    correctReasonId: 'r_h2_network_jargon',
+    reasonOptions: [
+      {
+        id: 'r_h2_network_jargon',
+        label: 'Panel pengaturan penuh jargon teknis (DHCP, NAT, WPA3-EAP, TTL, MFP) tanpa penjelasan bahasa awam, membingungkan pengguna non-teknis.',
+      },
+      {
+        id: 'r_h2_dark_theme',
+        label: 'Latar belakang konsol menggunakan warna gelap yang membuat teks sulit dibaca.',
+      },
+      {
+        id: 'r_h2_no_save_confirm',
+        label: 'Tombol "Apply & Reboot" tidak memunculkan konfirmasi sebelum me-restart router.',
+      },
+    ],
+    wrongElementHint:
+      'Cari blok pengaturan yang menggunakan singkatan dan istilah teknis jaringan yang tidak dapat dipahami pengguna rumahan biasa.',
+    wrongReasonHint:
+      'Panel pengaturan jaringan sudah tepat. Pilih alasan tentang penggunaan jargon teknis yang tidak sesuai dengan bahasa pengguna awam.',
+    violatedTheory:
+      'Match Between System and the Real World (#02) mengharuskan antarmuka berbicara dalam bahasa yang familier bagi pengguna targetnya. Jargon IT seperti DHCP, NAT, dan WPA3-EAP tidak berarti bagi pengguna rumahan.',
+    designRecommendation:
+      'Ganti label teknis dengan deskripsi fungsional: "DHCP" → "Pemberian Alamat IP Otomatis", "NAT" → "Berbagi Koneksi Internet", sertakan tooltip penjelasan untuk setiap pengaturan.',
+  },
+  // ── Heuristik #03 ──────────────────────────────────────────────
   {
     missionCode: 'H3_01',
     heuristicNumber: '03',
     heuristicTitle: 'User Control and Freedom',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Wizard Pendaftaran Kelas',
+    quizType: 'interactive',
+    componentKey: 'UcTextEditor',
+    title: 'Modal Editor Dokumen NoteFlow',
     instruction:
-      'Simulasikan kondisi saat Anda salah membuka formulir pengajuan pindah kelas 4 langkah ini. Tandai elemen kontrol navigasi yang menjebak pengguna tanpa jalan keluar.',
-    blueprint: {
-      panelTitle: 'Formulir Pengajuan Pindah Kelas (Langkah 2 dari 4)',
-      panelSubtitle: 'Lengkapi seluruh data untuk melanjutkan ke tahap verifikasi',
-      actionLabel: 'Coba Keluar dari Wizard',
-      actionFeedback: 'Overlay mengunci halaman utama dan tidak menyediakan tombol Batal, Kembali, maupun ikon Tutup (×).',
-      elements: [
-        {
-          id: 'wizard-step-header',
-          label: 'Penunjuk Tahap: Langkah 2 — Alasan Akademik',
-          tag: 'Header',
-        },
-        {
-          id: 'wizard-locked-footer',
-          label: 'Footer Aksi: Hanya tombol "Lanjut Langkah 3" (Tanpa Batal / Kembali)',
-          tag: 'Kontrol Navigasi',
-        },
-        {
-          id: 'wizard-reason-input',
-          label: 'Kolom Catatan: Isi ringkas alasan pengajuan',
-          tag: 'Input Teks',
-        },
-      ],
-    },
-    correctElementId: 'wizard-locked-footer',
-    correctReasonId: 'r_h3_no_exit',
+      'Gunakan editor NoteFlow: coba format teks dengan toolbar, lalu klik tombol "Buat Dokumen Baru". Perhatikan modal yang muncul dan cobalah untuk keluar/membatalkan tanpa melanjutkan proses. Tandai elemen yang bermasalah.',
+    correctElementId: 'modal-locked-footer',
+    correctReasonId: 'r_h3_no_cancel_modal',
     reasonOptions: [
       {
-        id: 'r_h3_no_exit',
-        label: 'Tidak menyediakan tombol Batal atau Kembali sebagai jalan keluar saat pengguna salah masuk alur.',
+        id: 'r_h3_no_cancel_modal',
+        label: 'Footer modal hanya berisi tombol "Lanjut & Buat Dokumen" tanpa tombol Batal, Tutup, atau ikon × sehingga pengguna tidak bisa keluar dari modal.',
       },
       {
-        id: 'r_h3_font_size',
-        label: 'Judul langkah menggunakan ukuran huruf yang terlalu besar.',
+        id: 'r_h3_no_autosave',
+        label: 'Editor tidak menyimpan draf secara otomatis saat pengguna meninggalkan halaman.',
       },
       {
-        id: 'r_h3_missing_chart',
-        label: 'Tidak menampilkan grafik kapasitas kelas pada halaman formulir.',
+        id: 'r_h3_toolbar_limited',
+        label: 'Bilah format teks hanya memiliki tiga tombol (Bold, Italic, List).',
       },
     ],
     wrongElementHint:
-      'Lihat bagian tombol kontrol di bawah formulir yang seharusnya memberi keleluasaan membatalkan atau mundur.',
+      'Fokus pada area kontrol di bagian bawah modal yang seharusnya memberi pengguna kebebasan untuk keluar tanpa harus menyelesaikan proses.',
     wrongReasonHint:
-      'Bagian footer aksi sudah benar. Pilih alasan yang menyoroti hilangnya kendali pengguna untuk keluar dari proses.',
+      'Footer modal sudah tepat. Pilih alasan tentang ketiadaan tombol keluar yang menjebak pengguna di dalam alur.',
     violatedTheory:
-      'User Control and Freedom (#03) menegaskan bahwa pengguna sering memasuki alur secara tidak sengaja dan membutuhkan "pintu keluar darurat" yang jelas untuk kembali atau membatalkan tanpa hambatan.',
+      'User Control and Freedom (#03) menegaskan pengguna butuh "pintu keluar darurat" yang jelas. Modal tanpa tombol Batal memaksa pengguna melanjutkan proses yang mungkin tidak disengaja.',
     designRecommendation:
-      'Tambahkan tombol "Kembali" ke langkah sebelumnya dan tombol "Batal" (atau ikon Tutup dengan konfirmasi draf bila perlu) pada footer dialog.',
+      'Tambahkan tombol "Batal" di kiri footer modal dan ikon × di pojok kanan atas header. Jika ada konten yang akan hilang, tampilkan konfirmasi sebelum menutup.',
   },
+  {
+    missionCode: 'H3_02',
+    heuristicNumber: '03',
+    heuristicTitle: 'User Control and Freedom',
+    quizType: 'interactive',
+    componentKey: 'UcPhotoGallery',
+    title: 'Galeri Foto FrameVault',
+    instruction:
+      'Jelajahi galeri foto FrameVault: suka beberapa foto, lihat jumlah koleksi, lalu coba tekan tombol "Hapus Album Permanen". Perhatikan apa yang terjadi dan apakah ada cara untuk membatalkan atau memulihkannya.',
+    correctElementId: 'delete-album-btn',
+    correctReasonId: 'r_h3_no_undo_delete',
+    reasonOptions: [
+      {
+        id: 'r_h3_no_undo_delete',
+        label: 'Tombol "Hapus Album Permanen" langsung menghapus 48 foto selamanya tanpa konfirmasi, opsi Undo, atau Recycle Bin.',
+      },
+      {
+        id: 'r_h3_no_slideshow',
+        label: 'Galeri tidak menyediakan tampilan slideshow untuk melihat foto satu per satu.',
+      },
+      {
+        id: 'r_h3_like_missing',
+        label: 'Tombol suka (hati) tidak menampilkan counter total jumlah foto yang disukai.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan tombol aksi destruktif yang langsung menghilangkan seluruh koleksi foto tanpa langkah mundur.',
+    wrongReasonHint:
+      'Tombol hapus album sudah tepat. Fokus pada ketiadaan mekanisme pemulihan setelah tindakan permanen dilakukan.',
+    violatedTheory:
+      'User Control and Freedom (#03) mensyaratkan adanya mekanisme Undo atau konfirmasi untuk aksi destruktif. Menghapus 48 foto selamanya dengan satu klik tanpa pemulihan melanggar prinsip ini.',
+    designRecommendation:
+      'Tambahkan dialog konfirmasi dua langkah sebelum penghapusan, sediakan Recycle Bin selama 30 hari, atau minimal tampilkan notifikasi "Undo" selama 10 detik setelah penghapusan.',
+  },
+  // ── Heuristik #04 ──────────────────────────────────────────────
   {
     missionCode: 'H4_01',
     heuristicNumber: '04',
     heuristicTitle: 'Consistency and Standards',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Dialog Aksi Modul Pengaturan',
+    quizType: 'interactive',
+    componentKey: 'CsDashboard',
+    title: 'Dashboard Multi-Panel InsightBoard',
     instruction:
-      'Bandingkan penamaan dan posisi tombol aksi pada dialog pengaturan berikut dengan konvensi standar aplikasi. Tandai elemen yang membingungkan karena tidak konsisten.',
-    blueprint: {
-      panelTitle: 'Pengaturan Notifikasi Email',
-      panelSubtitle: 'Konfirmasi perubahan preferensi akun',
-      actionLabel: 'Uji Klik Tombol Dialog',
-      actionFeedback: 'Di halaman profil tombol kanan adalah aksi Simpan, namun di sini tombol kanan justru bertuliskan "Buang Perubahan" dengan gaya primer.',
-      elements: [
-        {
-          id: 'notif-toggle-row',
-          label: 'Sakelar: Ringkasan Mingguan Aktif',
-          tag: 'Pengaturan',
-        },
-        {
-          id: 'inconsistent-action-pair',
-          label: 'Pasangan Tombol Terbalik: Kiri "Rekam Data" · Kanan Hitam Solid "Buang Perubahan"',
-          tag: 'Grup Tombol',
-        },
-        {
-          id: 'notif-email-preview',
-          label: 'Alamat tujuan: mahasiswa@kampus.ac.id',
-          tag: 'Informasi',
-        },
-      ],
-    },
-    correctElementId: 'inconsistent-action-pair',
-    correctReasonId: 'r_h4_inconsistent',
+      'Gunakan dashboard InsightBoard: perbarui data, coba tombol "Simpan Filter" di panel kiri, lalu bandingkan dengan tombol di panel kanan. Perhatikan juga ikon "Tambah Widget" di kedua panel. Tandai elemen yang tidak konsisten.',
+    correctElementId: 'inconsistent-action-labels',
+    correctReasonId: 'r_h4_different_labels',
     reasonOptions: [
       {
-        id: 'r_h4_inconsistent',
-        label: 'Istilah tombol ("Rekam Data") dan penempatan aksi primer/batal bertolak belakang dengan standar halaman lain.',
+        id: 'r_h4_different_labels',
+        label: 'Tombol untuk aksi yang sama diberi label berbeda: "Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan, membingungkan pengguna tentang perbedaan fungsinya.',
       },
       {
-        id: 'r_h4_no_avatar',
-        label: 'Tidak menampilkan foto profil pengguna di dalam kotak pengaturan notifikasi.',
+        id: 'r_h4_inconsistent_add_icons',
+        label: 'Ikon tombol "Tambah Widget" berbeda antar panel: menggunakan PlusSquare di kiri dan PlusCircle di kanan untuk aksi yang identik.',
       },
       {
-        id: 'r_h4_too_short',
-        label: 'Alamat email hanya berjumlah satu baris saja.',
+        id: 'r_h4_metric_color',
+        label: 'Kartu metrik menggunakan warna hijau untuk nilai positif dan merah untuk negatif.',
       },
     ],
     wrongElementHint:
-      'Perhatikan pasangan tombol keputusan di bagian bawah yang menggunakan istilah asing dan menukar posisi tombol utama.',
+      'Bandingkan tombol-tombol aksi di panel kiri dan kanan yang seharusnya melakukan hal yang sama tetapi menggunakan nama berbeda.',
     wrongReasonHint:
-      'Kelompok tombol sudah tepat. Pilih alasan mengenai ketidakseragaman istilah dan posisi standar.',
+      'Pasangan tombol sudah tepat. Pilih alasan tentang perbedaan label yang membingungkan untuk aksi yang fungsinya sama.',
     violatedTheory:
-      'Consistency and Standards (#04) menekankan agar istilah, posisi, dan hierarki visual tombol selalu seragam di seluruh produk sehingga pengguna tidak perlu menebak ulang.',
+      'Consistency and Standards (#04) mengharuskan kata, situasi, dan tindakan yang serupa konsisten di seluruh produk. Label tombol yang berbeda untuk aksi sama menimbulkan kebingungan.',
     designRecommendation:
-      'Gunakan label standar "Simpan Perubahan" dengan gaya tombol primer di kanan dan "Batal" sebagai tombol sekunder di kiri secara konsisten di semua dialog.',
+      'Gunakan label seragam untuk aksi yang sama di seluruh dashboard, misalnya selalu "Simpan Preferensi". Standarisasi juga ikon: gunakan satu jenis ikon "Tambah" yang konsisten di semua panel.',
   },
+  {
+    missionCode: 'H4_02',
+    heuristicNumber: '04',
+    heuristicTitle: 'Consistency and Standards',
+    quizType: 'interactive',
+    componentKey: 'CsAppSettings',
+    title: 'Pengaturan Akun NovaPulse',
+    instruction:
+      'Jelajahi halaman pengaturan NovaPulse: ubah preferensi notifikasi dan mode gelap, lalu perhatikan pasangan tombol aksi di bagian bawah. Bandingkan dengan konvensi standar aplikasi dan tandai elemen yang tidak konsisten.',
+    correctElementId: 'inconsistent-btn-pair',
+    correctReasonId: 'r_h4_btn_placement',
+    reasonOptions: [
+      {
+        id: 'r_h4_btn_placement',
+        label: 'Tombol destruktif "Nonaktifkan Akun" ditempatkan di kiri dengan gaya paling mencolok (merah solid), sementara tombol "Simpan" sebagai aksi utama justru di kanan dengan gaya redup (abu-abu).',
+      },
+      {
+        id: 'r_h4_toggle_style',
+        label: 'Toggle switch menggunakan warna oranye alih-alih warna biru atau hijau yang lebih umum.',
+      },
+      {
+        id: 'r_h4_no_avatar',
+        label: 'Kartu profil tidak menampilkan foto avatar yang diunggah pengguna.',
+      },
+    ],
+    wrongElementHint:
+      'Fokus pada pasangan tombol di bagian paling bawah halaman dan bandingkan penempatan serta gaya visualnya dengan konvensi umum.',
+    wrongReasonHint:
+      'Pasangan tombol sudah tepat. Pilih alasan tentang hierarki visual yang bertolak belakang dengan standar: aksi destruktif mencolok, aksi utama terlihat sekunder.',
+    violatedTheory:
+      'Consistency and Standards (#04) menyatakan aksi destruktif harus ditempatkan terpisah atau diberi visual yang konsisten sebagai peringatan, bukan dijadikan tombol paling mencolok yang malah mengundang klik tidak disengaja.',
+    designRecommendation:
+      'Tempatkan "Simpan" sebagai tombol primer di kanan, "Batal" sebagai sekunder di kiri. Pindahkan "Nonaktifkan Akun" ke bagian "Danger Zone" yang terpisah dengan penekanan warna merah sebagai peringatan, bukan undangan.',
+  },
+  // ── Heuristik #07 ──────────────────────────────────────────────
   {
     missionCode: 'H7_01',
     heuristicNumber: '07',
     heuristicTitle: 'Flexibility and Efficiency of Use',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Antrean Moderasi 40 Data',
+    quizType: 'interactive',
+    componentKey: 'FeTaskManager',
+    title: 'Backlog Task SprintDesk',
     instruction:
-      'Bayangkan Anda seorang asisten dosen yang harus memverifikasi 40 laporan sekaligus setiap hari. Tandai bagian antarmuka tabel yang menghambat efisiensi kerja pengguna berpengalaman.',
-    blueprint: {
-      panelTitle: 'Daftar Verifikasi Laporan Mingguan (40 Menunggu)',
-      panelSubtitle: 'Kelola status persetujuan laporan mahasiswa',
-      actionLabel: 'Simulasikan Verifikasi Massal',
-      actionFeedback: 'Tidak ada kotak centang pilih semua (bulk select) atau pintasan keyboard; setiap baris wajib dibuka ke halaman baru satu per satu.',
-      elements: [
-        {
-          id: 'table-header-filter',
-          label: 'Judul Tabel: Daftar Pengajuan Terbaru',
-          tag: 'Header Tabel',
-        },
-        {
-          id: 'no-bulk-action-rows',
-          label: 'Daftar Baris Tanpa Checkbox Massal & Tanpa Tombol Setujui Cepat',
-          tag: 'Aksi Baris',
-        },
-        {
-          id: 'pagination-counter',
-          label: 'Penunjuk Halaman: Menampilkan 1–10 dari 40',
-          tag: 'Paginasi',
-        },
-      ],
-    },
-    correctElementId: 'no-bulk-action-rows',
-    correctReasonId: 'r_h7_no_accelerator',
+      'Gunakan SprintDesk untuk mengelola backlog: buka detail beberapa task dengan mengklik panah, tandai satu per satu sebagai selesai, dan bayangkan Anda harus mengelola 50 task setiap hari. Tandai elemen yang menghambat efisiensi.',
+    correctElementId: 'no-bulk-task-list',
+    correctReasonId: 'r_h7_no_bulk_task',
     reasonOptions: [
       {
-        id: 'r_h7_no_accelerator',
-        label: 'Tidak menyediakan aksi massal (bulk action) atau pintasan cepat untuk memproses banyak item sekaligus.',
+        id: 'r_h7_no_bulk_task',
+        label: 'Daftar task tidak menyediakan checkbox multi-select atau tombol bulk action, memaksa pengguna mahir mengubah status setiap task satu per satu secara berulang.',
       },
       {
-        id: 'r_h7_wrong_font',
-        label: 'Angka paginasi menggunakan huruf monospace agar sejajar.',
+        id: 'r_h7_no_drag_drop',
+        label: 'Task tidak dapat dipindahkan antar kolom dengan fitur drag and drop.',
       },
       {
-        id: 'r_h7_missing_video',
-        label: 'Tabel tidak menyertakan pemutar video tutorial di sebelah judul.',
+        id: 'r_h7_sprint_name',
+        label: 'Nama sprint tidak dapat diubah langsung dari header sprint.',
       },
     ],
     wrongElementHint:
-      'Cari elemen mekanisme aksi pada daftar baris yang memaksa pekerjaan repetitif dilakukan secara manual satu per satu.',
+      'Perhatikan area daftar task dan bayangkan mengelola puluhan item — apa yang dibutuhkan pengguna berpengalaman yang tidak tersedia di sana?',
     wrongReasonHint:
-      'Area aksi baris sudah tepat. Pilih alasan terkait ketiadaan akselerator untuk mempercepat tugas berulang.',
+      'Daftar task sudah tepat. Fokus pada ketiadaan mekanisme pemrosesan massal yang membuat pengguna mahir harus mengulang aksi yang sama berkali-kali.',
     violatedTheory:
-      'Flexibility and Efficiency of Use (#07) mendorong adanya akselerator seperti aksi massal, preset, atau pintasan keyboard agar pengguna mahir dapat bekerja jauh lebih cepat.',
+      'Flexibility and Efficiency of Use (#07) mendorong tersedianya akselerator untuk pengguna mahir. Ketiadaan bulk action memaksa pengguna melakukan kerja repetitif yang bisa diotomasi.',
     designRecommendation:
-      'Tambahkan checkbox per baris beserta opsi "Pilih Semua", tombol "Setujui Terpilih", dan pintasan keyboard untuk navigasi cepat antar item.',
+      'Tambahkan checkbox per baris, tombol "Pilih Semua", dan dropdown "Aksi Massal" (Tandai Selesai, Ubah Prioritas, Hapus). Sertakan pintasan keyboard seperti Spacebar untuk toggle status task yang sedang difokus.',
   },
+  {
+    missionCode: 'H7_02',
+    heuristicNumber: '07',
+    heuristicTitle: 'Flexibility and Efficiency of Use',
+    quizType: 'interactive',
+    componentKey: 'FeReportSearch',
+    title: 'Filter Laporan SalesHub',
+    instruction:
+      'Gunakan SalesHub untuk melihat laporan penjualan: isi tanggal mulai dan akhir secara manual lalu tampilkan laporan. Bayangkan Anda harus melihat laporan harian setiap pagi — tandai elemen yang menghambat efisiensi.',
+    correctElementId: 'no-preset-filter',
+    correctReasonId: 'r_h7_no_date_preset',
+    reasonOptions: [
+      {
+        id: 'r_h7_no_date_preset',
+        label: 'Filter periode tidak menyediakan tombol preset cepat ("Hari ini", "7 Hari", "Bulan ini") sehingga pengguna harus mengisi tanggal secara manual setiap saat.',
+      },
+      {
+        id: 'r_h7_no_chart_type',
+        label: 'Grafik tidak dapat diganti antara tampilan bar chart dan line chart.',
+      },
+      {
+        id: 'r_h7_export_formats',
+        label: 'Tombol ekspor hanya mendukung format CSV, tidak ada opsi PDF atau Excel.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan area input filter tanggal dan bayangkan pengguna yang membuka laporan setiap hari — apa yang seharusnya tersedia untuk mempercepat proses ini?',
+    wrongReasonHint:
+      'Area filter sudah tepat. Fokus pada ketiadaan tombol preset yang mengharuskan pengisian tanggal manual berulang setiap kali.',
+    violatedTheory:
+      'Flexibility and Efficiency of Use (#07) mendorong tersedianya preset atau template untuk pola penggunaan yang sering berulang. Mengisi tanggal manual setiap hari adalah pekerjaan yang bisa disederhanakan.',
+    designRecommendation:
+      'Tambahkan tombol quick-filter: "Hari ini", "Kemarin", "7 Hari Terakhir", "Bulan ini", "Bulan lalu". Tombol-tombol ini harus mengisi otomatis kolom tanggal dan langsung menampilkan laporan.',
+  },
+  // ── Heuristik #08 ──────────────────────────────────────────────
   {
     missionCode: 'H8_01',
     heuristicNumber: '08',
     heuristicTitle: 'Aesthetic and Minimalist Design',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Halaman Konfirmasi Pembayaran',
+    quizType: 'interactive',
+    componentKey: 'AmPortfolio',
+    title: 'Profil Freelancer TalentFolio',
     instruction:
-      'Tinjau layar konfirmasi pembayaran tagihan UKT ini. Tandai elemen yang mengganggu fokus utama karena penuh informasi tidak relevan.',
-    blueprint: {
-      panelTitle: 'Konfirmasi Pembayaran Tagihan',
-      panelSubtitle: 'Pastikan nominal dan tujuan rekening sudah benar',
-      actionLabel: 'Periksa Kepadatan Layar',
-      actionFeedback: 'Tiga blok promo, ticker skor olahraga, dan tautan artikel hiburan memenuhi layar tepat di antara nominal dan tombol bayar.',
-      elements: [
-        {
-          id: 'payment-amount-summary',
-          label: 'Ringkasan Nominal: Rp2.500.000 · Virtual Account Kampus',
-          tag: 'Data Inti',
-        },
-        {
-          id: 'cluttered-promo-feed',
-          label: 'Blok Sisipan: 3 Banner Cashback + Ticker Berita + Widget Cuaca di Tengah Form',
-          tag: 'Konten Distraksi',
-        },
-        {
-          id: 'pay-now-button',
-          label: 'Tombol Utama: Konfirmasi Pembayaran',
-          tag: 'CTA Utama',
-        },
-      ],
-    },
-    correctElementId: 'cluttered-promo-feed',
-    correctReasonId: 'r_h8_clutter',
+      'Jelajahi profil freelancer di TalentFolio: lihat portofolio, coba tombol "Hubungi Saya", dan amati keseluruhan halaman. Tandai bagian yang membuat informasi utama sulit ditemukan karena terlalu banyak elemen.',
+    correctElementId: 'badge-clutter-section',
+    correctReasonId: 'r_h8_badge_overload',
     reasonOptions: [
       {
-        id: 'r_h8_clutter',
-        label: 'Menampilkan banyak konten sekunder tidak relevan yang bersaing langsung dengan informasi transaksi inti.',
+        id: 'r_h8_badge_overload',
+        label: 'Blok pencapaian dipenuhi 8 badge dan metadata tidak relevan (ID akun, tanggal bergabung, dll) yang mengalihkan perhatian dari informasi utama dan tombol kontak.',
       },
       {
-        id: 'r_h8_missing_tooltip',
-        label: 'Nominal uang tidak memiliki animasi berkedip.',
+        id: 'r_h8_header_gradient',
+        label: 'Header profil menggunakan gradasi warna yang terlalu terang.',
       },
       {
-        id: 'r_h8_no_export',
-        label: 'Tidak tersedia tombol ekspor ke format SVG pada layar konfirmasi.',
+        id: 'r_h8_portfolio_size',
+        label: 'Grid portofolio hanya menampilkan 3 proyek dan tidak ada tombol "Lihat Semua".',
       },
     ],
     wrongElementHint:
-      'Perhatikan elemen di tengah alur pembayaran yang sama sekali tidak membantu pengguna memverifikasi tagihan.',
+      'Cari blok konten yang menampilkan banyak label, badge, dan metadata yang tidak langsung membantu klien membuat keputusan untuk menghubungi freelancer.',
     wrongReasonHint:
-      'Elemen distraksi sudah tepat. Pilih alasan tentang informasi berlebihan yang menurunkan visibilitas data inti.',
+      'Blok badge sudah tepat. Pilih alasan tentang kelebihan informasi dekoratif yang bersaing dengan konten dan aksi utama halaman.',
     violatedTheory:
-      'Aesthetic and Minimalist Design (#08) menyatakan bahwa setiap elemen ekstra di layar bersaing dengan informasi penting dan mengurangi kejelasan tugas utama.',
+      'Aesthetic and Minimalist Design (#08) menyatakan setiap elemen tambahan bersaing dengan informasi penting. Badge internal seperti ID akun dan tanggal bergabung tidak membantu klien dan mengurangi fokus halaman.',
     designRecommendation:
-      'Singkirkan widget berita, cuaca, dan banner promo dari alur konfirmasi pembayaran agar pengguna fokus memverifikasi nominal dan tujuan transaksi.',
+      'Batasi badge yang ditampilkan pada 2-3 pencapaian paling relevan bagi klien (Rating & Proyek Selesai). Sembunyikan metadata sistem (ID, tanggal) di halaman pengaturan. Beri ruang lebih pada portofolio dan tombol kontak.',
   },
+  {
+    missionCode: 'H8_02',
+    heuristicNumber: '08',
+    heuristicTitle: 'Aesthetic and Minimalist Design',
+    quizType: 'interactive',
+    componentKey: 'AmLoginPage',
+    title: 'Halaman Login WorkBridge',
+    instruction:
+      'Cobalah proses masuk ke aplikasi WorkBridge: isi email dan kata sandi, lalu klik tombol Masuk. Amati keseluruhan halaman dan tandai bagian yang mengganggu fokus pada tugas utama (login).',
+    correctElementId: 'promo-distraction-block',
+    correctReasonId: 'r_h8_login_clutter',
+    reasonOptions: [
+      {
+        id: 'r_h8_login_clutter',
+        label: 'Blok promo berisi banner diskon, ticker update fitur, dan widget referral memenuhi halaman login sehingga form masuk yang seharusnya menjadi fokus utama justru terjepit di bawah.',
+      },
+      {
+        id: 'r_h8_no_sso',
+        label: 'Halaman login tidak menyediakan opsi masuk dengan Google atau SSO perusahaan.',
+      },
+      {
+        id: 'r_h8_password_toggle',
+        label: 'Tombol tampilkan/sembunyikan kata sandi terlalu kecil dan sulit diklik.',
+      },
+    ],
+    wrongElementHint:
+      'Cari blok konten yang mendominasi halaman namun sama sekali tidak membantu pengguna menyelesaikan tugas utama mereka (masuk ke aplikasi).',
+    wrongReasonHint:
+      'Blok promo dan distraksi sudah tepat. Pilih alasan tentang konten promosi yang bersaing langsung dengan tugas utama pengguna di halaman login.',
+    violatedTheory:
+      'Aesthetic and Minimalist Design (#08) menegaskan bahwa halaman harus bebas dari informasi yang tidak mendukung tugas utama pengguna. Halaman login seharusnya fokus pada proses autentikasi.',
+    designRecommendation:
+      'Singkirkan semua widget promo, banner, dan ticker dari halaman login. Jika ada informasi penting (seperti update sistem), tampilkan sebagai notifikasi kecil yang tidak menghalangi form utama.',
+  },
+  // ── Heuristik #09 ──────────────────────────────────────────────
   {
     missionCode: 'H9_01',
     heuristicNumber: '09',
     heuristicTitle: 'Help Users Recognize, Diagnose, and Recover from Errors',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Validasi Formulir Pendaftaran',
+    quizType: 'interactive',
+    componentKey: 'ErLoginAuth',
+    title: 'Error Login SecurePass Portal',
     instruction:
-      'Klik tombol "Simpan Akun" pada formulir dengan beberapa isian yang salah, lalu tandai komponen pesan kesalahan yang gagal membantu pengguna memperbaiki masalahnya.',
-    blueprint: {
-      panelTitle: 'Buat Profil Peserta Workshop',
-      panelSubtitle: 'Lengkapi data dasar untuk sertifikat',
-      actionLabel: 'Simpan Akun',
-      actionFeedback: 'Muncul teks merah generik "Error 400: Input Gagal!" tanpa menyebut kolom mana yang salah dan bagaimana memperbaikinya.',
-      elements: [
-        {
-          id: 'generic-error-banner',
-          label: 'Banner Galat: "Error 400: Input Gagal!" (Tanpa lokasi field & tanpa solusi)',
-          tag: 'Pesan Error',
-        },
-        {
-          id: 'fullname-input',
-          label: 'Kolom Nama Lengkap: Andi Wijaya',
-          tag: 'Input Nama',
-        },
-        {
-          id: 'institution-input',
-          label: 'Kolom Asal Instansi: Fakultas Ilmu Komputer',
-          tag: 'Input Instansi',
-        },
-      ],
-    },
-    correctElementId: 'generic-error-banner',
-    correctReasonId: 'r_h9_vague_error',
+      'Cobalah masuk ke SecurePass Portal dengan data yang sudah terisi. Klik tombol "Masuk" dan perhatikan pesan error yang muncul. Tandai elemen yang gagal membantu pengguna memahami dan memperbaiki masalah login.',
+    correctElementId: 'vague-error-banner',
+    correctReasonId: 'r_h9_vague_401',
     reasonOptions: [
       {
-        id: 'r_h9_vague_error',
-        label: 'Pesan galat terlalu samar, memakai kode status, tidak menunjuk kolom yang salah, dan tidak memberi solusi perbaikan.',
+        id: 'r_h9_vague_401',
+        label: 'Banner error hanya menampilkan "Autentikasi gagal. Kode: 401" tanpa menjelaskan apakah email atau kata sandi yang salah, dan tanpa langkah pemulihan konkret.',
       },
       {
-        id: 'r_h9_no_confetti',
-        label: 'Tidak menampilkan animasi konfeti saat halaman formulir pertama dibuka.',
+        id: 'r_h9_no_caps_lock',
+        label: 'Form login tidak memperingatkan pengguna saat Caps Lock aktif di kolom kata sandi.',
       },
       {
-        id: 'r_h9_too_many_fields',
-        label: 'Formulir memiliki dua kolom isian yang terlalu sedikit.',
+        id: 'r_h9_no_remember',
+        label: 'Form tidak menyediakan opsi "Ingat saya" untuk menyimpan sesi.',
       },
     ],
     wrongElementHint:
-      'Tandai elemen notifikasi galat yang muncul setelah Anda mencoba menyimpan formulir.',
+      'Perhatikan pesan yang muncul setelah login gagal — apakah pesannya membantu Anda memahami apa yang salah dan langkah apa yang harus dilakukan?',
     wrongReasonHint:
-      'Pesan error sudah tepat ditandai. Pilih alasan yang menjelaskan mengapa pesan tersebut tidak membantu pemulihan kesalahan.',
+      'Banner error sudah tepat. Fokus pada ketidakjelasan pesan yang hanya menampilkan kode teknis tanpa panduan pemulihan yang bisa dipahami pengguna.',
     violatedTheory:
-      'Help Users Recognize, Diagnose, and Recover from Errors (#09) mewajibkan pesan kesalahan ditulis dalam bahasa sederhana, menjelaskan penyebab secara tepat, dan memberi saran perbaikan konkret.',
+      'Help Users Recognize, Diagnose, and Recover from Errors (#09) mewajibkan pesan error ditulis dalam bahasa sederhana, menunjukkan masalah secara spesifik, dan memberikan saran perbaikan yang dapat ditindaklanjuti.',
     designRecommendation:
-      'Tampilkan pesan tepat di bawah kolom terkait dengan kalimat jelas, misalnya: "Format NIM harus 10 digit angka (contoh: 2251502001)".',
+      'Ganti pesan dengan: "Email atau kata sandi salah. Periksa kembali keduanya, atau gunakan tautan Lupa Kata Sandi di bawah." Sorot field yang bermasalah dengan warna merah dan panduan langsung di bawah field tersebut.',
   },
+  {
+    missionCode: 'H9_02',
+    heuristicNumber: '09',
+    heuristicTitle: 'Help Users Recognize, Diagnose, and Recover from Errors',
+    quizType: 'interactive',
+    componentKey: 'ErDeadEnd404',
+    title: 'Halaman 404 EduPath LMS',
+    instruction:
+      'Jelajahi daftar kursus di EduPath LMS dan klik "Desain UI Lanjutan ↗" untuk membuka kursus tersebut. Perhatikan halaman yang muncul dan tandai bagian yang membuat pengguna tidak tahu harus melakukan apa selanjutnya.',
+    correctElementId: 'dead-end-404-page',
+    correctReasonId: 'r_h9_dead_end',
+    reasonOptions: [
+      {
+        id: 'r_h9_dead_end',
+        label: 'Halaman 404 hanya menampilkan kode error dan teks generik tanpa tombol "Kembali", "Ke Beranda", saran pencarian kursus lain, atau tautan navigasi — pengguna terjebak tanpa jalan keluar.',
+      },
+      {
+        id: 'r_h9_error_illustration',
+        label: 'Halaman 404 tidak memiliki ilustrasi atau animasi yang menarik untuk menghibur pengguna.',
+      },
+      {
+        id: 'r_h9_error_code_color',
+        label: 'Angka "404" menggunakan warna ungu yang tidak sesuai dengan identitas merek platform.',
+      },
+    ],
+    wrongElementHint:
+      'Perhatikan halaman yang muncul setelah kursus tidak ditemukan — apa yang seharusnya tersedia untuk membantu pengguna melanjutkan navigasinya?',
+    wrongReasonHint:
+      'Halaman 404 sudah tepat. Fokus pada ketiadaan opsi pemulihan yang membuat pengguna benar-benar terjebak tanpa jalan keluar.',
+    violatedTheory:
+      'Help Users Recognize, Diagnose, and Recover from Errors (#09) mengharuskan sistem menyediakan jalan pemulihan. Halaman 404 buntu tanpa navigasi adalah kegagalan total dalam membantu pengguna pulih dari error.',
+    designRecommendation:
+      'Tambahkan: tombol "Kembali ke Beranda", link "Jelajahi Kursus Lain", kolom pencarian kursus langsung di halaman 404, dan saran kursus terkait berdasarkan URL yang dicoba diakses.',
+  },
+  // ── Heuristik #10 ──────────────────────────────────────────────
   {
     missionCode: 'H10_01',
     heuristicNumber: '10',
     heuristicTitle: 'Help and Documentation',
-    quizType: 'static',
-    componentKey: 'BlueprintPreview',
-    title: 'Fitur Impor Data Nilai CSV',
+    quizType: 'interactive',
+    componentKey: 'HdOnboarding',
+    title: 'Impor Stok StockWise',
     instruction:
-      'Cobalah fitur unggah massal file CSV berikut. Tandai bagian yang membuat pengguna kebingungan karena tidak adanya panduan struktur data atau bantuan kontekstual.',
-    blueprint: {
-      panelTitle: 'Impor Nilai Mahasiswa (Format CSV)',
-      panelSubtitle: 'Unggah file .csv untuk memperbarui daftar nilai secara massal',
-      actionLabel: 'Buka Bantuan Format',
-      actionFeedback: 'Ikon tanda tanya (?) tidak berfungsi dan tidak ada contoh susunan kolom wajib (NIM, Nama, Nilai) maupun tautan unduh template.',
-      elements: [
-        {
-          id: 'csv-upload-box',
-          label: 'Area Pilih Berkas: Unggah .csv maksimal 5 MB',
-          tag: 'Upload Box',
-        },
-        {
-          id: 'missing-help-template',
-          label: 'Panel Panduan Kosong: Tidak ada daftar kolom wajib, contoh format, atau tombol Unduh Template',
-          tag: 'Bantuan Kontekstual',
-        },
-        {
-          id: 'import-history-date',
-          label: 'Catatan Impor Terakhir: Belum ada riwayat impor',
-          tag: 'Riwayat',
-        },
-      ],
-    },
-    correctElementId: 'missing-help-template',
-    correctReasonId: 'r_h10_no_guidance',
+      'Gunakan fitur impor stok massal di StockWise: klik ikon bantuan (?), coba unggah file, dan perhatikan apakah ada panduan format file yang tersedia. Tandai elemen yang membiarkan pengguna kebingungan tanpa dokumentasi.',
+    correctElementId: 'no-help-panel',
+    correctReasonId: 'r_h10_empty_help',
     reasonOptions: [
       {
-        id: 'r_h10_no_guidance',
-        label: 'Fitur teknis impor CSV tidak menyediakan dokumentasi langkah ringkas, contoh kolom wajib, maupun template siap pakai.',
+        id: 'r_h10_empty_help',
+        label: 'Panel panduan format file benar-benar kosong dan ikon tanda tanya (?) tidak berfungsi, sehingga pengguna tidak tahu format kolom yang dibutuhkan atau cara mengunduh template.',
       },
       {
-        id: 'r_h10_wrong_border',
-        label: 'Garis tepi kotak unggah berbentuk garis putus-putus abu-abu.',
+        id: 'r_h10_drop_area',
+        label: 'Area unggah file menggunakan garis tepi putus-putus yang terlihat tidak aktif.',
       },
       {
-        id: 'r_h10_missing_audio',
-        label: 'Halaman tidak memutar efek suara saat file dipilih.',
+        id: 'r_h10_history_empty',
+        label: 'Riwayat impor sebelumnya tidak ditampilkan di halaman ini.',
       },
     ],
     wrongElementHint:
-      'Cari bagian pada antarmuka impor teknis ini yang seharusnya memberi petunjuk struktur file kepada pengguna.',
+      'Cari elemen yang seharusnya menjadi sumber panduan dan informasi format file, namun tidak memberikan bantuan apapun kepada pengguna.',
     wrongReasonHint:
-      'Bagian panduan sudah tepat. Pilih alasan mengenai ketiadaan dokumentasi kontekstual dan contoh format.',
+      'Panel bantuan sudah tepat. Pilih alasan tentang ketiadaan dokumentasi dan panduan yang membuat pengguna harus menebak-nebak sendiri.',
     violatedTheory:
-      'Help and Documentation (#10) menegaskan bahwa untuk fitur kompleks atau berstandar khusus, bantuan yang ringkas, mudah ditemukan, dan berorientasi langkah tugas wajib tersedia di tempat pengguna membutuhkannya.',
+      'Help and Documentation (#10) mewajibkan tersedianya bantuan kontekstual untuk fitur teknis. Fitur impor data tanpa dokumentasi format memaksa pengguna trial-and-error yang membuang waktu.',
     designRecommendation:
-      'Sertakan daftar singkat kolom wajib (`nim,nama,nilai`), contoh 2 baris CSV valid, dan tombol "Unduh Template CSV" langsung di panel unggah.',
+      'Isi panel panduan dengan: daftar kolom wajib (kode_produk, nama, stok, harga), contoh 3 baris CSV valid, tombol "Unduh Template CSV" yang berfungsi, dan tooltip pada ikon ? yang menjelaskan format yang diterima.',
+  },
+  {
+    missionCode: 'H10_02',
+    heuristicNumber: '10',
+    heuristicTitle: 'Help and Documentation',
+    quizType: 'interactive',
+    componentKey: 'HdHelpCenter',
+    title: 'Pusat Bantuan FlowDesk',
+    instruction:
+      'Jelajahi pusat bantuan FlowDesk: coba temukan jawaban tentang cara mengekspor data, buka beberapa artikel, dan perhatikan bagaimana struktur dan navigasinya. Tandai elemen yang membuat pencarian informasi menjadi sulit.',
+    correctElementId: 'missing-search-bar',
+    correctReasonId: 'r_h10_no_search',
+    reasonOptions: [
+      {
+        id: 'r_h10_no_search',
+        label: 'Pusat bantuan tidak memiliki kolom pencarian sama sekali, memaksa pengguna membuka dan membaca artikel satu per satu untuk menemukan informasi yang dibutuhkan.',
+      },
+      {
+        id: 'r_h10_no_category',
+        label: 'Artikel tidak dikelompokkan dalam kategori topik sehingga sulit menemukan artikel yang relevan.',
+      },
+      {
+        id: 'r_h10_article_count',
+        label: 'Pusat bantuan hanya memiliki 5 artikel yang terlalu sedikit untuk platform produktivitas.',
+      },
+    ],
+    wrongElementHint:
+      'Bayangkan Anda mencari cara mengekspor data dengan cepat — apa elemen navigasi utama yang seharusnya ada di halaman ini namun tidak tersedia?',
+    wrongReasonHint:
+      'Area header pusat bantuan sudah tepat. Fokus pada ketiadaan fitur pencarian yang memaksa pengguna melakukan navigasi manual untuk menemukan informasi.',
+    violatedTheory:
+      'Help and Documentation (#10) menyatakan bantuan harus mudah dicari. Pusat bantuan tanpa kolom pencarian mengharuskan pengguna membaca semua konten secara linier, bertentangan dengan prinsip pencarian berbasis tugas.',
+    designRecommendation:
+      'Tambahkan kolom pencarian yang prominent di bagian atas pusat bantuan, kategorisasi artikel berdasarkan topik (Memulai, Akun, Kolaborasi, Ekspor), dan tampilkan artikel populer untuk akses cepat.',
   },
 ]
 
 /**
  * Gabungan seluruh misi yang diurutkan berdasarkan nomor topik heuristik (01-10).
  */
-export const MISSIONS_DATA = [...STATIC_MISSIONS, ...INTERACTIVE_MISSIONS].sort(
+export const MISSIONS_DATA = [...INTERACTIVE_MISSIONS].sort(
   (a, b) => Number(a.heuristicNumber) - Number(b.heuristicNumber)
 )
 
