@@ -212,6 +212,7 @@ function clearSelectionPopover() {
 
 async function handleConfirmViolation() {
   if (!canConfirmViolation.value) return
+  popoverVisible.value = false
 
   attempts.value += 1
   const mission = activeMission.value
@@ -524,7 +525,7 @@ function handleMissionSelectChange(event) {
             @flag-element="handleElementFlagged"
           />
 
-          <!-- Blueprint Simulasi Interaktif untuk Misi 3-10 -->
+          <!-- Ringkasan Blueprint Simulasi Statis -->
           <div
             v-else-if="activeMission.blueprint"
             class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-4 sm:p-6"
@@ -571,51 +572,105 @@ function handleMissionSelectChange(event) {
               </button>
             </div>
           </div>
+        </div>
 
-          <!-- Floating Quick-Tag Popover -->
-          <AnimatePresence>
-            <Motion
-              v-if="isFlagMode && popoverVisible && selectedElementId"
-              as="div"
-              :initial="{ opacity: 0, y: 8 }"
-              :animate="{ opacity: 1, y: 0 }"
-              :exit="{ opacity: 0, y: 6 }"
-              :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
-              class="mt-4 rounded-lg border-2 border-[#526B58] bg-[#FFFFFF] p-4 shadow-sm sm:ml-auto sm:max-w-lg"
-              role="region"
-              aria-label="Pilih masalah pada elemen ini"
+        <!-- Footer CTA Utama -->
+        <div class="flex flex-col gap-3 border-t border-[#E5E5E0] bg-[#FFFFFF] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p class="text-xs text-[#777873]">
+            <template v-if="!isFlagMode">
+              Tahap 1 aktif: Cobalah berinteraksi dengan komponen simulasi terlebih dahulu.
+            </template>
+            <template v-else-if="!selectedElementId">
+              Tahap 2 aktif: Klik salah satu elemen di dalam simulasi untuk menandainya.
+            </template>
+            <template v-else-if="!selectedReasonId">
+              Elemen <strong>{{ selectedElementLabel }}</strong> ditandai. Klik elemen untuk memilih alasan.
+            </template>
+            <template v-else>
+              Siap dikonfirmasi: Elemen dan alasan pelanggaran sudah dipilih.
+            </template>
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-if="isFlagMode && selectedElementId && !popoverVisible"
+              type="button"
+              class="inline-flex items-center justify-center rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#20211F] transition-colors hover:border-[#20211F]"
+              @click="popoverVisible = true"
             >
-              <div class="flex items-start justify-between gap-3 border-b border-[#E5E5E0] pb-3">
-                <div>
-                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
-                    Elemen Ditandai
-                  </p>
-                  <p class="mt-0.5 text-xs font-bold text-[#20211F]">
-                    {{ selectedElementLabel }}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="rounded p-1 text-[#777873] hover:bg-[#F7F7F4] hover:text-[#20211F]"
-                  aria-label="Tutup popover pilihan masalah"
-                  @click="clearSelectionPopover"
-                >
-                  <X class="h-4 w-4" :stroke-width="1.75" />
-                </button>
-              </div>
+              Pilih Alasan Pelanggaran
+            </button>
 
-              <p class="mt-3 text-xs font-semibold text-[#20211F]">
+            <button
+              type="button"
+              :disabled="!canConfirmViolation"
+              class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
+              @click="handleConfirmViolation"
+            >
+              <Flag class="h-4 w-4" :stroke-width="1.75" />
+              <span>Tandai &amp; Konfirmasi Pelanggaran</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Modal Pop-Up Pilihan Masalah Elemen (Terpusat agar tidak perlu scroll ke bawah) -->
+    <Teleport to="body">
+      <AnimatePresence>
+        <Motion
+          v-if="isFlagMode && popoverVisible && selectedElementId"
+          as="div"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.16 }"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-[#20211F]/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="flag-modal-title"
+          @click.self="clearSelectionPopover"
+        >
+          <Motion
+            as="div"
+            :initial="{ opacity: 0, scale: 0.98, y: 8 }"
+            :animate="{ opacity: 1, scale: 1, y: 0 }"
+            :exit="{ opacity: 0, scale: 0.98, y: 6 }"
+            :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
+            class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] shadow-lg"
+          >
+            <div class="flex items-start justify-between gap-3 border-b border-[#E5E5E0] px-5 py-4">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
+                  Elemen Ditandai
+                </p>
+                <h2 id="flag-modal-title" class="mt-0.5 text-sm font-bold text-[#20211F]">
+                  {{ selectedElementLabel }}
+                </h2>
+              </div>
+              <button
+                type="button"
+                class="rounded-md border border-[#E5E5E0] p-1 text-[#777873] transition-colors hover:border-[#20211F] hover:text-[#20211F]"
+                aria-label="Tutup pop-up pilihan masalah"
+                @click="clearSelectionPopover"
+              >
+                <X class="h-4 w-4" :stroke-width="1.75" />
+              </button>
+            </div>
+
+            <div class="overflow-y-auto px-5 py-4">
+              <p class="text-xs font-semibold text-[#20211F]">
                 Pilih masalah pada elemen ini:
               </p>
 
-              <div class="mt-2.5 space-y-2">
+              <div class="mt-3 space-y-2.5">
                 <label
                   v-for="option in activeMission.reasonOptions"
                   :key="option.id"
-                  class="flex cursor-pointer items-start gap-2.5 rounded-md border p-3 text-xs leading-relaxed transition-colors"
+                  class="flex cursor-pointer items-start gap-2.5 rounded-md border p-3.5 text-xs leading-relaxed transition-colors"
                   :class="
                     selectedReasonId === option.id
-                      ? 'border-[#526B58] bg-[#EDF3EE]/60 font-medium text-[#20211F]'
+                      ? 'border-[#526B58] bg-[#EDF3EE]/70 font-medium text-[#20211F]'
                       : 'border-[#E5E5E0] bg-[#FFFFFF] text-[#777873] hover:border-[#A3A58A] hover:text-[#20211F]'
                   "
                 >
@@ -629,39 +684,31 @@ function handleMissionSelectChange(event) {
                   <span>{{ option.label }}</span>
                 </label>
               </div>
-            </Motion>
-          </AnimatePresence>
-        </div>
+            </div>
 
-        <!-- Footer CTA Utama -->
-        <div class="flex flex-col gap-3 border-t border-[#E5E5E0] bg-[#FFFFFF] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p class="text-xs text-[#777873]">
-            <template v-if="!isFlagMode">
-              Tahap 1 aktif: Cobalah berinteraksi dengan komponen simulasi terlebih dahulu.
-            </template>
-            <template v-else-if="!selectedElementId">
-              Tahap 2 aktif: Klik salah satu elemen di dalam simulasi untuk menandainya.
-            </template>
-            <template v-else-if="!selectedReasonId">
-              Elemen ditandai. Pilih salah satu alasan pelanggaran di kotak pilihan.
-            </template>
-            <template v-else>
-              Siap dikonfirmasi: Elemen dan alasan pelanggaran sudah dipilih.
-            </template>
-          </p>
+            <div class="flex flex-col-reverse gap-2 border-t border-[#E5E5E0] bg-[#F7F7F4] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+              <button
+                type="button"
+                class="rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#20211F] transition-colors hover:border-[#20211F]"
+                @click="clearSelectionPopover"
+              >
+                Pilih Elemen Lain
+              </button>
 
-          <button
-            type="button"
-            :disabled="!canConfirmViolation"
-            class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
-            @click="handleConfirmViolation"
-          >
-            <Flag class="h-4 w-4" :stroke-width="1.75" />
-            <span>Tandai &amp; Konfirmasi Pelanggaran</span>
-          </button>
-        </div>
-      </section>
-    </div>
+              <button
+                type="button"
+                :disabled="!canConfirmViolation"
+                class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
+                @click="handleConfirmViolation"
+              >
+                <Flag class="h-3.5 w-3.5" :stroke-width="1.75" />
+                <span>Tandai &amp; Konfirmasi Pelanggaran</span>
+              </button>
+            </div>
+          </Motion>
+        </Motion>
+      </AnimatePresence>
+    </Teleport>
 
     <!-- Modal Ringkasan Teori Netral (Tidak membocorkan jawaban misi) -->
     <TheoryDetailModal

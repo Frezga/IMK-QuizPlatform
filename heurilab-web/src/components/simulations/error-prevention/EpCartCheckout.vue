@@ -196,7 +196,7 @@ function handleCheckoutClick(event) {
           </div>
 
           <div
-            v-for="item in cartItems"
+            v-for="(item, idx) in cartItems"
             :key="item.id"
             class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between"
           >
@@ -217,11 +217,11 @@ function handleCheckoutClick(event) {
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2.5 sm:justify-end">
-              <!-- Decoy 1: Pengatur Qty -->
+              <!-- Decoy 1: Pengatur Qty (ID unik per baris agar seleksi fokus pada satu baris saja) -->
               <div
                 class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 transition-shadow"
-                :class="flagRingClass('qty-stepper')"
-                @click="isFlagMode && handleFlagClick('qty-stepper', 'Pengatur Jumlah Barang (- / +)', $event)"
+                :class="flagRingClass(`qty-stepper-${idx + 1}`)"
+                @click="isFlagMode && handleFlagClick(`qty-stepper-${idx + 1}`, `Pengatur Jumlah ${item.name} (- / +)`, $event)"
               >
                 <button
                   type="button"
