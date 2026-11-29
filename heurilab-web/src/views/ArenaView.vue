@@ -14,7 +14,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-vue-next'
-import { MISSIONS_DATA } from '@/data/missionsData'
+import { MISSIONS_DATA, getMissionsByTopic } from '@/data/missionsData'
 import { useGameSession } from '@/composables/useGameSession'
 import EpCartCheckout from '@/components/simulations/error-prevention/EpCartCheckout.vue'
 import RrIconNav from '@/components/simulations/recognition-recall/RrIconNav.vue'
@@ -25,6 +25,7 @@ const route = useRoute()
 const router = useRouter()
 const { completedHeuristicCodes, totalScore, submitMissionCompletion } = useGameSession()
 
+const activeTopicNumber = ref('01')
 const currentMissionIndex = ref(0)
 const isFlagMode = ref(false)
 const resetTrigger = ref(0)
@@ -59,9 +60,10 @@ const simulationComponents = {
   RrIconNav,
 }
 
-const activeMission = computed(() => MISSIONS_DATA[currentMissionIndex.value] || MISSIONS_DATA[0])
+const topicMissions = computed(() => getMissionsByTopic(activeTopicNumber.value))
+const activeMission = computed(() => topicMissions.value[currentMissionIndex.value] || topicMissions.value[0] || MISSIONS_DATA[0])
 const activeSimComponent = computed(() => simulationComponents[activeMission.value.componentKey] || null)
-const hasNextMission = computed(() => currentMissionIndex.value < MISSIONS_DATA.length - 1)
+const hasNextMission = computed(() => currentMissionIndex.value < topicMissions.value.length - 1)
 
 const formattedTime = computed(() => {
   const mins = Math.floor(elapsedSeconds.value / 60)
@@ -111,16 +113,34 @@ function resetMissionWorkspace({ keepTimer = false } = {}) {
 
 function selectMissionByQuery() {
   const missionQuery = route.query.mission
+  const topicQuery = route.query.topic
+
   if (typeof missionQuery === 'string' && missionQuery) {
-    const idx = MISSIONS_DATA.findIndex((m) => m.missionCode === missionQuery)
-    if (idx !== -1) {
-      currentMissionIndex.value = idx
+    const matched = MISSIONS_DATA.find((m) => m.missionCode === missionQuery)
+    if (matched) {
+      activeTopicNumber.value = matched.heuristicNumber
+      const scoped = getMissionsByTopic(matched.heuristicNumber)
+      const localIdx = scoped.findIndex((m) => m.missionCode === missionQuery)
+      currentMissionIndex.value = localIdx !== -1 ? localIdx : 0
+      return
     }
   }
+
+  if (typeof topicQuery === 'string' && topicQuery) {
+    const padded = topicQuery.padStart(2, '0')
+    if (getMissionsByTopic(padded).length > 0) {
+      activeTopicNumber.value = padded
+      currentMissionIndex.value = 0
+      return
+    }
+  }
+
+  activeTopicNumber.value = MISSIONS_DATA[0]?.heuristicNumber || '01'
+  currentMissionIndex.value = 0
 }
 
 watch(
-  () => route.query.mission,
+  () => [route.query.mission, route.query.topic],
   () => {
     selectMissionByQuery()
     resetMissionWorkspace()
@@ -235,22 +255,22 @@ function handleResetLivesAndRetry() {
 function handleNextMission() {
   feedbackOpen.value = false
   if (hasNextMission.value) {
-    const nextMission = MISSIONS_DATA[currentMissionIndex.value + 1]
+    const nextMission = topicMissions.value[currentMissionIndex.value + 1]
     currentMissionIndex.value += 1
     router.replace({ path: '/arena', query: { mission: nextMission.missionCode } })
     resetMissionWorkspace()
   } else {
-    router.push('/leaderboard')
+    router.push('/materi')
   }
 }
 
 function handleMissionSelectChange(event) {
   const nextIdx = Number(event.target.value)
-  if (!Number.isNaN(nextIdx) && MISSIONS_DATA[nextIdx]) {
+  if (!Number.isNaN(nextIdx) && topicMissions.value[nextIdx]) {
     currentMissionIndex.value = nextIdx
     router.replace({
       path: '/arena',
-      query: { mission: MISSIONS_DATA[nextIdx].missionCode },
+      query: { mission: topicMissions.value[nextIdx].missionCode },
     })
     resetMissionWorkspace()
   }
@@ -273,24 +293,36 @@ function handleMissionSelectChange(event) {
 
           <div class="flex items-center gap-2">
             <span class="rounded bg-[#526B58] px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
-              Misi {{ currentMissionIndex + 1 }}/{{ MISSIONS_DATA.length }}
+              Soal {{ currentMissionIndex + 1 }}/{{ topicMissions.length }}
             </span>
 
             <select
               :value="currentMissionIndex"
-              aria-label="Pilih kasus simulasi"
+              aria-label="Pilih soal dalam materi ini"
               class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-2.5 py-1 text-xs font-medium text-[#20211F] focus:border-[#526B58] focus:outline-none"
               @change="handleMissionSelectChange"
             >
               <option
-                v-for="(m, idx) in MISSIONS_DATA"
+                v-for="(m, idx) in topicMissions"
                 :key="m.missionCode"
                 :value="idx"
               >
-                Kasus #{{ m.stepNumber }}{{ completedHeuristicCodes.includes(m.missionCode) ? ' (Selesai)' : '' }}
+                Soal #{{ idx + 1 }}{{ completedHeuristicCodes.includes(m.missionCode) ? ' (Selesai)' : '' }}
               </option>
             </select>
           </div>
+
+          <!-- Penanda Tipe Soal: Interaktif vs Statis -->
+          <span
+            class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium"
+            :class="
+              activeMission.quizType === 'interactive'
+                ? 'border-[#526B58]/35 bg-[#EDF3EE] text-[#526B58]'
+                : 'border-[#E5E5E0] bg-[#F7F7F4] text-[#777873]'
+            "
+          >
+            {{ activeMission.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Studi Kasus Statis' }}
+          </span>
 
           <!-- Lencana Kategori Misteri (TIDAK membocorkan nama heuristik) -->
           <span class="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#EAE6DA]/70 px-2.5 py-1 text-xs font-medium text-[#20211F]">
@@ -343,7 +375,7 @@ function handleMissionSelectChange(event) {
       <section class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
-            MISI ANDA · {{ activeMission.title }}
+            MISI ANDA · Kasus #{{ currentMissionIndex + 1 }}: {{ activeMission.title }}
           </span>
           <span
             v-if="completedHeuristicCodes.includes(activeMission.missionCode)"

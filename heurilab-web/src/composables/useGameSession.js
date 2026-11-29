@@ -4,6 +4,7 @@ import {
   BADGES_CATALOG,
   HEURISTICS_DATA,
   SAMPLE_LEADERBOARD_USERS,
+  getMissionsByTopic,
 } from '@/data/missionsData'
 
 const USER_ID_STORAGE_KEY = 'heurilab_user_id'
@@ -106,18 +107,24 @@ export function useGameSession() {
     return Array.from(set)
   })
 
-  const completedCount = computed(() => {
-    return HEURISTICS_DATA.filter((h) =>
-      completedHeuristicCodes.value.includes(h.missionCode)
-    ).length
-  })
-
   const heuristicMasteryMap = computed(() => {
     const map = {}
     for (const h of HEURISTICS_DATA) {
-      map[h.missionCode] = completedHeuristicCodes.value.includes(h.missionCode) ? 100 : 0
+      const topicMissions = getMissionsByTopic(h.number)
+      if (topicMissions.length === 0) {
+        map[h.missionCode] = 0
+        continue
+      }
+      const doneInTopic = topicMissions.filter((m) =>
+        completedHeuristicCodes.value.includes(m.missionCode)
+      ).length
+      map[h.missionCode] = Math.round((doneInTopic / topicMissions.length) * 100)
     }
     return map
+  })
+
+  const completedCount = computed(() => {
+    return HEURISTICS_DATA.filter((h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) === 100).length
   })
 
   const userBadges = computed(() => normalizeBadges(currentUser.value?.badges))

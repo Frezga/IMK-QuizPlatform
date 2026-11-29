@@ -70,9 +70,21 @@ const isReferenceDirectoryMode = computed(() => !props.initialHeuristicNumber)
           <!-- Header Modal -->
           <div class="flex items-start justify-between gap-4 border-b border-[#E5E5E0] px-6 py-5">
             <div>
-              <span class="inline-block rounded bg-[#EAE6DA] px-2 py-0.5 text-xs font-semibold text-[#20211F] tabular-nums">
-                Prinsip #{{ activeHeuristic.number }}
-              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-block rounded bg-[#EAE6DA] px-2 py-0.5 text-xs font-semibold text-[#20211F] tabular-nums">
+                  Prinsip #{{ activeHeuristic.number }}
+                </span>
+                <span
+                  class="inline-block rounded px-2 py-0.5 text-xs font-medium"
+                  :class="
+                    activeHeuristic.quizType === 'interactive'
+                      ? 'bg-[#EDF3EE] text-[#526B58]'
+                      : 'border border-[#E5E5E0] bg-[#F7F7F4] text-[#777873]'
+                  "
+                >
+                  {{ activeHeuristic.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Studi Kasus Statis' }}
+                </span>
+              </div>
               <h2 id="theory-modal-title" class="mt-2 text-xl font-bold tracking-tight text-[#20211F]">
                 {{ activeHeuristic.title }}
               </h2>

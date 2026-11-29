@@ -16,6 +16,7 @@ export const HEURISTICS_DATA = [
     title: 'Visibility of System Status',
     shortSummary: 'Sistem harus selalu memberi tahu pengguna apa yang sedang terjadi secara jelas dan tepat waktu.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Desain antarmuka wajib memberikan umpan balik yang sesuai dan cepat terhadap setiap aksi pengguna. Tanpa kejelasan status proses, pengguna akan ragu apakah klik mereka berhasil, memicu klik berulang, atau meninggalkan halaman.',
     uiIndicators: [
@@ -34,6 +35,7 @@ export const HEURISTICS_DATA = [
     title: 'Match Between System and the Real World',
     shortSummary: 'Gunakan bahasa, istilah, dan konsep yang akrab dengan pengguna, bukan jargon teknis sistem.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Sistem seharusnya berbicara dalam bahasa pengguna sehari-hari dan mengikuti konvensi dunia nyata. Penggunaan kode galat internal, istilah basis data, atau metafora yang asing meningkatkan beban kognitif pengguna.',
     uiIndicators: [
@@ -52,6 +54,7 @@ export const HEURISTICS_DATA = [
     title: 'User Control and Freedom',
     shortSummary: 'Sediakan "pintu keluar darurat" yang jelas agar pengguna dapat membatalkan atau keluar dari aksi.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Pengguna sering menekan menu atau memulai alur secara tidak sengaja. Antarmuka yang baik selalu menyediakan tombol Batal, Tutup, Kembali, atau Undo yang mudah dijangkau tanpa memaksa pengguna melalui proses berbelit.',
     uiIndicators: [
@@ -70,6 +73,7 @@ export const HEURISTICS_DATA = [
     title: 'Consistency and Standards',
     shortSummary: 'Pertahankan konsistensi kata, pola tata letak, dan perilaku antarmuka di seluruh halaman.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Pengguna tidak seharusnya menebak apakah istilah atau tombol yang berbeda memiliki arti yang sama. Ikuti konvensi platform dan jaga konsistensi posisi aksi primer/sekunder di seluruh sistem.',
     uiIndicators: [
@@ -88,6 +92,7 @@ export const HEURISTICS_DATA = [
     title: 'Error Prevention',
     shortSummary: 'Cegah kesalahan fatal sebelum terjadi melalui konfirmasi tindakan destruktif dan batasan jelas.',
     isFocus: false,
+    quizType: 'interactive',
     theoryExplanation:
       'Lebih baik mencegah kesalahan sejak awal daripada sekadar menampilkan pesan galat setelah masalah terjadi. Hilangkan kondisi rawan salah klik (slips) atau minta konfirmasi eksplisit sebelum aksi permanen dijalankan.',
     uiIndicators: [
@@ -106,6 +111,7 @@ export const HEURISTICS_DATA = [
     title: 'Recognition Rather than Recall',
     shortSummary: 'Kurangi beban memori pengguna dengan membuat opsi, label, dan instruksi terlihat langsung.',
     isFocus: false,
+    quizType: 'interactive',
     theoryExplanation:
       'Pengguna lebih mudah mengenali elemen yang terlihat di layar daripada mengingat arti ikon abstrak atau format perintah dari satu layar ke layar lain. Sertakan label teks, petunjuk terlihat, dan riwayat konteks.',
     uiIndicators: [
@@ -124,6 +130,7 @@ export const HEURISTICS_DATA = [
     title: 'Flexibility and Efficiency of Use',
     shortSummary: 'Sediakan jalan pintas atau percepatan alur bagi pengguna mahir tanpa membingungkan pemula.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Sistem yang baik melayani pengguna baru dengan panduan jelas sekaligus memberi akselerator (seperti pintasan keyboard, aksi massal, atau preset cepat) bagi pengguna yang sudah sering berinteraksi.',
     uiIndicators: [
@@ -142,6 +149,7 @@ export const HEURISTICS_DATA = [
     title: 'Aesthetic and Minimalist Design',
     shortSummary: 'Hindari informasi dan elemen visual berlebihan yang bersaing dengan konten utama pengguna.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Setiap unit informasi tambahan di layar akan bersaing dengan informasi yang relevan dan menurunkan visibilitasnya. Fokus pada hierarki visual yang bersih dan tampilkan hanya data yang dibutuhkan saat itu.',
     uiIndicators: [
@@ -160,6 +168,7 @@ export const HEURISTICS_DATA = [
     title: 'Help Users Recognize, Diagnose, and Recover from Errors',
     shortSummary: 'Pesan galat harus dijelaskan dalam bahasa sederhana, menunjukkan masalah, dan memberi solusi.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Saat kesalahan tetap terjadi, pesan error tidak boleh samar seperti "Terjadi kesalahan". Tunjukkan secara presisi field mana yang bermasalah dan langkah konkret untuk memperbaikinya.',
     uiIndicators: [
@@ -178,6 +187,7 @@ export const HEURISTICS_DATA = [
     title: 'Help and Documentation',
     shortSummary: 'Bantuan yang relevan harus mudah dicari, ringkas, dan fokus pada langkah tugas pengguna.',
     isFocus: false,
+    quizType: 'static',
     theoryExplanation:
       'Meskipun sistem ideal mudah dipakai tanpa manual tebal, pengguna tetap membutuhkan bantuan kontekstual untuk fitur kompleks. Dokumentasi harus ringkas, dapat dicari, dan langsung menjelaskan langkah tindakan.',
     uiIndicators: [
@@ -243,19 +253,17 @@ export const BADGES_CATALOG = [
 ]
 
 /**
- * Daftar 10 misi di ArenaView.
- * Misi 1: #05 Error Prevention (EpCartCheckout.vue - Simulasi penuh)
- * Misi 2: #06 Recognition Rather than Recall (RrIconNav.vue - Starter simulasi)
- * Misi 3-10: Cakupan ke-8 heuristik lainnya dengan blueprint interaktif siap dikembangkan tim.
+ * Daftar Soal Interaktif (#05 Error Prevention & #06 Recognition Rather than Recall).
+ * Tim dapat menambahkan variasi soal baru di sini dengan `heuristicNumber: '05'` atau `'06'`.
  */
-export const MISSIONS_DATA = [
+export const INTERACTIVE_MISSIONS = [
   {
-    stepNumber: 1,
     missionCode: 'H5_01',
     heuristicNumber: '05',
     heuristicTitle: 'Error Prevention',
+    quizType: 'interactive',
     componentKey: 'EpCartCheckout',
-    title: 'Kasus #1: Keranjang Belanja E-Commerce',
+    title: 'Keranjang Belanja E-Commerce',
     instruction:
       'Cobalah ubah jumlah barang lalu klik tombol "Hapus Item" pada produk Headphone Wireless di keranjang belanja. Amati perilaku antarmuka, lalu masuk ke Mode Tandai Elemen untuk menandai cacat desain paling kritis.',
     correctElementId: 'delete-item-btn',
@@ -284,12 +292,12 @@ export const MISSIONS_DATA = [
       'Tambahkan modal konfirmasi sebelum menghapus (misalnya: "Yakin ingin menghapus Headphone Wireless dari keranjang?" dengan tombol Batal dan Hapus), atau sediakan toast notifikasi "Item dihapus · Urungkan" selama beberapa detik.',
   },
   {
-    stepNumber: 2,
     missionCode: 'H6_01',
     heuristicNumber: '06',
     heuristicTitle: 'Recognition Rather than Recall',
+    quizType: 'interactive',
     componentKey: 'RrIconNav',
-    title: 'Kasus #2: Bilah Alat Workspace Dokumen',
+    title: 'Bilah Alat Workspace Dokumen',
     instruction:
       'Amati bilah alat (toolbar) di bagian atas editor dokumen ini. Cobalah pahami fungsi tiap tombol aksi cepat, lalu tandai elemen yang memaksa pengguna menebak dan mengingat arti simbol tanpa bantuan label.',
     correctElementId: 'icon-only-toolbar',
@@ -317,13 +325,20 @@ export const MISSIONS_DATA = [
     designRecommendation:
       'Sertakan label teks singkat di samping ikon utama atau tampilkan tooltip deskriptif saat kursor diarahkan (serta teks aria-label yang jelas) agar fungsi setiap alat langsung dikenali.',
   },
+]
+
+/**
+ * Daftar Soal Statis / Blueprint (#01-#04 dan #07-#10).
+ * Menggunakan BlueprintPreview untuk inspeksi kasus antarmuka statis.
+ */
+export const STATIC_MISSIONS = [
   {
-    stepNumber: 3,
     missionCode: 'H1_01',
     heuristicNumber: '01',
     heuristicTitle: 'Visibility of System Status',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #3: Unggah Lampiran Tugas',
+    title: 'Unggah Lampiran Tugas',
     instruction:
       'Coba tekan tombol "Kirim Berkas Tugas" di panel unggah dan perhatikan respons sistem. Setelah mencoba, aktifkan Mode Tandai Elemen dan pilih bagian yang gagal memberi kejelasan status proses.',
     blueprint: {
@@ -375,12 +390,12 @@ export const MISSIONS_DATA = [
       'Ubah teks tombol menjadi "Mengunggah..." dalam status nonaktif sementara, tampilkan indikator progres persentase (0%–100%), lalu konfirmasi jelas saat berkas berhasil tersimpan.',
   },
   {
-    stepNumber: 4,
     missionCode: 'H2_01',
     heuristicNumber: '02',
     heuristicTitle: 'Match Between System and the Real World',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #4: Panel Riwayat Transaksi',
+    title: 'Panel Riwayat Transaksi',
     instruction:
       'Periksa komponen informasi status pesanan pada dasbor pelanggan berikut. Temukan elemen yang memakai bahasa teknis internal sehingga membingungkan pengguna awam.',
     blueprint: {
@@ -432,12 +447,12 @@ export const MISSIONS_DATA = [
       'Terjemahkan kode status internal menjadi frasa manusiawi yang jelas, misalnya "Pembayaran Diterima · Menunggu Pengemasan".',
   },
   {
-    stepNumber: 5,
     missionCode: 'H3_01',
     heuristicNumber: '03',
     heuristicTitle: 'User Control and Freedom',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #5: Wizard Pendaftaran Kelas',
+    title: 'Wizard Pendaftaran Kelas',
     instruction:
       'Simulasikan kondisi saat Anda salah membuka formulir pengajuan pindah kelas 4 langkah ini. Tandai elemen kontrol navigasi yang menjebak pengguna tanpa jalan keluar.',
     blueprint: {
@@ -489,12 +504,12 @@ export const MISSIONS_DATA = [
       'Tambahkan tombol "Kembali" ke langkah sebelumnya dan tombol "Batal" (atau ikon Tutup dengan konfirmasi draf bila perlu) pada footer dialog.',
   },
   {
-    stepNumber: 6,
     missionCode: 'H4_01',
     heuristicNumber: '04',
     heuristicTitle: 'Consistency and Standards',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #6: Dialog Aksi Modul Pengaturan',
+    title: 'Dialog Aksi Modul Pengaturan',
     instruction:
       'Bandingkan penamaan dan posisi tombol aksi pada dialog pengaturan berikut dengan konvensi standar aplikasi. Tandai elemen yang membingungkan karena tidak konsisten.',
     blueprint: {
@@ -546,12 +561,12 @@ export const MISSIONS_DATA = [
       'Gunakan label standar "Simpan Perubahan" dengan gaya tombol primer di kanan dan "Batal" sebagai tombol sekunder di kiri secara konsisten di semua dialog.',
   },
   {
-    stepNumber: 7,
     missionCode: 'H7_01',
     heuristicNumber: '07',
     heuristicTitle: 'Flexibility and Efficiency of Use',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #7: Antrean Moderasi 40 Data',
+    title: 'Antrean Moderasi 40 Data',
     instruction:
       'Bayangkan Anda seorang asisten dosen yang harus memverifikasi 40 laporan sekaligus setiap hari. Tandai bagian antarmuka tabel yang menghambat efisiensi kerja pengguna berpengalaman.',
     blueprint: {
@@ -603,12 +618,12 @@ export const MISSIONS_DATA = [
       'Tambahkan checkbox per baris beserta opsi "Pilih Semua", tombol "Setujui Terpilih", dan pintasan keyboard untuk navigasi cepat antar item.',
   },
   {
-    stepNumber: 8,
     missionCode: 'H8_01',
     heuristicNumber: '08',
     heuristicTitle: 'Aesthetic and Minimalist Design',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #8: Halaman Konfirmasi Pembayaran',
+    title: 'Halaman Konfirmasi Pembayaran',
     instruction:
       'Tinjau layar konfirmasi pembayaran tagihan UKT ini. Tandai elemen yang mengganggu fokus utama karena penuh informasi tidak relevan.',
     blueprint: {
@@ -660,12 +675,12 @@ export const MISSIONS_DATA = [
       'Singkirkan widget berita, cuaca, dan banner promo dari alur konfirmasi pembayaran agar pengguna fokus memverifikasi nominal dan tujuan transaksi.',
   },
   {
-    stepNumber: 9,
     missionCode: 'H9_01',
     heuristicNumber: '09',
     heuristicTitle: 'Help Users Recognize, Diagnose, and Recover from Errors',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #9: Validasi Formulir Pendaftaran',
+    title: 'Validasi Formulir Pendaftaran',
     instruction:
       'Klik tombol "Simpan Akun" pada formulir dengan beberapa isian yang salah, lalu tandai komponen pesan kesalahan yang gagal membantu pengguna memperbaiki masalahnya.',
     blueprint: {
@@ -717,12 +732,12 @@ export const MISSIONS_DATA = [
       'Tampilkan pesan tepat di bawah kolom terkait dengan kalimat jelas, misalnya: "Format NIM harus 10 digit angka (contoh: 2251502001)".',
   },
   {
-    stepNumber: 10,
     missionCode: 'H10_01',
     heuristicNumber: '10',
     heuristicTitle: 'Help and Documentation',
+    quizType: 'static',
     componentKey: 'BlueprintPreview',
-    title: 'Kasus #10: Fitur Impor Data Nilai CSV',
+    title: 'Fitur Impor Data Nilai CSV',
     instruction:
       'Cobalah fitur unggah massal file CSV berikut. Tandai bagian yang membuat pengguna kebingungan karena tidak adanya panduan struktur data atau bantuan kontekstual.',
     blueprint: {
@@ -774,6 +789,20 @@ export const MISSIONS_DATA = [
       'Sertakan daftar singkat kolom wajib (`nim,nama,nilai`), contoh 2 baris CSV valid, dan tombol "Unduh Template CSV" langsung di panel unggah.',
   },
 ]
+
+/**
+ * Gabungan seluruh misi yang diurutkan berdasarkan nomor topik heuristik (01-10).
+ */
+export const MISSIONS_DATA = [...STATIC_MISSIONS, ...INTERACTIVE_MISSIONS].sort(
+  (a, b) => Number(a.heuristicNumber) - Number(b.heuristicNumber)
+)
+
+/**
+ * Mengambil seluruh daftar soal/simulasi milik satu topik materi tertentu (urutan lokal mulai dari 1).
+ */
+export function getMissionsByTopic(heuristicNumber) {
+  return MISSIONS_DATA.filter((m) => m.heuristicNumber === String(heuristicNumber).padStart(2, '0'))
+}
 
 /**
  * Data contoh leaderboard Kelas IMK untuk melengkapi tampilan

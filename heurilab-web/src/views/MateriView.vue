@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Check, ArrowRight, BookOpenCheck } from 'lucide-vue-next'
-import { HEURISTICS_DATA } from '@/data/missionsData'
+import { HEURISTICS_DATA, getMissionsByTopic } from '@/data/missionsData'
 import { useGameSession } from '@/composables/useGameSession'
 import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
@@ -193,6 +193,17 @@ function handleStartMissionFromTheory(missionCode) {
                 class="inline-flex items-center rounded bg-[#F7F7F4] px-2 py-0.5 text-[11px] font-medium text-[#777873]"
               >
                 Belum Selesai
+              </span>
+
+              <span
+                class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-medium"
+                :class="
+                  item.quizType === 'interactive'
+                    ? 'bg-[#EAE6DA] text-[#20211F]'
+                    : 'border border-[#E5E5E0] bg-[#FFFFFF] text-[#777873]'
+                "
+              >
+                {{ item.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Kasus Statis' }} · {{ getMissionsByTopic(item.number).length }} Soal
               </span>
 
               <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#20211F] transition-colors group-hover:text-[#526B58]">

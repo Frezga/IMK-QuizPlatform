@@ -137,7 +137,7 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
                 class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444]"
                 @click="emit('next-mission')"
               >
-                <span>{{ hasNextMission ? 'Lanjut ke Misi Berikutnya' : 'Selesai & Lihat Progres' }}</span>
+                <span>{{ hasNextMission ? 'Lanjut ke Soal Berikutnya' : 'Selesai & Kembali ke Materi' }}</span>
                 <ArrowRight class="h-4 w-4" :stroke-width="1.75" />
               </button>
             </div>
