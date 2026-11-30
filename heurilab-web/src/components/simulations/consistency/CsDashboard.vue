@@ -7,7 +7,7 @@
  *        dan ikon "Tambah Widget" di satu panel berbeda dari panel lain.
  */
 import { ref, watch } from 'vue'
-import { BarChart2, PlusSquare, PlusCircle, Save, Bookmark, RefreshCw, LayoutDashboard } from 'lucide-vue-next'
+import { BarChart2, PlusSquare, Save, Bookmark, RefreshCw, LayoutDashboard } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -61,7 +61,7 @@ function handleRightSave(event) {
 
 function handleAddWidgetLeft(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah (+) di Header Panel', event)
+    handleFlagClick('consistent-add-icons', 'Tombol Ikon Tambah Widget (+)', event)
     return
   }
   statusMsg.value = 'Widget baru ditambahkan ke panel kiri.'
@@ -69,7 +69,7 @@ function handleAddWidgetLeft(event) {
 
 function handleAddWidgetRight(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah (+) di Header Panel', event)
+    handleFlagClick('consistent-add-icons', 'Tombol Ikon Tambah Widget (+)', event)
     return
   }
   statusMsg.value = 'Widget baru ditambahkan ke panel kanan.'
@@ -136,11 +136,11 @@ function handleRefresh(event) {
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-bold text-slate-700">Filter Tampilan</p>
-            <!-- CACAT: ikon PlusSquare di panel kiri -->
+            <!-- Decoy konsisten: ikon PlusSquare di kedua panel -->
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
-              :class="[flagRingClass('inconsistent-add-icons'), { 'pointer-events-none': isFlagMode }]"
+              :class="flagRingClass('consistent-add-icons')"
               @click="handleAddWidgetLeft($event)"
             >
               <PlusSquare class="h-4 w-4" />
@@ -168,14 +168,14 @@ function handleRefresh(event) {
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-bold text-slate-700">Preferensi Grafik</p>
-            <!-- CACAT: ikon PlusCircle di panel kanan (berbeda dari kiri) -->
+            <!-- Decoy konsisten: sama-sama memakai PlusSquare -->
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
-              :class="[flagRingClass('inconsistent-add-icons'), { 'pointer-events-none': isFlagMode }]"
+              :class="flagRingClass('consistent-add-icons')"
               @click="handleAddWidgetRight($event)"
             >
-              <PlusCircle class="h-4 w-4" />
+              <PlusSquare class="h-4 w-4" />
             </button>
           </div>
           <div class="space-y-2">

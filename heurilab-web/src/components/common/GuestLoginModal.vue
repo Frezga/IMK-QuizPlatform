@@ -1,64 +1,79 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { AnimatePresence, Motion } from 'motion-v'
-import { ShieldCheck, ArrowRight, X, Eye, EyeOff, KeyRound } from 'lucide-vue-next'
-import { useGameSession, sanitizeAlias, sanitizePin } from '@/composables/useGameSession'
+import { computed, ref } from "vue";
+import { AnimatePresence, Motion } from "motion-v";
+import {
+  ShieldCheck,
+  ArrowRight,
+  X,
+  Eye,
+  EyeOff,
+  KeyRound,
+} from "lucide-vue-next";
+import {
+  useGameSession,
+  sanitizeAlias,
+  sanitizePin,
+} from "@/composables/useGameSession";
 
-const { showGuestLoginModal, registerGuest, loginWithPin, closeGuestModal } = useGameSession()
+const { showGuestLoginModal, registerGuest, loginWithPin, closeGuestModal } =
+  useGameSession();
 
-const activeTab = ref('register') // 'register' | 'login'
-const rawAlias = ref('')
-const rawPin = ref('')
-const showPin = ref(false)
-const isSubmitting = ref(false)
-const errorMessage = ref('')
+const activeTab = ref("register"); // 'register' | 'login'
+const rawAlias = ref("");
+const rawPin = ref("");
+const showPin = ref(false);
+const isSubmitting = ref(false);
+const errorMessage = ref("");
 
-const cleanedPreview = computed(() => sanitizeAlias(rawAlias.value))
-const cleanedPin = computed(() => sanitizePin(rawPin.value))
-const isPinValid = computed(() => cleanedPin.value.length >= 4 && cleanedPin.value.length <= 6)
+const cleanedPreview = computed(() => sanitizeAlias(rawAlias.value));
+const cleanedPin = computed(() => sanitizePin(rawPin.value));
+const isPinValid = computed(
+  () => cleanedPin.value.length >= 4 && cleanedPin.value.length <= 6,
+);
 
 const wasSanitized = computed(() => {
-  const trimmedRaw = rawAlias.value.trim()
-  return trimmedRaw.length > 0 && trimmedRaw !== cleanedPreview.value
-})
+  const trimmedRaw = rawAlias.value.trim();
+  return trimmedRaw.length > 0 && trimmedRaw !== cleanedPreview.value;
+});
 
 function switchTab(tab) {
-  activeTab.value = tab
-  errorMessage.value = ''
+  activeTab.value = tab;
+  errorMessage.value = "";
 }
 
 function handlePinInput(event) {
-  const digitsOnly = sanitizePin(event.target.value)
-  rawPin.value = digitsOnly
-  event.target.value = digitsOnly
+  const digitsOnly = sanitizePin(event.target.value);
+  rawPin.value = digitsOnly;
+  event.target.value = digitsOnly;
 }
 
 async function handleSubmit() {
-  errorMessage.value = ''
+  errorMessage.value = "";
   if (!cleanedPreview.value) {
-    errorMessage.value = 'Masukkan username yang valid (minimal 1 huruf atau angka).'
-    return
+    errorMessage.value =
+      "Masukkan username yang valid (minimal 1 huruf atau angka).";
+    return;
   }
   if (!isPinValid.value) {
-    errorMessage.value = 'PIN keamanan harus terdiri dari 4 sampai 6 angka.'
-    return
+    errorMessage.value = "PIN keamanan harus terdiri dari 4 sampai 6 angka.";
+    return;
   }
 
-  isSubmitting.value = true
+  isSubmitting.value = true;
   try {
     const res =
-      activeTab.value === 'register'
+      activeTab.value === "register"
         ? await registerGuest(rawAlias.value, cleanedPin.value)
-        : await loginWithPin(rawAlias.value, cleanedPin.value)
+        : await loginWithPin(rawAlias.value, cleanedPin.value);
 
     if (!res.ok) {
-      errorMessage.value = res.error || 'Gagal memproses akun.'
+      errorMessage.value = res.error || "Gagal memproses akun.";
     } else {
-      rawAlias.value = ''
-      rawPin.value = ''
+      rawAlias.value = "";
+      rawPin.value = "";
     }
   } finally {
-    isSubmitting.value = false
+    isSubmitting.value = false;
   }
 }
 </script>
@@ -96,19 +111,25 @@ async function handleSubmit() {
             <X class="h-4 w-4" :stroke-width="1.75" />
           </button>
 
-          <div class="mb-3 flex items-center gap-2 pr-8 text-xs font-medium text-[#526B58]">
-            <ShieldCheck class="h-4 w-4 shrink-0" :stroke-width="1.75" />
-            <span>Akun Ringan · Tanpa Email &amp; Tanpa Password</span>
-          </div>
+          <div
+            class="mb-3 flex items-center gap-2 pr-8 text-xs font-medium text-[#526B58]"
+          ></div>
 
-          <h2 id="guest-login-title" class="text-xl font-bold tracking-tight text-[#20211F]">
-            {{ activeTab === 'register' ? 'Buat Akun HeuriLab' : 'Masuk ke Akun Anda' }}
+          <h2
+            id="guest-login-title"
+            class="text-xl font-bold tracking-tight text-[#20211F]"
+          >
+            {{
+              activeTab === "register"
+                ? "Buat Akun HeuriLab"
+                : "Masuk ke Akun Anda"
+            }}
           </h2>
           <p class="mt-1.5 text-sm leading-relaxed text-[#777873]">
             {{
-              activeTab === 'register'
-                ? 'Daftarkan username unik dan PIN 4–6 angka untuk menyimpan progres, XP, serta peringkat kelas.'
-                : 'Masukkan username dan PIN Anda untuk melanjutkan progres dari perangkat mana saja.'
+              activeTab === "register"
+                ? "Daftarkan username unik dan PIN 4–6 angka untuk menyimpan progres, XP, serta peringkat kelas."
+                : "Masukkan username dan PIN Anda untuk melanjutkan progres dari perangkat mana saja."
             }}
           </p>
 
@@ -151,7 +172,10 @@ async function handleSubmit() {
             <!-- Input Username -->
             <div>
               <div class="mb-1.5 flex items-center justify-between">
-                <label for="guest-alias-input" class="text-xs font-semibold uppercase tracking-wide text-[#20211F]">
+                <label
+                  for="guest-alias-input"
+                  class="text-xs font-semibold uppercase tracking-wide text-[#20211F]"
+                >
                   Username / Nama Panggilan
                 </label>
                 <span class="tabular-nums text-xs text-[#777873]">
@@ -166,13 +190,15 @@ async function handleSubmit() {
                 maxlength="25"
                 autocomplete="username"
                 autofocus
-                placeholder="Contoh: frezga"
+                placeholder="Contoh: Andi"
                 class="w-full rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#20211F] placeholder:text-[#A3A58A] focus:border-[#526B58] focus:outline-none"
               />
 
               <p v-if="wasSanitized" class="mt-1.5 text-xs text-[#777873]">
                 Disimpan sebagai:
-                <span class="font-semibold text-[#20211F]">{{ cleanedPreview }}</span>
+                <span class="font-semibold text-[#20211F]">{{
+                  cleanedPreview
+                }}</span>
                 (karakter HTML/simbol khusus dihapus otomatis)
               </p>
             </div>
@@ -180,8 +206,14 @@ async function handleSubmit() {
             <!-- Input PIN 4-6 Angka -->
             <div>
               <div class="mb-1.5 flex items-center justify-between">
-                <label for="guest-pin-input" class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#20211F]">
-                  <KeyRound class="h-3.5 w-3.5 text-[#777873]" :stroke-width="1.75" />
+                <label
+                  for="guest-pin-input"
+                  class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#20211F]"
+                >
+                  <KeyRound
+                    class="h-3.5 w-3.5 text-[#777873]"
+                    :stroke-width="1.75"
+                  />
                   <span>PIN Keamanan (4–6 angka)</span>
                 </label>
                 <span class="tabular-nums text-xs text-[#777873]">
@@ -213,13 +245,16 @@ async function handleSubmit() {
               </div>
             </div>
 
-            <p v-if="errorMessage" class="rounded-md border border-[#B93829]/25 bg-[#FDF2F0] px-3 py-2 text-xs font-medium text-[#8B261B]">
+            <p
+              v-if="errorMessage"
+              class="rounded-md border border-[#B93829]/25 bg-[#FDF2F0] px-3 py-2 text-xs font-medium text-[#8B261B]"
+            >
               {{ errorMessage }}
             </p>
 
-            <div class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-3 text-xs leading-relaxed text-[#777873]">
-              Privasi terjaga: Tidak ada email, nomor HP, atau data pribadi lain. PIN di-hash di server agar orang lain tidak bisa memakai username Anda.
-            </div>
+            <div
+              class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-3 text-xs leading-relaxed text-[#777873]"
+            ></div>
 
             <div class="space-y-2 pt-1">
               <button
@@ -230,10 +265,10 @@ async function handleSubmit() {
                 <span>
                   {{
                     isSubmitting
-                      ? 'Memproses...'
-                      : activeTab === 'register'
-                        ? 'Buat Akun & Mulai'
-                        : 'Masuk & Lanjutkan'
+                      ? "Memproses..."
+                      : activeTab === "register"
+                        ? "Buat Akun & Mulai"
+                        : "Masuk & Lanjutkan"
                   }}
                 </span>
                 <ArrowRight class="h-4 w-4" :stroke-width="1.75" />

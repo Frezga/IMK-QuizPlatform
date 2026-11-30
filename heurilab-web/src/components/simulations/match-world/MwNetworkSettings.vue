@@ -62,10 +62,10 @@ function handleSaveClick(event) {
 
 function handleSsidClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('ssid-row', 'Baris Pengaturan SSID', event)
+    handleFlagClick('ssid-row', 'Kartu Informasi Nama Wi-Fi', event)
     return
   }
-  statusMsg.value = 'SSID: "HomeNet_5G_AX". Broadcast: enabled. Hidden SSID: false.'
+  statusMsg.value = 'Nama jaringan Wi-Fi aktif: "HomeNet_5G_AX" (terlihat untuk perangkat sekitar).'
 }
 </script>
 
@@ -108,8 +108,8 @@ function handleSsidClick(event) {
         <div class="flex items-center gap-2.5">
           <Wifi class="h-4 w-4 text-indigo-500" />
           <div>
-            <p class="text-xs font-bold text-slate-800">SSID Broadcast</p>
-            <p class="text-[11px] text-slate-400">Hidden: false · Band: 5 GHz AX</p>
+            <p class="text-xs font-bold text-slate-800">Nama Jaringan Wi-Fi</p>
+            <p class="text-[11px] text-slate-400">Aktif · Terlihat oleh perangkat sekitar</p>
           </div>
         </div>
         <span class="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-[11px] text-indigo-700">HomeNet_5G_AX</span>

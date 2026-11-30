@@ -73,8 +73,12 @@ function handleTickerClick(event) {
     url-pill-class="bg-emerald-900 border-emerald-800 text-emerald-100"
     surface-class="bg-slate-50 text-slate-900"
   >
-    <!-- Header -->
-    <div class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3">
+    <!-- Header Decoy -->
+    <div
+      class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3 transition-shadow"
+      :class="flagRingClass('workbridge-header')"
+      @click="isFlagMode && handleFlagClick('workbridge-header', 'Header Merek WorkBridge', $event)"
+    >
       <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
         <Lock class="h-3.5 w-3.5" />
       </span>
@@ -130,6 +134,7 @@ function handleTickerClick(event) {
             :disabled="isFlagMode"
             placeholder="nama@perusahaan.com"
             class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-emerald-400 focus:outline-none"
+            :class="{ 'pointer-events-none': isFlagMode }"
             @click.stop
           />
         </div>
@@ -142,6 +147,7 @@ function handleTickerClick(event) {
               :disabled="isFlagMode"
               placeholder="Masukkan kata sandi"
               class="w-full rounded-lg border border-slate-200 px-3 py-2 pr-8 text-xs focus:border-emerald-400 focus:outline-none"
+              :class="{ 'pointer-events-none': isFlagMode }"
               @click.stop
             />
             <button

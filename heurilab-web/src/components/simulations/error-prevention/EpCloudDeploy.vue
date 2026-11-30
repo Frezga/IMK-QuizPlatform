@@ -138,7 +138,7 @@ function handleWipeDatabase(event) {
         class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-950/60 px-4 py-2.5 text-xs text-rose-200"
       >
         <span>
-          Database <strong>prod-primary-db</strong> dikosongkan. 128.450 data pelanggan telah terhapus.
+          Database <strong>prod-primary-db</strong> ({{ activeEnv.toUpperCase() }}) dikosongkan. 128.450 data pelanggan telah terhapus.
         </span>
         <button
           type="button"

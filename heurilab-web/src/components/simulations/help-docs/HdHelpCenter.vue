@@ -5,7 +5,7 @@
  * Cacat: Pusat bantuan tidak memiliki kolom pencarian dan tidak terstruktur —
  *        pengguna harus scroll dan membaca seluruh artikel untuk menemukan jawaban.
  */
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { LifeBuoy, ChevronDown, ChevronRight, MessageCircle, BookOpen } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
@@ -24,38 +24,52 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 })
 
 const expandedId = ref(null)
+const selectedCategory = ref('Semua')
 const statusMsg = ref('')
+
+const categories = ['Semua', 'Memulai & Akun', 'Integrasi & Tim', 'Laporan']
 
 const articles = [
   {
     id: 1,
+    category: 'Memulai & Akun',
     title: 'Cara menggunakan FlowDesk untuk pertama kali',
     content: 'Selamat datang di FlowDesk. Aplikasi ini dirancang untuk membantu tim Anda berkolaborasi...',
   },
   {
     id: 2,
+    category: 'Memulai & Akun',
     title: 'Pengaturan notifikasi dan preferensi akun',
     content: 'Anda dapat mengatur preferensi notifikasi melalui menu Pengaturan > Notifikasi...',
   },
   {
     id: 3,
+    category: 'Integrasi & Tim',
     title: 'Integrasi dengan aplikasi pihak ketiga',
     content: 'FlowDesk mendukung integrasi dengan Slack, Google Workspace, dan Zapier...',
   },
   {
     id: 4,
+    category: 'Integrasi & Tim',
     title: 'Mengelola anggota tim dan izin akses',
     content: 'Admin workspace dapat mengundang anggota baru melalui menu Tim...',
   },
   {
     id: 5,
+    category: 'Laporan',
     title: 'Cara mengekspor data dan laporan',
     content: 'Data dapat diekspor ke format CSV, PDF, dan Excel melalui menu Laporan...',
   },
 ]
 
+const visibleArticles = computed(() => {
+  if (selectedCategory.value === 'Semua') return articles
+  return articles.filter((a) => a.category === selectedCategory.value)
+})
+
 function resetSimulation() {
   expandedId.value = null
+  selectedCategory.value = 'Semua'
   statusMsg.value = ''
 }
 watch(() => props.resetTrigger, resetSimulation)
@@ -116,16 +130,32 @@ function handleSearchAreaClick(event) {
         :class="flagRingClass('unstructured-article-list')"
         @click="isFlagMode && handleFlagClick('unstructured-article-list', 'Daftar Artikel Bantuan', $event)"
       >
-        <div class="border-b border-slate-100 bg-slate-50 px-4 py-2.5">
+        <div class="border-b border-slate-100 bg-slate-50 px-4 py-2.5 space-y-2">
           <div class="flex items-center gap-1.5">
             <BookOpen class="h-3.5 w-3.5 text-sky-500" />
-            <p class="text-xs font-bold text-slate-700">Semua Artikel ({{ articles.length }})</p>
+            <p class="text-xs font-bold text-slate-700">Artikel Berdasarkan Kategori ({{ visibleArticles.length }})</p>
           </div>
-          <!-- CACAT: tidak ada filter kategori, tidak ada sort, tidak ada pencarian -->
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              v-for="cat in categories"
+              :key="cat"
+              type="button"
+              class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors"
+              :class="[
+                selectedCategory === cat
+                  ? 'bg-sky-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-sky-50',
+                { 'pointer-events-none': isFlagMode },
+              ]"
+              @click.stop="selectedCategory = cat"
+            >
+              {{ cat }}
+            </button>
+          </div>
         </div>
         <div class="divide-y divide-slate-100">
           <div
-            v-for="article in articles"
+            v-for="article in visibleArticles"
             :key="article.id"
             class="cursor-pointer"
             :class="{ 'pointer-events-none': isFlagMode }"
@@ -134,7 +164,12 @@ function handleSearchAreaClick(event) {
               class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-sky-50 transition-colors"
               @click.stop="handleArticleExpand(article.id, $event)"
             >
-              <p class="flex-1 text-xs font-semibold text-slate-800">{{ article.title }}</p>
+              <div class="min-w-0 flex-1">
+                <span class="inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                  {{ article.category }}
+                </span>
+                <p class="mt-1 text-xs font-semibold text-slate-800">{{ article.title }}</p>
+              </div>
               <component
                 :is="expandedId === article.id ? ChevronDown : ChevronRight"
                 class="h-3.5 w-3.5 shrink-0 text-slate-400"

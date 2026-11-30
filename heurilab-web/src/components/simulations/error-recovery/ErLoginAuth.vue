@@ -119,6 +119,7 @@ function handleForgotPassword(event) {
               type="email"
               :disabled="isFlagMode"
               class="w-full rounded-lg bg-transparent py-2 pl-9 pr-3 text-xs focus:outline-none"
+              :class="{ 'pointer-events-none': isFlagMode }"
               @click.stop
             />
           </div>
@@ -137,6 +138,7 @@ function handleForgotPassword(event) {
               :type="showPass ? 'text' : 'password'"
               :disabled="isFlagMode"
               class="w-full rounded-lg bg-transparent py-2 pl-9 pr-8 text-xs focus:outline-none"
+              :class="{ 'pointer-events-none': isFlagMode }"
               @click.stop
             />
             <button

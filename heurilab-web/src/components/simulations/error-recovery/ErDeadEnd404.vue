@@ -65,8 +65,12 @@ function handle404Click(event) {
     url-pill-class="bg-purple-900 border-purple-800 text-purple-100"
     surface-class="bg-white text-slate-900"
   >
-    <!-- Header -->
-    <div class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3.5">
+    <!-- Header Decoy -->
+    <div
+      class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3.5 transition-shadow"
+      :class="flagRingClass('edupath-header')"
+      @click="isFlagMode && handleFlagClick('edupath-header', 'Header EduPath LMS', $event)"
+    >
       <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-600 text-white">
         <GraduationCap class="h-4 w-4" />
       </span>

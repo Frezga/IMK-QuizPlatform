@@ -161,7 +161,7 @@ function handleSyncClick(event) {
           @click="handleSyncClick($event)"
         >
           <RefreshCw class="h-3.5 w-3.5" />
-          Sinkronkan Sekarang
+          {{ syncDone && !isFlagMode ? 'Tersinkronkan' : 'Sinkronkan Sekarang' }}
         </button>
         <p class="text-[11px] text-slate-400">
           {{ syncDone ? 'Terakhir disinkronkan: Baru saja' : 'Terakhir disinkronkan: 2 hari lalu' }}

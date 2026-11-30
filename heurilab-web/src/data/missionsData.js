@@ -615,7 +615,7 @@ export const INTERACTIVE_MISSIONS = [
     reasonOptions: [
       {
         id: 'r_h1_no_export_progress',
-        label: 'Tombol Export diklik namun sistem tidak menampilkan indikator progres, persentase, atau konfirmasi apapun sehingga pengguna tidak tahu apakah proses berjalan.',
+        label: 'Tombol Export hanya menampilkan teks statis "Memproses..." tanpa bilah progres (progress bar), persentase (%), atau estimasi waktu selesai untuk render ~4 menit.',
       },
       {
         id: 'r_h1_format_missing',
@@ -692,7 +692,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h2_no_timezone',
-        label: 'Kalender tidak menampilkan informasi zona waktu di header bulan.',
+        label: 'Header hari pada grid kalender memakai singkatan bahasa Inggris (Mon, Tue, Wed) di antara teks bahasa Indonesia.',
       },
     ],
     wrongElementHint:
@@ -816,7 +816,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: 'CsDashboard',
     title: 'Dashboard Multi-Panel InsightBoard',
     instruction:
-      'Gunakan dashboard InsightBoard: perbarui data, coba tombol "Simpan Filter" di panel kiri, lalu bandingkan dengan tombol di panel kanan. Perhatikan juga ikon "Tambah Widget" di kedua panel. Tandai elemen yang tidak konsisten.',
+      'Gunakan dashboard InsightBoard: perbarui data, lalu coba tombol aksi simpan pada panel kiri dan panel kanan. Tandai elemen yang tidak konsisten.',
     correctElementId: 'inconsistent-action-labels',
     correctReasonId: 'r_h4_different_labels',
     reasonOptions: [
@@ -826,7 +826,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h4_inconsistent_add_icons',
-        label: 'Ikon tombol "Tambah Widget" berbeda antar panel: menggunakan PlusSquare di kiri dan PlusCircle di kanan untuk aksi yang identik.',
+        label: 'Tombol "Simpan Filter" berwarna merah terang sementara tombol "Rekam Preferensi" berwarna hijau tua.',
       },
       {
         id: 'r_h4_metric_color',
@@ -840,7 +840,7 @@ export const INTERACTIVE_MISSIONS = [
     violatedTheory:
       'Consistency and Standards (#04) mengharuskan kata, situasi, dan tindakan yang serupa konsisten di seluruh produk. Label tombol yang berbeda untuk aksi sama menimbulkan kebingungan.',
     designRecommendation:
-      'Gunakan label seragam untuk aksi yang sama di seluruh dashboard, misalnya selalu "Simpan Preferensi". Standarisasi juga ikon: gunakan satu jenis ikon "Tambah" yang konsisten di semua panel.',
+      'Gunakan label seragam untuk aksi yang sama di seluruh dashboard (misalnya selalu "Simpan Preferensi" atau "Simpan Pengaturan") sehingga pengguna tidak menebak apakah kedua tombol memiliki fungsi berbeda.',
   },
   {
     missionCode: 'H4_02',
@@ -860,7 +860,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h4_toggle_style',
-        label: 'Toggle switch menggunakan warna oranye alih-alih warna biru atau hijau yang lebih umum.',
+        label: 'Label pengaturan menggunakan campuran istilah bahasa Inggris seperti "Push Notification" dan "Dark Mode" sementara judul halaman berbahasa Indonesia.',
       },
       {
         id: 'r_h4_no_avatar',
@@ -1150,7 +1150,7 @@ export const INTERACTIVE_MISSIONS = [
     violatedTheory:
       'Help and Documentation (#10) menyatakan bantuan harus mudah dicari. Pusat bantuan tanpa kolom pencarian mengharuskan pengguna membaca semua konten secara linier, bertentangan dengan prinsip pencarian berbasis tugas.',
     designRecommendation:
-      'Tambahkan kolom pencarian yang prominent di bagian atas pusat bantuan, kategorisasi artikel berdasarkan topik (Memulai, Akun, Kolaborasi, Ekspor), dan tampilkan artikel populer untuk akses cepat.',
+      'Tambahkan kolom pencarian yang menonjol di bagian atas pusat bantuan dengan saran kata kunci otomatis serta tautan artikel populer untuk akses cepat.',
   },
 ]
 

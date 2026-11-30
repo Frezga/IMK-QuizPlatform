@@ -103,14 +103,6 @@ function handleExportClick(event) {
             <p class="mt-2 text-xs text-zinc-400">00:02:34 · Promo Produk Q4</p>
           </div>
         </div>
-        <!-- CACAT: setelah export klik, tidak ada overlay progress apapun -->
-        <div
-          v-if="exportClicked"
-          class="absolute inset-0 flex items-center justify-center bg-zinc-900/60"
-        >
-          <p class="text-xs font-bold text-white">Memproses...</p>
-          <!-- tidak ada progress bar, spinner, atau persentase -->
-        </div>
       </div>
 
       <!-- Export Settings -->
@@ -176,15 +168,15 @@ function handleExportClick(event) {
           <Clock class="h-3.5 w-3.5" />
           <span>Estimasi render: ~4 menit · {{ selectedFormat }}</span>
         </div>
-        <!-- TARGET CACAT UTAMA -->
+        <!-- TARGET CACAT UTAMA: hanya teks statis "Memproses..." tanpa progress bar, %, atau estimasi sisa waktu -->
         <button
           type="button"
           class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-violet-700"
           :class="flagRingClass('export-btn')"
           @click="handleExportClick($event)"
         >
-          <Download class="h-3.5 w-3.5" />
-          Mulai Export
+          <Download v-if="!exportClicked || isFlagMode" class="h-3.5 w-3.5" />
+          {{ exportClicked && !isFlagMode ? 'Memproses...' : 'Mulai Export' }}
         </button>
       </div>
 

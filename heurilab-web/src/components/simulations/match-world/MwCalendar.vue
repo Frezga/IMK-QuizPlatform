@@ -64,11 +64,10 @@ const days = computed(() => {
   return cells
 })
 
-/* CACAT: event ditampilkan dalam format epoch */
 const events = [
-  { day: 5, title: 'Sprint Review', epochStart: 1762300800, epochEnd: 1762308000 },
-  { day: 12, title: 'Demo Produk', epochStart: 1762905600, epochEnd: 1762912800 },
-  { day: 20, title: 'Retrospective', epochStart: 1763596800, epochEnd: 1763604000 },
+  { day: 5, title: 'Sprint Review', timeRange: '09:00 – 11:00 WIB' },
+  { day: 12, title: 'Demo Produk', timeRange: '13:00 – 15:00 WIB' },
+  { day: 20, title: 'Retrospective', timeRange: '15:30 – 16:30 WIB' },
 ]
 
 function handleDayClick(day, event) {
@@ -80,7 +79,7 @@ function handleDayClick(day, event) {
   selectedDay.value = day
   const ev = events.find(e => e.day === day)
   if (ev) {
-    statusMsg.value = `Acara: ${ev.title} · Mulai: ${ev.epochStart} · Selesai: ${ev.epochEnd}`
+    statusMsg.value = `Acara: ${ev.title} (${ev.timeRange})`
   } else {
     statusMsg.value = `Tanggal ${day} dipilih. Tidak ada acara terjadwal.`
   }
@@ -88,10 +87,10 @@ function handleDayClick(day, event) {
 
 function handleEventBadgeClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('epoch-event-badge', 'Daftar Jadwal Acara Bulan Ini', event)
+    handleFlagClick('event-schedule-list', 'Daftar Jadwal Acara Bulan Ini', event)
     return
   }
-  statusMsg.value = 'Timestamp acara: 1762300800 — 1762308000.'
+  statusMsg.value = 'Menampilkan 3 jadwal acara tim pada bulan ini.'
 }
 
 function resetSimulation() {
@@ -188,10 +187,10 @@ watch(() => props.resetTrigger, resetSimulation)
         </div>
       </div>
 
-      <!-- Event List — TARGET CACAT (epoch format) -->
+      <!-- Event List (Waktu Manusiawi) -->
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
-        :class="flagRingClass('epoch-event-badge')"
+        :class="flagRingClass('event-schedule-list')"
         @click="handleEventBadgeClick($event)"
       >
         <div class="border-b border-slate-100 px-4 py-2.5">
@@ -202,8 +201,7 @@ watch(() => props.resetTrigger, resetSimulation)
             <Clock class="h-3.5 w-3.5 shrink-0 text-teal-500" />
             <div class="min-w-0 flex-1">
               <p class="text-xs font-semibold text-slate-800">{{ ev.title }}</p>
-              <!-- CACAT: waktu ditampilkan dalam format epoch -->
-              <p class="text-[11px] text-slate-400">{{ ev.epochStart }} – {{ ev.epochEnd }}</p>
+              <p class="text-[11px] text-slate-400">Tanggal {{ ev.day }} · {{ ev.timeRange }}</p>
             </div>
           </div>
         </div>
