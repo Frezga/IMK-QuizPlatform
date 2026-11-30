@@ -62,12 +62,12 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleArticleExpand(id, event) {
   if (props.isFlagMode) {
-    handleFlagClick('unstructured-article-list', 'Daftar Artikel Tanpa Pencarian & Struktur', event)
+    handleFlagClick('unstructured-article-list', 'Daftar Artikel Bantuan', event)
     return
   }
   event.stopPropagation()
   expandedId.value = expandedId.value === id ? null : id
-  statusMsg.value = `Artikel ${id} dibuka. Tanpa kolom pencarian, pengguna harus buka satu per satu.`
+  statusMsg.value = ''
 }
 
 function handleContactSupport(event) {
@@ -75,15 +75,14 @@ function handleContactSupport(event) {
     handleFlagClick('contact-support-btn', 'Tombol Hubungi Dukungan', event)
     return
   }
-  statusMsg.value = 'Formulir kontak dukungan dibuka. Ini jadi fallback karena tidak ada pencarian di pusat bantuan.'
+  statusMsg.value = 'Membuka formulir hubungi dukungan pelanggan...'
 }
 
 function handleSearchAreaClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('missing-search-bar', 'Area Tanpa Kolom Pencarian', event)
+    handleFlagClick('missing-search-bar', 'Header Pusat Bantuan', event)
     return
   }
-  statusMsg.value = 'Area header diklik — tidak ada kolom pencarian di sini!'
 }
 </script>
 
@@ -108,16 +107,14 @@ function handleSearchAreaClick(event) {
       </div>
       <p class="text-sm font-extrabold text-slate-900">Pusat Bantuan FlowDesk</p>
       <p class="mt-0.5 text-xs text-slate-500">Temukan jawaban atas pertanyaan Anda</p>
-      <!-- CACAT: tidak ada kolom pencarian padahal ini adalah pusat bantuan -->
-      <p class="mt-2 text-[11px] text-slate-300 italic">[ Kolom pencarian tidak tersedia ]</p>
     </div>
 
     <div class="p-5 space-y-3">
-      <!-- TARGET CACAT UTAMA: daftar artikel tanpa struktur/kategori -->
+      <!-- Daftar Artikel -->
       <div
         class="rounded-xl border border-slate-200 bg-white overflow-hidden transition-shadow"
         :class="flagRingClass('unstructured-article-list')"
-        @click="isFlagMode && handleFlagClick('unstructured-article-list', 'Daftar Artikel Tanpa Pencarian & Struktur', $event)"
+        @click="isFlagMode && handleFlagClick('unstructured-article-list', 'Daftar Artikel Bantuan', $event)"
       >
         <div class="border-b border-slate-100 bg-slate-50 px-4 py-2.5">
           <div class="flex items-center gap-1.5">

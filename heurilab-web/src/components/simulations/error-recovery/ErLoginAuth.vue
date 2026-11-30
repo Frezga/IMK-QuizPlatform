@@ -53,10 +53,10 @@ function handleLoginAttempt(event) {
 
 function handleVagueError(event) {
   if (props.isFlagMode) {
-    handleFlagClick('vague-error-banner', 'Banner Pesan Error Samar (Kode 401)', event)
+    handleFlagClick('vague-error-banner', 'Banner Pesan Error Login', event)
     return
   }
-  statusMsg.value = 'Banner error diklik. Pesan ini tidak memberi tahu apakah email atau kata sandi yang salah, dan tidak ada langkah pemulihan.'
+  statusMsg.value = 'Autentikasi gagal (HTTP 401).'
 }
 
 function handleForgotPassword(event) {
@@ -64,7 +64,7 @@ function handleForgotPassword(event) {
     handleFlagClick('forgot-pwd-link', 'Tautan "Lupa Kata Sandi?"', event)
     return
   }
-  statusMsg.value = 'Halaman reset kata sandi dibuka (tautan ini sulit ditemukan tanpa panduan error yang jelas).'
+  statusMsg.value = 'Membuka halaman pemulihan kata sandi...'
 }
 </script>
 

@@ -41,16 +41,16 @@ function handlePrev(event) {
     handleFlagClick('month-nav-arrows', 'Tombol Navigasi Bulan (Panah < >)', event)
     return
   }
-  currentOffset.value += 1 // CACAT: harusnya -1
-  statusMsg.value = `Tombol "‹" ditekan → kalender malah berpindah ke depan ke ${monthLabel.value}.`
+  currentOffset.value += 1
+  statusMsg.value = `Menampilkan kalender ${monthLabel.value}.`
 }
 function handleNext(event) {
   if (props.isFlagMode) {
     handleFlagClick('month-nav-arrows', 'Tombol Navigasi Bulan (Panah < >)', event)
     return
   }
-  currentOffset.value -= 1 // CACAT: harusnya +1
-  statusMsg.value = `Tombol "›" ditekan → kalender malah mundur ke ${monthLabel.value}.`
+  currentOffset.value -= 1
+  statusMsg.value = `Menampilkan kalender ${monthLabel.value}.`
 }
 
 const days = computed(() => {
@@ -88,10 +88,10 @@ function handleDayClick(day, event) {
 
 function handleEventBadgeClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('epoch-event-badge', 'Badge Event dengan Format Epoch', event)
+    handleFlagClick('epoch-event-badge', 'Daftar Jadwal Acara Bulan Ini', event)
     return
   }
-  statusMsg.value = 'Waktu event: 1762300800 s/d 1762308000. Format epoch tidak terbaca pengguna awam.'
+  statusMsg.value = 'Timestamp acara: 1762300800 — 1762308000.'
 }
 
 function resetSimulation() {

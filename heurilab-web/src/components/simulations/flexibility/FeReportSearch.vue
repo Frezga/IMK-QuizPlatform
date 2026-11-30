@@ -41,20 +41,20 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleDateInput(field, event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-preset-filter', 'Area Filter Tanpa Tombol Preset Cepat', event)
+    handleFlagClick('no-preset-filter', 'Panel Filter Periode Laporan', event)
     return
   }
   manualFillCount.value++
-  statusMsg.value = `Field "${field}" diisi manual. Sudah ${manualFillCount.value} kali isi manual — tidak ada tombol preset "Hari ini" atau "Bulan ini".`
+  statusMsg.value = `${field} diatur.`
 }
 
 function handleApplyFilter(event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-preset-filter', 'Area Filter Tanpa Tombol Preset Cepat', event)
+    handleFlagClick('no-preset-filter', 'Panel Filter Periode Laporan', event)
     return
   }
   if (!dateFrom.value || !dateTo.value) {
-    statusMsg.value = 'Isi tanggal mulai dan akhir terlebih dahulu. Tidak ada shortcut preset tersedia!'
+    statusMsg.value = 'Harap isi tanggal mulai dan tanggal akhir terlebih dahulu.'
     return
   }
   reportData.value = { from: dateFrom.value, to: dateTo.value, revenue: 'Rp48.750.000', orders: 312 }
@@ -113,7 +113,7 @@ function handleChartArea(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white p-4 transition-shadow"
         :class="flagRingClass('no-preset-filter')"
-        @click="isFlagMode && handleFlagClick('no-preset-filter', 'Area Filter Tanpa Tombol Preset Cepat', $event)"
+        @click="isFlagMode && handleFlagClick('no-preset-filter', 'Panel Filter Periode Laporan', $event)"
       >
         <div class="mb-3 flex items-center gap-1.5">
           <Filter class="h-3.5 w-3.5 text-fuchsia-500" />
@@ -145,12 +145,9 @@ function handleChartArea(event) {
             />
           </div>
         </div>
-        <p class="mt-2 text-[11px] text-slate-400">
-          ⚠ Tidak tersedia tombol preset (Hari ini / 7 Hari / Bulan ini). Isi tanggal manual setiap saat.
-        </p>
         <button
           type="button"
-          class="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-fuchsia-600 py-2 text-xs font-bold text-white hover:bg-fuchsia-700 transition-colors"
+          class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-fuchsia-600 py-2 text-xs font-bold text-white hover:bg-fuchsia-700 transition-colors"
           :class="{ 'pointer-events-none': isFlagMode }"
           @click.stop="handleApplyFilter($event)"
         >

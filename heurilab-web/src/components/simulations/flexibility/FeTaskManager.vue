@@ -44,20 +44,20 @@ const doneCount = computed(() => tasks.value.filter(t => t.status === 'done').le
 
 function handleToggleExpand(taskId, event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-bulk-task-list', 'Daftar Task Tanpa Checkbox & Bulk Action', event)
+    handleFlagClick('no-bulk-task-list', 'Daftar Backlog Tasks', event)
     return
   }
   event.stopPropagation()
   tasks.value = tasks.value.map(t =>
     t.id === taskId ? { ...t, expanded: !t.expanded } : t
   )
-  statusMsg.value = `Task ${taskId} dikembangkan. Harus buka satu per satu untuk ubah status.`
+  statusMsg.value = `Detail task #${taskId} ditampilkan.`
   actionCount.value++
 }
 
 function handleMarkDone(taskId, event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-bulk-task-list', 'Daftar Task Tanpa Checkbox & Bulk Action', event)
+    handleFlagClick('no-bulk-task-list', 'Daftar Backlog Tasks', event)
     return
   }
   event.stopPropagation()
@@ -65,11 +65,7 @@ function handleMarkDone(taskId, event) {
     t.id === taskId ? { ...t, status: t.status === 'done' ? 'todo' : 'done' } : t
   )
   actionCount.value++
-  if (actionCount.value >= 3) {
-    statusMsg.value = `Sudah ${actionCount.value} kali klik. Bayangkan mengelola 50+ task tanpa checkbox massal!`
-  } else {
-    statusMsg.value = `Task diperbarui. Klik ${3 - actionCount.value} kali lagi untuk merasakan perbedaannya.`
-  }
+  statusMsg.value = `Status task #${taskId} diperbarui.`
 }
 
 function handleSprintBtn(event) {
@@ -141,7 +137,7 @@ const priorityColor = {
       <div
         class="rounded-xl border border-slate-200 bg-white overflow-hidden transition-shadow"
         :class="flagRingClass('no-bulk-task-list')"
-        @click="isFlagMode && handleFlagClick('no-bulk-task-list', 'Daftar Task Tanpa Checkbox & Bulk Action', $event)"
+        @click="isFlagMode && handleFlagClick('no-bulk-task-list', 'Daftar Backlog Tasks', $event)"
       >
         <div class="border-b border-slate-100 bg-slate-50 px-4 py-2.5">
           <p class="text-xs font-bold text-slate-700">Backlog Tasks ({{ tasks.length }})</p>

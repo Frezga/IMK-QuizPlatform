@@ -53,7 +53,7 @@ function handleNewDocClick(event) {
 
 function handleModalContinue(event) {
   if (props.isFlagMode) {
-    handleFlagClick('modal-locked-footer', 'Footer Modal Tanpa Tombol Batal/Tutup', event)
+    handleFlagClick('modal-locked-footer', 'Footer Modal "Buat Dokumen Baru"', event)
     return
   }
   showModal.value = false
@@ -166,7 +166,7 @@ function handleContentArea(event) {
           <div
             class="flex justify-end border-t border-slate-100 bg-slate-50 px-5 py-3.5 transition-shadow"
             :class="flagRingClass('modal-locked-footer')"
-            @click="isFlagMode && handleFlagClick('modal-locked-footer', 'Footer Modal Tanpa Tombol Batal/Tutup', $event)"
+            @click="isFlagMode && handleFlagClick('modal-locked-footer', 'Footer Modal Buat Dokumen Baru', $event)"
           >
             <button
               type="button"

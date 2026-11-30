@@ -49,18 +49,18 @@ function handleToggle(key, event) {
 
 function handleDeactivate(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Terbalik (Destruktif di Kiri, Simpan di Kanan)', event)
+    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', event)
     return
   }
-  statusMsg.value = 'Tombol merah "Nonaktifkan Akun" ditekan — aksi destruktif ini diletakkan di kiri dengan gaya paling mencolok!'
+  statusMsg.value = 'Permintaan penonaktifan akun sedang diproses.'
 }
 
 function handleSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Terbalik (Destruktif di Kiri, Simpan di Kanan)', event)
+    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', event)
     return
   }
-  statusMsg.value = 'Pengaturan disimpan via tombol abu-abu "Simpan" di kanan — tampak tidak penting padahal aksi utama.'
+  statusMsg.value = 'Perubahan pengaturan akun disimpan.'
 }
 </script>
 
@@ -161,7 +161,7 @@ function handleSave(event) {
       <div
         class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-shadow"
         :class="flagRingClass('inconsistent-btn-pair')"
-        @click="isFlagMode && handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Terbalik (Destruktif di Kiri, Simpan di Kanan)', $event)"
+        @click="isFlagMode && handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', $event)"
       >
         <!-- CACAT: tombol merah destruktif di KIRI dengan style paling mencolok -->
         <button

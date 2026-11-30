@@ -36,20 +36,20 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleDhcpToggle(event) {
   if (props.isFlagMode) {
-    handleFlagClick('jargon-settings-panel', 'Panel Pengaturan Jargon Teknis', event)
+    handleFlagClick('jargon-settings-panel', 'Panel Network Layer Configuration', event)
     return
   }
   dhcpEnabled.value = !dhcpEnabled.value
-  statusMsg.value = `DHCP ${dhcpEnabled.value ? 'Enabled' : 'Disabled'}. Pesan ini tidak menjelaskan apa artinya bagi pengguna awam.`
+  statusMsg.value = `DHCP_SRV = ${dhcpEnabled.value ? 'ENABLED' : 'DISABLED'}.`
 }
 
 function handleNatToggle(event) {
   if (props.isFlagMode) {
-    handleFlagClick('jargon-settings-panel', 'Panel Pengaturan Jargon Teknis', event)
+    handleFlagClick('jargon-settings-panel', 'Panel Network Layer Configuration', event)
     return
   }
   natEnabled.value = !natEnabled.value
-  statusMsg.value = `NAT ${natEnabled.value ? 'Enabled' : 'Disabled'}. Pengguna awam tidak tahu ini artinya apa.`
+  statusMsg.value = `NAT_MASQ = ${natEnabled.value ? 'ENABLED' : 'DISABLED'}.`
 }
 
 function handleSaveClick(event) {
@@ -119,7 +119,7 @@ function handleSsidClick(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
         :class="flagRingClass('jargon-settings-panel')"
-        @click="isFlagMode && handleFlagClick('jargon-settings-panel', 'Panel Pengaturan Jargon Teknis', $event)"
+        @click="isFlagMode && handleFlagClick('jargon-settings-panel', 'Panel Network Layer Configuration', $event)"
       >
         <div class="border-b border-slate-100 px-4 py-2.5">
           <p class="text-xs font-bold text-slate-700">Network Layer Configuration</p>

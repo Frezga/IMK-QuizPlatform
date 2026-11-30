@@ -44,16 +44,16 @@ function handleCourseClick(id, event) {
     show404.value = true
     statusMsg.value = ''
   } else {
-    statusMsg.value = `Kursus "${id}" dibuka. Coba klik "Desain UI Lanjutan" untuk melihat halaman bermasalah.`
+    statusMsg.value = `Membuka kelas "${id}"...`
   }
 }
 
 function handle404Click(event) {
   if (props.isFlagMode) {
-    handleFlagClick('dead-end-404-page', 'Halaman 404 Buntu (Tanpa Tombol Pemulihan)', event)
+    handleFlagClick('dead-end-404-page', 'Halaman Error 404', event)
     return
   }
-  statusMsg.value = 'Halaman 404 diklik. Tidak ada tombol "Kembali", "Ke Beranda", atau saran pencarian di sini.'
+  statusMsg.value = 'HTTP 404: Halaman tidak ditemukan.'
 }
 </script>
 
@@ -103,10 +103,9 @@ function handle404Click(event) {
             </div>
           </div>
           <span
-            class="rounded-full px-2 py-0.5 text-[11px] font-medium"
-            :class="course.active ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'"
+            class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-600"
           >
-            {{ course.active ? 'Aktif' : 'Klik untuk buka' }}
+            Aktif
           </span>
         </div>
       </div>
@@ -136,7 +135,7 @@ function handle404Click(event) {
           type="button"
           class="inline-flex items-center gap-1 text-purple-400 hover:text-purple-600 transition-colors"
           :class="flagRingClass('hidden-external-link')"
-          @click.stop="isFlagMode && handleFlagClick('hidden-external-link', 'Tautan Tersembunyi Tidak Intuitif', $event)"
+          @click.stop="isFlagMode && handleFlagClick('hidden-external-link', 'Tautan Email Support', $event)"
         >
           <ExternalLink class="h-3 w-3" />
           support@edupath.id

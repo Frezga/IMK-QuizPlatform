@@ -33,15 +33,15 @@ function handleContactClick(event) {
     handleFlagClick('contact-btn', 'Tombol "Hubungi Saya"', event)
     return
   }
-  statusMsg.value = 'Form kontak dibuka. Tombol ini sulit ditemukan di antara banyak badge dan dekorasi.'
+  statusMsg.value = 'Membuka formulir pesan untuk Dewi Anggraeni.'
 }
 
 function handleBadgeClutter(event) {
   if (props.isFlagMode) {
-    handleFlagClick('badge-clutter-section', 'Blok Badge & Dekorasi Berlebihan', event)
+    handleFlagClick('badge-clutter-section', 'Panel Pencapaian & Statistik', event)
     return
   }
-  statusMsg.value = 'Area badge dipilih. Badge ini tidak menambah informasi nyata bagi klien potensial.'
+  statusMsg.value = 'Menampilkan ringkasan statistik akun.'
 }
 
 function handlePortfolioPrev(event) {

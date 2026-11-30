@@ -163,13 +163,11 @@ function handleSyncClick(event) {
           <RefreshCw class="h-3.5 w-3.5" />
           Sinkronkan Sekarang
         </button>
-        <p class="text-[11px] text-slate-400">Terakhir disinkronkan: 2 hari lalu</p>
+        <p class="text-[11px] text-slate-400">
+          {{ syncDone ? 'Terakhir disinkronkan: Baru saja' : 'Terakhir disinkronkan: 2 hari lalu' }}
+        </p>
       </div>
 
-      <!-- Feedback masalah setelah klik -->
-      <p v-if="syncDone && !isFlagMode" class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-        Status berubah langsung ke <strong>"Tersinkronkan"</strong> tanpa indikator progres. Pengguna tidak tahu apakah 340 MB benar-benar berhasil diunggah atau proses baru dimulai.
-      </p>
       <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
         {{ statusMsg }}
       </p>

@@ -36,10 +36,9 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleHelpClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-help-panel', 'Panel Bantuan Kosong (Tanpa Dokumentasi)', event)
+    handleFlagClick('no-help-panel', 'Panel Panduan Format & Tombol Bantuan', event)
     return
   }
-  statusMsg.value = 'Ikon "?" diklik — tidak ada tooltip atau panduan yang muncul. Pengguna tidak tahu format file yang dibutuhkan.'
 }
 
 function handleUploadClick(event) {
@@ -48,16 +47,15 @@ function handleUploadClick(event) {
     return
   }
   uploadAttempted.value = true
-  /* CACAT: langsung error samar tanpa panduan format yang benar */
-  statusMsg.value = 'Error: File tidak valid. Periksa format file Anda. — Pesan ini tidak menjelaskan format apa yang diharapkan.'
+  statusMsg.value = 'Error: File tidak valid. Periksa format file Anda.'
 }
 
 function handleTemplateClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('no-help-panel', 'Panel Bantuan Kosong (Tanpa Dokumentasi)', event)
+    handleFlagClick('no-help-panel', 'Panel Panduan Format & Tombol Bantuan', event)
     return
   }
-  statusMsg.value = 'Tombol "Unduh Template" tidak ada di sini — pengguna harus mencari sendiri di halaman lain.'
+  statusMsg.value = 'Dokumen template tidak tersedia.'
 }
 </script>
 
@@ -116,7 +114,7 @@ function handleTemplateClick(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
         :class="flagRingClass('no-help-panel')"
-        @click="isFlagMode && handleFlagClick('no-help-panel', 'Panel Bantuan Kosong (Tanpa Dokumentasi)', $event)"
+        @click="isFlagMode && handleFlagClick('no-help-panel', 'Panel Panduan Format & Tombol Bantuan', $event)"
       >
         <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
           <p class="text-xs font-bold text-slate-700">Panduan Format File</p>
@@ -132,7 +130,7 @@ function handleTemplateClick(event) {
             :class="{ 'pointer-events-none': isFlagMode }"
             @click.stop="handleTemplateClick($event)"
           >
-            Unduh Template (tidak tersedia)
+            Unduh Template
           </button>
         </div>
       </div>

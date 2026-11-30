@@ -43,36 +43,36 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleLeftSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-action-labels', 'Pasangan Tombol Aksi Tidak Konsisten', event)
+    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Simpan Filter" & "Rekam Preferensi")', event)
     return
   }
   leftSaved.value = true
-  statusMsg.value = 'Filter disimpan via tombol "Simpan Filter".'
+  statusMsg.value = 'Filter tampilan disimpan.'
 }
 
 function handleRightSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-action-labels', 'Pasangan Tombol Aksi Tidak Konsisten', event)
+    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Simpan Filter" & "Rekam Preferensi")', event)
     return
   }
   rightSaved.value = true
-  statusMsg.value = 'Preferensi disimpan via tombol "Rekam Preferensi" — aksi yang sama, label berbeda!'
+  statusMsg.value = 'Preferensi grafik disimpan.'
 }
 
 function handleAddWidgetLeft(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah Widget Tidak Konsisten Antar Panel', event)
+    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah (+) di Header Panel', event)
     return
   }
-  statusMsg.value = 'Tombol tambah widget (PlusSquare) di panel kiri ditekan.'
+  statusMsg.value = 'Widget baru ditambahkan ke panel kiri.'
 }
 
 function handleAddWidgetRight(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah Widget Tidak Konsisten Antar Panel', event)
+    handleFlagClick('inconsistent-add-icons', 'Ikon Tambah (+) di Header Panel', event)
     return
   }
-  statusMsg.value = 'Tombol tambah widget (PlusCircle) di panel kanan ditekan — ikon berbeda untuk aksi sama!'
+  statusMsg.value = 'Widget baru ditambahkan ke panel kanan.'
 }
 
 function handleRefresh(event) {

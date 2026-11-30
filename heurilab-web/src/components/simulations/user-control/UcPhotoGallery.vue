@@ -118,8 +118,8 @@ function handleDeleteAlbum(event) {
       <!-- Deleted State -->
       <div v-if="albumDeleted && !isFlagMode" class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-8 text-center">
         <Trash2 class="mx-auto h-8 w-8 text-rose-400" />
-        <p class="mt-3 text-sm font-bold text-rose-800">Album "Liburan Bali 2026" telah dihapus permanen.</p>
-        <p class="mt-1 text-xs text-rose-600">48 foto dihapus selamanya. Tidak ada opsi Undo atau Recycle Bin.</p>
+        <p class="mt-3 text-sm font-bold text-rose-800">Album "Liburan Bali 2026" telah dihapus.</p>
+        <p class="mt-1 text-xs text-rose-600">48 foto di dalam album ini telah dihapus dari galeri Anda.</p>
         <button type="button" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 underline" @click="resetSimulation">
           <RotateCcw class="h-3.5 w-3.5" /> Reset Simulasi
         </button>

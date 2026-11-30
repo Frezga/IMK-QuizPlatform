@@ -45,23 +45,23 @@ function handleLoginClick(event) {
     statusMsg.value = 'Isi email dan kata sandi untuk melanjutkan.'
     return
   }
-  statusMsg.value = 'Login berhasil. Perhatikan betapa sulitnya menemukan form login di antara semua distraksi!'
+  statusMsg.value = 'Login berhasil. Mengalihkan ke workspace WorkBridge...'
 }
 
 function handlePromoClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('promo-distraction-block', 'Blok Promo & Banner Distraksi', event)
+    handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', event)
     return
   }
-  statusMsg.value = 'Banner promo diklik — ini sama sekali tidak membantu proses login!'
+  statusMsg.value = 'Membuka halaman detail promo akhir tahun.'
 }
 
 function handleTickerClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('promo-distraction-block', 'Blok Promo & Banner Distraksi', event)
+    handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', event)
     return
   }
-  statusMsg.value = 'Notifikasi promoUPDATE diklik — mengalihkan perhatian dari tugas utama (login).'
+  statusMsg.value = 'Membuka catatan rilis v3.2.'
 }
 </script>
 
@@ -86,7 +86,7 @@ function handleTickerClick(event) {
       <div
         class="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3 transition-shadow"
         :class="flagRingClass('promo-distraction-block')"
-        @click="isFlagMode && handleFlagClick('promo-distraction-block', 'Blok Promo & Banner Distraksi', $event)"
+        @click="isFlagMode && handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', $event)"
       >
         <!-- Banner diskon -->
         <div

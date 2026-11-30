@@ -191,9 +191,6 @@ function handleExportClick(event) {
       <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-700">
         {{ statusMsg }}
       </p>
-      <p v-if="exportClicked && !isFlagMode" class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
-        Proses export berjalan... <strong>Tidak ada indikator progres yang ditampilkan.</strong> Pengguna tidak tahu apakah proses berjalan, macet, atau sudah selesai.
-      </p>
     </div>
   </SimBrowserChrome>
 </template>
