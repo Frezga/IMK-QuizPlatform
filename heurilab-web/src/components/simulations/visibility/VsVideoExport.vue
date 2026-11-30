@@ -166,7 +166,7 @@ function handleExportClick(event) {
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3">
         <div class="flex items-center gap-2 text-xs text-zinc-500">
           <Clock class="h-3.5 w-3.5" />
-          <span>Estimasi render: ~4 menit · {{ selectedFormat }}</span>
+          <span>{{ selectedFormat }} · {{ selectedQuality }}</span>
         </div>
         <!-- TARGET CACAT UTAMA: hanya teks statis "Memproses..." tanpa progress bar, %, atau estimasi sisa waktu -->
         <button

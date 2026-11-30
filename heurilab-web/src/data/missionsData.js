@@ -278,11 +278,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h5_color_contrast',
-        label: 'Warna teks harga produk kurang kontras terhadap latar kartu putih.',
+        label: 'Teks harga setiap produk ditampilkan dengan warna putih pudar sehingga menyatu dengan kartu latar.',
       },
       {
         id: 'r_h5_missing_search',
-        label: 'Tidak tersedia kolom pencarian produk di dalam halaman ringkasan keranjang.',
+        label: 'Tombol pengatur jumlah barang (- / +) terkunci pada angka 1 dan tidak dapat diubah.',
       },
     ],
     wrongElementHint:
@@ -312,11 +312,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h5_swap_icon',
-        label: 'Tombol tukar kota asal dan tujuan tidak memiliki animasi putar 360 derajat.',
+        label: 'Tombol tukar rute kota asal dan tujuan tidak dapat diklik atau diubah oleh pengguna.',
       },
       {
         id: 'r_h5_baggage_price',
-        label: 'Opsi bagasi 20 kg tidak menampilkan warna latar merah terang.',
+        label: 'Jumlah penumpang dewasa dikunci tetap pada 1 orang tanpa tombol tambah atau kurang.',
       },
     ],
     wrongElementHint:
@@ -346,11 +346,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h5_dark_theme',
-        label: 'Konsol menggunakan latar belakang gelap yang membuat metrik angka kurang mencolok.',
+        label: 'Panel metrik server menyembunyikan informasi total baris data dan status layanan cluster.',
       },
       {
         id: 'r_h5_missing_logo',
-        label: 'Status snapshot terakhir hanya ditulis dengan teks "2 jam lalu" tanpa ikon kalender.',
+        label: 'Tombol "Restart Service" berada di halaman terpisah dan tidak tampil di panel aksi ini.',
       },
     ],
     wrongElementHint:
@@ -380,11 +380,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h5_green_card',
-        label: 'Kartu saldo utama menggunakan gradasi warna hijau tua yang terlalu kontras.',
+        label: 'Kartu rekening utama menyembunyikan nominal saldo tersedia dari pengguna.',
       },
       {
         id: 'r_h5_three_recipients',
-        label: 'Daftar rekening tujuan hanya menampilkan 3 kontak tersimpan.',
+        label: 'Daftar rekening tujuan tidak menyertakan nama bank dan nomor rekening penerima.',
       },
     ],
     wrongElementHint:
@@ -414,11 +414,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h5_no_cc_field',
-        label: 'Kolom penerima tidak memisahkan input CC dan BCC menjadi dua baris berbeda.',
+        label: 'Kolom penerima hanya ditujukan untuk satu alamat email pribadi dan tidak menunjukkan jumlah penerima.',
       },
       {
         id: 'r_h5_toolbar_icons',
-        label: 'Bilah format teks hanya memuat ikon Bold, Italic, dan List.',
+        label: 'Judul subjek email dikosongkan dan dikunci sehingga tidak dapat disunting oleh pengguna.',
       },
     ],
     wrongElementHint:
@@ -448,11 +448,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h6_slow_loading',
-        label: 'Dokumen tidak menampilkan persentase progres saat halaman dimuat pertama kali.',
+        label: 'Tombol "Simpan Draf" dan kolom pencarian dokumen tidak memiliki label maupun teks petunjuk.',
       },
       {
         id: 'r_h6_no_shortcut',
-        label: 'Tidak terdapat tombol ekspor dokumen langsung ke format spreadsheet di kanan atas.',
+        label: 'Judul dokumen dan jumlah kolaborator online disembunyikan dari bilah atas workspace.',
       },
     ],
     wrongElementHint:
@@ -482,11 +482,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h6_role_dropdown',
-        label: 'Dropdown peran hanya menyediakan tiga pilihan divisi tim.',
+        label: 'Kolom Divisi / Peran memaksa pengguna mengetik nama divisi secara manual tanpa dropdown pilihan.',
       },
       {
         id: 'r_h6_left_sidebar',
-        label: 'Panel informasi kiri tidak menampilkan gambar foto kantor perusahaan.',
+        label: 'Kolom Nama Lengkap dan Kata Sandi sama-sama menghilangkan label judul di atas kotak input.',
       },
     ],
     wrongElementHint:
@@ -516,11 +516,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h6_kpi_three_cols',
-        label: 'Ringkasan KPI di atas filter terbagi menjadi tiga kartu berdampingan.',
+        label: 'Pilihan rentang waktu (7D, 30D, 90D) mengharuskan pengguna mengetik angka hari secara manual.',
       },
       {
         id: 'r_h6_table_borders',
-        label: 'Baris tabel transaksi menggunakan garis pemisah tipis berwarna abu-abu.',
+        label: 'Tabel transaksi menghilangkan kolom Status (Lunas/Tertunda) dan Wilayah.',
       },
     ],
     wrongElementHint:
@@ -550,11 +550,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h6_canvas_aspect',
-        label: 'Pemilih rasio aspek hanya menyediakan opsi persegi dan layar lebar.',
+        label: 'Pemilih rasio aspek memakai kode angka biner abstrak tanpa penjelasan "Persegi" atau "Layar Lebar".',
       },
       {
         id: 'r_h6_zoom_buttons',
-        label: 'Kontrol perbesaran kanvas diletakkan di bagian header kanan atas.',
+        label: 'Kontrol zoom kanvas tidak tersedia sehingga pengguna tidak dapat memilih tingkat perbesaran (50%, 100%, Fit).',
       },
     ],
     wrongElementHint:
@@ -584,11 +584,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h6_warm_palette',
-        label: 'Tema warna portal menggunakan palet hangat bernuansa cokelat keemasan.',
+        label: 'Pada Langkah 2, panel ringkasan perangkat dan Nomor Seri dari Langkah 1 ditampilkan lengkap di samping formulir.',
       },
       {
         id: 'r_h6_issue_select',
-        label: 'Dropdown kategori keluhan sudah menyediakan pilihan kerusakan standar.',
+        label: 'Kategori keluhan pada Langkah 2 tidak memiliki dropdown pilihan sehingga pengguna harus mengetik kode kerusakan.',
       },
     ],
     wrongElementHint:
@@ -615,15 +615,15 @@ export const INTERACTIVE_MISSIONS = [
     reasonOptions: [
       {
         id: 'r_h1_no_export_progress',
-        label: 'Tombol Export hanya menampilkan teks statis "Memproses..." tanpa bilah progres (progress bar), persentase (%), atau estimasi waktu selesai untuk render ~4 menit.',
+        label: 'Tombol Export hanya berubah menjadi teks statis "Memproses..." tanpa bilah progres (progress bar), persentase (%), atau spinner animasi yang menunjukkan kemajuan render.',
       },
       {
         id: 'r_h1_format_missing',
-        label: 'Daftar format output tidak menyertakan pilihan format AVI dan MKV.',
+        label: 'Daftar format output hanya menyediakan pilihan MP4 tanpa opsi MOV maupun WebM.',
       },
       {
         id: 'r_h1_no_preview',
-        label: 'Area pratinjau video tidak menampilkan thumbnail dari frame pertama.',
+        label: 'Area pratinjau video menyembunyikan informasi durasi dan judul video dari pengguna.',
       },
     ],
     wrongElementHint:
@@ -653,11 +653,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h1_no_folder',
-        label: 'Aplikasi tidak menampilkan struktur folder asal file yang akan disinkronkan.',
+        label: 'Daftar antrian sinkronisasi tidak menampilkan ukuran (MB) dari masing-masing berkas yang akan diunggah.',
       },
       {
         id: 'r_h1_capacity_color',
-        label: 'Bilah kapasitas penyimpanan tidak berubah warna menjadi merah saat hampir penuh.',
+        label: 'Informasi total kapasitas penyimpanan (100 GB) disembunyikan dari layar utama.',
       },
     ],
     wrongElementHint:
@@ -712,7 +712,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: 'MwNetworkSettings',
     title: 'Panel Jaringan NetAdmin Console',
     instruction:
-      'Jelajahi panel konfigurasi router NetAdmin: lihat informasi uptime, coba toggle pengaturan DHCP dan NAT, lalu tekan tombol Apply. Temukan elemen yang menggunakan bahasa teknis membingungkan bagi pengguna awam.',
+      'Jelajahi panel konfigurasi router NetAdmin: lihat informasi uptime, coba toggle pengaturan DHCP dan NAT, lalu tekan tombol Simpan Konfigurasi. Tandai elemen yang bermasalah.',
     correctElementId: 'jargon-settings-panel',
     correctReasonId: 'r_h2_network_jargon',
     reasonOptions: [
@@ -722,11 +722,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h2_dark_theme',
-        label: 'Latar belakang konsol menggunakan warna gelap yang membuat teks sulit dibaca.',
+        label: 'Latar belakang halaman pengaturan menggunakan warna gelap pekat sehingga teks putih tidak terbaca.',
       },
       {
         id: 'r_h2_no_save_confirm',
-        label: 'Tombol "Apply & Reboot" tidak memunculkan konfirmasi sebelum me-restart router.',
+        label: 'Tombol "Simpan Konfigurasi" berwarna merah menyala dan terkunci sehingga tidak dapat ditekan.',
       },
     ],
     wrongElementHint:
@@ -761,7 +761,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h3_toolbar_limited',
-        label: 'Bilah format teks hanya memiliki tiga tombol (Bold, Italic, List).',
+        label: 'Bilah format teks di bagian atas menggunakan latar belakang hitam pekat yang menutupi tombol editor.',
       },
     ],
     wrongElementHint:
@@ -791,11 +791,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h3_no_slideshow',
-        label: 'Galeri tidak menyediakan tampilan slideshow untuk melihat foto satu per satu.',
+        label: 'Informasi jumlah foto di dalam album disembunyikan dari halaman utama galeri.',
       },
       {
         id: 'r_h3_like_missing',
-        label: 'Tombol suka (hati) tidak menampilkan counter total jumlah foto yang disukai.',
+        label: 'Tombol "Unduh Semua" dan "Hapus Album Permanen" menggunakan warna merah yang identik.',
       },
     ],
     wrongElementHint:
@@ -830,7 +830,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h4_metric_color',
-        label: 'Kartu metrik menggunakan warna hijau untuk nilai positif dan merah untuk negatif.',
+        label: 'Kartu metrik menampilkan tren negatif dengan warna hijau cerah dan tren positif dengan warna merah.',
       },
     ],
     wrongElementHint:
@@ -864,7 +864,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h4_no_avatar',
-        label: 'Kartu profil tidak menampilkan foto avatar yang diunggah pengguna.',
+        label: 'Status Verifikasi Dua Langkah pada kartu keamanan bertuliskan "Nonaktif" berwarna merah.',
       },
     ],
     wrongElementHint:
@@ -895,11 +895,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h7_no_drag_drop',
-        label: 'Task tidak dapat dipindahkan antar kolom dengan fitur drag and drop.',
+        label: 'Setiap task tidak menampilkan label prioritas (High, Medium, Low) sehingga sulit dibedakan urgensinya.',
       },
       {
         id: 'r_h7_sprint_name',
-        label: 'Nama sprint tidak dapat diubah langsung dari header sprint.',
+        label: 'Informasi jumlah task yang sudah selesai disembunyikan dari header sprint.',
       },
     ],
     wrongElementHint:
@@ -929,11 +929,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h7_no_chart_type',
-        label: 'Grafik tidak dapat diganti antara tampilan bar chart dan line chart.',
+        label: 'Halaman laporan tidak menyediakan tombol Ekspor di bagian kanan atas.',
       },
       {
         id: 'r_h7_export_formats',
-        label: 'Tombol ekspor hanya mendukung format CSV, tidak ada opsi PDF atau Excel.',
+        label: 'Kolom Tanggal Mulai dan Tanggal Akhir hanya menerima ketikan teks bebas tanpa pemilih kalender.',
       },
     ],
     wrongElementHint:
@@ -964,11 +964,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h8_header_gradient',
-        label: 'Header profil menggunakan gradasi warna yang terlalu terang.',
+        label: 'Nama lengkap dan bidang keahlian freelancer tidak dicantumkan pada header profil.',
       },
       {
         id: 'r_h8_portfolio_size',
-        label: 'Grid portofolio hanya menampilkan 3 proyek dan tidak ada tombol "Lihat Semua".',
+        label: 'Tombol "Hubungi Saya" disembunyikan ke dalam menu tarik-turun di pojok bawah halaman.',
       },
     ],
     wrongElementHint:
@@ -998,11 +998,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h8_no_sso',
-        label: 'Halaman login tidak menyediakan opsi masuk dengan Google atau SSO perusahaan.',
+        label: 'Form login tidak menyediakan tombol ikon mata untuk melihat kata sandi yang sedang diketik.',
       },
       {
         id: 'r_h8_password_toggle',
-        label: 'Tombol tampilkan/sembunyikan kata sandi terlalu kecil dan sulit diklik.',
+        label: 'Kolom masuk tidak memiliki label teks "Email" dan "Kata Sandi" di atas kotak inputnya.',
       },
     ],
     wrongElementHint:
@@ -1033,11 +1033,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h9_no_caps_lock',
-        label: 'Form login tidak memperingatkan pengguna saat Caps Lock aktif di kolom kata sandi.',
+        label: 'Form login menghapus paksa seluruh isi kolom email setiap kali tombol Masuk ditekan.',
       },
       {
         id: 'r_h9_no_remember',
-        label: 'Form tidak menyediakan opsi "Ingat saya" untuk menyimpan sesi.',
+        label: 'Tautan "Lupa Kata Sandi?" sama sekali tidak tersedia di dalam kartu formulir login.',
       },
     ],
     wrongElementHint:
@@ -1067,11 +1067,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h9_error_illustration',
-        label: 'Halaman 404 tidak memiliki ilustrasi atau animasi yang menarik untuk menghibur pengguna.',
+        label: 'Halaman 404 sudah menampilkan tombol besar "Kembali ke Daftar Kursus" di bagian bawah.',
       },
       {
         id: 'r_h9_error_code_color',
-        label: 'Angka "404" menggunakan warna ungu yang tidak sesuai dengan identitas merek platform.',
+        label: 'Halaman 404 tidak menampilkan kode status angka "404" maupun keterangan halaman tidak ditemukan.',
       },
     ],
     wrongElementHint:
@@ -1102,11 +1102,11 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h10_drop_area',
-        label: 'Area unggah file menggunakan garis tepi putus-putus yang terlihat tidak aktif.',
+        label: 'Panel Panduan Format File sudah menampilkan daftar lengkap nama kolom CSV beserta contoh 3 baris valid.',
       },
       {
         id: 'r_h10_history_empty',
-        label: 'Riwayat impor sebelumnya tidak ditampilkan di halaman ini.',
+        label: 'Judul fitur "Impor Stok Massal" dan keterangan singkat fungsinya tidak tercantum di halaman.',
       },
     ],
     wrongElementHint:
@@ -1140,7 +1140,7 @@ export const INTERACTIVE_MISSIONS = [
       },
       {
         id: 'r_h10_article_count',
-        label: 'Pusat bantuan hanya memiliki 5 artikel yang terlalu sedikit untuk platform produktivitas.',
+        label: 'Pusat bantuan tidak menyediakan tombol "Hubungi Dukungan Langsung" di bagian bawah halaman.',
       },
     ],
     wrongElementHint:

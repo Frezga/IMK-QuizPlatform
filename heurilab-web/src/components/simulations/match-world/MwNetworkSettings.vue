@@ -54,10 +54,10 @@ function handleNatToggle(event) {
 
 function handleSaveClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('save-config-btn', 'Tombol "Apply & Reboot"', event)
+    handleFlagClick('save-config-btn', 'Tombol "Simpan Konfigurasi"', event)
     return
   }
-  statusMsg.value = 'Config saved. NAT/DHCP/WPA3-EAP settings flushed. TTL reset to 64. Awaiting SSID broadcast refresh...'
+  statusMsg.value = 'Config saved. NAT/DHCP/WPA3-EAP settings flushed. TTL reset to 64.'
 }
 
 function handleSsidClick(event) {
@@ -185,7 +185,7 @@ function handleSsidClick(event) {
           @click="handleSaveClick($event)"
         >
           <Shield class="h-3.5 w-3.5" />
-          Apply &amp; Reboot
+          Simpan Konfigurasi
         </button>
       </div>
 

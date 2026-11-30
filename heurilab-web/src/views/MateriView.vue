@@ -1,64 +1,70 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { Check, ArrowRight, BookOpenCheck } from 'lucide-vue-next'
-import { HEURISTICS_DATA, getMissionsByTopic } from '@/data/missionsData'
-import { useGameSession } from '@/composables/useGameSession'
-import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
-import ProgressBar from '@/components/ui/ProgressBar.vue'
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
+import { Check, ArrowRight, BookOpenCheck } from "lucide-vue-next";
+import { HEURISTICS_DATA, getMissionsByTopic } from "@/data/missionsData";
+import { useGameSession } from "@/composables/useGameSession";
+import TheoryDetailModal from "@/components/common/TheoryDetailModal.vue";
+import ProgressBar from "@/components/ui/ProgressBar.vue";
 
-const router = useRouter()
-const { completedCount, heuristicMasteryMap } = useGameSession()
+const router = useRouter();
+const { completedCount, heuristicMasteryMap } = useGameSession();
 
-const theoryModalOpen = ref(false)
-const selectedHeuristicNumber = ref('01')
-const activeFilter = ref('all') // 'all' | 'pending' | 'done'
+const theoryModalOpen = ref(false);
+const selectedHeuristicNumber = ref("01");
+const activeFilter = ref("all"); // 'all' | 'pending' | 'done'
 
 function isHeuristicDone(missionCode) {
-  return (heuristicMasteryMap.value[missionCode] ?? 0) === 100
+  return (heuristicMasteryMap.value[missionCode] ?? 0) === 100;
 }
 
-const masteryPercent = computed(() => Math.round((completedCount.value / 10) * 100))
+const masteryPercent = computed(() =>
+  Math.round((completedCount.value / 10) * 100),
+);
 
 const filteredHeuristics = computed(() => {
-  if (activeFilter.value === 'done') {
-    return HEURISTICS_DATA.filter((h) => isHeuristicDone(h.missionCode))
+  if (activeFilter.value === "done") {
+    return HEURISTICS_DATA.filter((h) => isHeuristicDone(h.missionCode));
   }
-  if (activeFilter.value === 'pending') {
-    return HEURISTICS_DATA.filter((h) => !isHeuristicDone(h.missionCode))
+  if (activeFilter.value === "pending") {
+    return HEURISTICS_DATA.filter((h) => !isHeuristicDone(h.missionCode));
   }
-  return HEURISTICS_DATA
-})
+  return HEURISTICS_DATA;
+});
 
 function openTheoryModal(heuristicNumber) {
-  selectedHeuristicNumber.value = heuristicNumber
-  theoryModalOpen.value = true
+  selectedHeuristicNumber.value = heuristicNumber;
+  theoryModalOpen.value = true;
 }
 
 function handleStartMissionFromTheory(missionCode) {
-  theoryModalOpen.value = false
-  router.push({ path: '/arena', query: { mission: missionCode } })
+  theoryModalOpen.value = false;
+  router.push({ path: "/arena", query: { mission: missionCode } });
 }
 </script>
 
 <template>
   <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
     <!-- Knowledge Library Header -->
-    <div class="flex flex-col gap-6 border-b border-[#E5E5E0] pb-7 lg:flex-row lg:items-end lg:justify-between">
+    <div
+      class="flex flex-col gap-6 border-b border-[#E5E5E0] pb-7 lg:flex-row lg:items-end lg:justify-between"
+    >
       <div class="max-w-2xl">
-        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#526B58]">
-          PUSTAKA PENGETAHUAN · JAKOB NIELSEN
-        </p>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-[#20211F] sm:text-3xl">
+        <h1
+          class="mt-2 text-2xl font-bold tracking-tight text-[#20211F] sm:text-3xl"
+        >
           Materi 10 Usability Heuristics
         </h1>
         <p class="mt-2 text-sm leading-relaxed text-[#777873]">
-          Pelajari setiap prinsip evaluasi antarmuka di bawah ini, lalu buka simulasi kasus untuk menguji pemahaman Anda secara langsung.
+          Pelajari setiap prinsip evaluasi antarmuka di bawah ini, lalu buka
+          simulasi kasus untuk menguji pemahaman Anda secara langsung.
         </p>
       </div>
 
       <!-- Overall Mastery Strip -->
-      <div class="w-full rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-4 lg:w-72">
+      <div
+        class="w-full rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-4 lg:w-72"
+      >
         <div class="flex items-center justify-between text-xs">
           <span class="font-semibold text-[#20211F]">Penguasaan Materi</span>
           <span class="font-bold text-[#526B58] tabular-nums">
@@ -71,7 +77,10 @@ function handleStartMissionFromTheory(missionCode) {
 
     <!-- Filter Bar -->
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="inline-flex rounded-md border border-[#E5E5E0] bg-[#FFFFFF] p-1" role="tablist">
+      <div
+        class="inline-flex rounded-md border border-[#E5E5E0] bg-[#FFFFFF] p-1"
+        role="tablist"
+      >
         <button
           type="button"
           role="tab"
@@ -117,7 +126,8 @@ function handleStartMissionFromTheory(missionCode) {
       </div>
 
       <span class="text-xs text-[#777873]">
-        Klik salah satu baris prinsip untuk membaca teori &amp; membuka simulasi.
+        Klik salah satu baris prinsip untuk membaca teori &amp; membuka
+        simulasi.
       </span>
     </div>
 
@@ -126,12 +136,15 @@ function handleStartMissionFromTheory(missionCode) {
       v-if="filteredHeuristics.length === 0"
       class="mt-8 rounded-lg border border-dashed border-[#E5E5E0] bg-[#FFFFFF] px-6 py-12 text-center"
     >
-      <BookOpenCheck class="mx-auto h-6 w-6 text-[#526B58]" :stroke-width="1.75" />
+      <BookOpenCheck
+        class="mx-auto h-6 w-6 text-[#526B58]"
+        :stroke-width="1.75"
+      />
       <p class="mt-3 text-sm font-semibold text-[#20211F]">
         {{
-          activeFilter === 'pending'
-            ? 'Seluruh 10 prinsip heuristik sudah Anda kuasai.'
-            : 'Belum ada materi yang diselesaikan.'
+          activeFilter === "pending"
+            ? "Seluruh 10 prinsip heuristik sudah Anda kuasai."
+            : "Belum ada materi yang diselesaikan."
         }}
       </p>
       <button
@@ -172,7 +185,9 @@ function handleStartMissionFromTheory(missionCode) {
 
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-sm font-bold leading-snug text-[#20211F] sm:text-base">
+              <h2
+                class="text-sm font-bold leading-snug text-[#20211F] sm:text-base"
+              >
                 {{ item.title }}
               </h2>
             </div>
@@ -203,12 +218,22 @@ function handleStartMissionFromTheory(missionCode) {
                     : 'border border-[#E5E5E0] bg-[#FFFFFF] text-[#777873]'
                 "
               >
-                {{ item.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Kasus Statis' }} · {{ getMissionsByTopic(item.number).length }} Soal
+                {{
+                  item.quizType === "interactive"
+                    ? "Simulasi Interaktif"
+                    : "Kasus Statis"
+                }}
+                · {{ getMissionsByTopic(item.number).length }} Soal
               </span>
 
-              <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#20211F] transition-colors group-hover:text-[#526B58]">
+              <span
+                class="inline-flex items-center gap-1 text-xs font-semibold text-[#20211F] transition-colors group-hover:text-[#526B58]"
+              >
                 <span>Baca &amp; Simulasi</span>
-                <ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" :stroke-width="1.75" />
+                <ArrowRight
+                  class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                  :stroke-width="1.75"
+                />
               </span>
             </div>
           </div>
