@@ -151,6 +151,20 @@ export function useSoundEffects() {
     playTone({ freqStart: 783.99, duration: 0.34, delay: 0.31, type: 'sine', peakGain: 0.22 })
   }
 
+  function playCountdownTick() {
+    playTone({
+      freqStart: 523.25,
+      duration: 0.09,
+      type: 'sine',
+      peakGain: 0.28,
+    })
+  }
+
+  function playCountdownGo() {
+    playTone({ freqStart: 783.99, duration: 0.12, delay: 0, type: 'triangle', peakGain: 0.32 })
+    playTone({ freqStart: 1046.5, duration: 0.26, delay: 0.08, type: 'sine', peakGain: 0.36 })
+  }
+
   return {
     isMuted,
     toggleMute,
@@ -159,5 +173,7 @@ export function useSoundEffects() {
     playWrong,
     playBadge,
     playVictory,
+    playCountdownTick,
+    playCountdownGo,
   }
 }

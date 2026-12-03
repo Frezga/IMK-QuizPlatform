@@ -77,6 +77,7 @@ const {
   currentChallengeIndex,
   sessionLives,
   sessionXp,
+  sessionStartTime,
   sessionFirstTryCount,
   newlyUnlockedBadges,
   startChallengeSession,
@@ -84,8 +85,15 @@ const {
   advanceChallengeIndex,
   finalizeChallengeSession,
 } = useGameSession();
-const { isMuted, toggleMute, playClick, playCorrect, playWrong } =
-  useSoundEffects();
+const {
+  isMuted,
+  toggleMute,
+  playClick,
+  playCorrect,
+  playWrong,
+  playCountdownTick,
+  playCountdownGo,
+} = useSoundEffects();
 
 const activeTopicNumber = ref("01");
 const currentMissionIndex = ref(0);
@@ -112,6 +120,9 @@ const blueprintActionTriggered = ref(false);
 const theoryModalOpen = ref(false);
 const feedbackOpen = ref(false);
 const isSubmittingViolation = ref(false);
+const isCountdownOpen = ref(false);
+const countdownStep = ref(3);
+let countdownTimer = null;
 const summaryModalOpen = ref(false);
 const summaryDurationSeconds = ref(0);
 const feedbackData = ref({
@@ -403,9 +414,45 @@ function stopTimer() {
   }
 }
 
+function clearCountdown() {
+  if (countdownTimer) {
+    clearTimeout(countdownTimer);
+    countdownTimer = null;
+  }
+}
+
+function runChallengeCountdown() {
+  clearCountdown();
+  stopTimer();
+  elapsedSeconds.value = 0;
+  isCountdownOpen.value = true;
+  countdownStep.value = 3;
+  playCountdownTick();
+
+  const advance = (nextVal, delayMs) => {
+    countdownTimer = setTimeout(() => {
+      countdownStep.value = nextVal;
+      if (nextVal === "Mulai!") {
+        playCountdownGo();
+        countdownTimer = setTimeout(() => {
+          isCountdownOpen.value = false;
+          sessionStartTime.value = Date.now();
+          startTimer();
+        }, 600);
+      } else {
+        playCountdownTick();
+        advance(nextVal === 2 ? 1 : "Mulai!", 850);
+      }
+    }, delayMs);
+  };
+
+  advance(2, 850);
+}
+
 function resetMissionWorkspace({
   keepTimer = false,
   keepChallengeLives = false,
+  deferTimer = false,
 } = {}) {
   isFlagMode.value = false;
   selectedElementId.value = "";
@@ -420,7 +467,11 @@ function resetMissionWorkspace({
     }
     attempts.value = 0;
     elapsedSeconds.value = 0;
-    startTimer();
+    if (deferTimer) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
   }
 }
 
@@ -429,10 +480,20 @@ function initArenaFromRoute() {
     if (challengeQueue.value.length === 0) {
       startChallengeSession();
     }
-    resetMissionWorkspace({ keepTimer: false, keepChallengeLives: true });
+    const shouldCountdown = currentChallengeIndex.value === 0;
+    resetMissionWorkspace({
+      keepTimer: false,
+      keepChallengeLives: true,
+      deferTimer: shouldCountdown,
+    });
+    if (shouldCountdown) {
+      runChallengeCountdown();
+    }
     return;
   }
 
+  clearCountdown();
+  isCountdownOpen.value = false;
   selectMissionByQuery();
   resetMissionWorkspace();
 }
@@ -494,6 +555,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   stopTimer();
+  clearCountdown();
   if (modeBarObserver) {
     modeBarObserver.disconnect();
     modeBarObserver = null;
@@ -668,7 +730,12 @@ async function handleNextMission() {
 function handlePlayNewChallenge() {
   summaryModalOpen.value = false;
   startChallengeSession();
-  resetMissionWorkspace({ keepTimer: false, keepChallengeLives: true });
+  resetMissionWorkspace({
+    keepTimer: false,
+    keepChallengeLives: true,
+    deferTimer: true,
+  });
+  runChallengeCountdown();
 }
 
 function handleSummaryGoLeaderboard() {
@@ -1490,6 +1557,65 @@ function handleMissionSelectChange(event) {
               <span class="hidden sm:inline">Reset</span>
             </button>
           </div>
+        </Motion>
+      </AnimatePresence>
+    </Teleport>
+    <!-- Modal Countdown 3-2-1 sebelum Mode Tantangan dimulai -->
+    <Teleport to="body">
+      <AnimatePresence>
+        <Motion
+          v-if="isCountdownOpen"
+          as="div"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.16 }"
+          class="fixed inset-0 z-[70] flex items-center justify-center bg-[#1E1B2E]/65 p-4 backdrop-blur-[3px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hitung mundur mulai kuis tantangan"
+        >
+          <Motion
+            :key="countdownStep"
+            as="div"
+            :initial="{ opacity: 0, scale: 0.72 }"
+            :animate="{ opacity: 1, scale: 1 }"
+            :transition="{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }"
+            class="flex w-full max-w-xs flex-col items-center rounded-3xl border-2 border-[#1E1B2E] bg-white px-6 py-8 text-center shadow-[7px_7px_0_#FFD43B]"
+          >
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-[#EAE6FD] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]"
+            >
+              <Sparkles class="h-3 w-3" />
+              <span>Mode Tantangan 10 Soal</span>
+            </span>
+
+            <div
+              class="mt-5 flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#1E1B2E] shadow-[4px_4px_0_#1E1B2E]"
+              :class="
+                countdownStep === 'Mulai!'
+                  ? 'bg-[#20D49B] text-[#1E1B2E]'
+                  : 'bg-[#38BDF8] text-[#1E1B2E]'
+              "
+            >
+              <span
+                class="font-extrabold tracking-tight tabular-nums"
+                :class="
+                  countdownStep === 'Mulai!' ? 'text-2xl' : 'text-5xl'
+                "
+              >
+                {{ countdownStep }}
+              </span>
+            </div>
+
+            <p class="mt-4 text-xs font-bold text-[#656178]">
+              {{
+                countdownStep === "Mulai!"
+                  ? "Timer dimulai sekarang. Selamat mengerjakan!"
+                  : "Bersiap! Timer soal dimulai setelah hitungan selesai."
+              }}
+            </p>
+          </Motion>
         </Motion>
       </AnimatePresence>
     </Teleport>
