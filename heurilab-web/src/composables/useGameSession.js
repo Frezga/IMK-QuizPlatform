@@ -8,6 +8,7 @@ import {
 } from "@/data/missionsData";
 
 const USER_ID_STORAGE_KEY = "heurilab_user_id";
+const SESSION_TOKEN_STORAGE_KEY = "heurilab_session_token";
 const FALLBACK_USERS_KEY = "heurilab_fallback_users";
 const FALLBACK_LOGS_KEY = "heurilab_fallback_logs";
 
@@ -202,8 +203,10 @@ export function useGameSession() {
     sessionNotice.value = "";
 
     const storedUserId = localStorage.getItem(USER_ID_STORAGE_KEY);
+    const storedToken = localStorage.getItem(SESSION_TOKEN_STORAGE_KEY);
 
     if (!storedUserId) {
+      localStorage.removeItem(SESSION_TOKEN_STORAGE_KEY);
       currentUser.value = null;
       missionLogs.value = [];
       showGuestLoginModal.value = true;
@@ -212,6 +215,17 @@ export function useGameSession() {
     }
 
     if (supabase && !isFallbackMode.value) {
+      if (!storedToken) {
+        localStorage.removeItem(USER_ID_STORAGE_KEY);
+        currentUser.value = null;
+        missionLogs.value = [];
+        sessionNotice.value =
+          "Keamanan sesi diperbarui. Silakan masuk kembali dengan username & PIN Kamu.";
+        showGuestLoginModal.value = true;
+        isLoadingSession.value = false;
+        return;
+      }
+
       try {
         const { data: userRow, error: userError } = await supabase
           .from("users")
@@ -345,10 +359,14 @@ export function useGameSession() {
         } else {
           const userRow = Array.isArray(data) ? data[0] : data;
           if (userRow) {
-            localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id);
+            const { session_token: sessionToken, ...publicUser } = userRow;
+            localStorage.setItem(USER_ID_STORAGE_KEY, publicUser.id);
+            if (sessionToken) {
+              localStorage.setItem(SESSION_TOKEN_STORAGE_KEY, sessionToken);
+            }
             currentUser.value = {
-              ...userRow,
-              badges: normalizeBadges(userRow.badges),
+              ...publicUser,
+              badges: normalizeBadges(publicUser.badges),
             };
             missionLogs.value = [];
             showGuestLoginModal.value = false;
@@ -422,12 +440,16 @@ export function useGameSession() {
             return { ok: false, error: "Username atau PIN tidak sesuai." };
           }
 
-          localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id);
+          const { session_token: sessionToken, ...publicUser } = userRow;
+          localStorage.setItem(USER_ID_STORAGE_KEY, publicUser.id);
+          if (sessionToken) {
+            localStorage.setItem(SESSION_TOKEN_STORAGE_KEY, sessionToken);
+          }
           currentUser.value = {
-            ...userRow,
-            badges: normalizeBadges(userRow.badges),
+            ...publicUser,
+            badges: normalizeBadges(publicUser.badges),
           };
-          await loadLogsForUser(userRow.id);
+          await loadLogsForUser(publicUser.id);
           showGuestLoginModal.value = false;
           return { ok: true, user: currentUser.value };
         }
@@ -459,6 +481,7 @@ export function useGameSession() {
 
   function logoutSession() {
     localStorage.removeItem(USER_ID_STORAGE_KEY);
+    localStorage.removeItem(SESSION_TOKEN_STORAGE_KEY);
     currentUser.value = null;
     missionLogs.value = [];
     showGuestLoginModal.value = true;
@@ -622,9 +645,24 @@ export function useGameSession() {
     };
   }
 
+  function mapBadgeIdsToMetadata(ids = []) {
+    return normalizeBadges(ids)
+      .map((id) => BADGES_CATALOG.find((b) => b.id === id))
+      .filter(Boolean)
+      .map((meta) => ({
+        id: meta.id,
+        name: meta.name,
+        description: meta.description,
+        icon: meta.icon,
+        colorBg: meta.colorBg,
+        colorAccent: meta.colorAccent,
+      }));
+  }
+
   async function submitMissionCompletion({
     heuristicCode,
-    isCorrect,
+    selectedElementId,
+    selectedReasonId,
     attempts = 1,
     timeSpentSeconds = 0,
     mode = "practice",
@@ -636,87 +674,173 @@ export function useGameSession() {
       completedHeuristicCodes.value.includes(heuristicCode);
     const isChallengeMode = mode === "challenge";
 
-    const pointsEarned = isCorrect
-      ? isChallengeMode || !alreadyCompleted
-        ? calculateDynamicXp({ attempts: safeAttempts, livesRemaining })
-        : 0
-      : 0;
+    if (supabase && !isFallbackMode.value) {
+      const sessionToken = localStorage.getItem(SESSION_TOKEN_STORAGE_KEY);
 
-    const missionMeta = MISSIONS_DATA.find(
-      (m) => m.missionCode === heuristicCode,
-    );
-    const { allBadges: nextBadges, unlockedNow } = isCorrect
-      ? evaluateBadges({
-          heuristicCode,
-          heuristicNumber: missionMeta?.heuristicNumber || "",
-          isCorrect: true,
-          attempts: safeAttempts,
-          timeSpentSeconds: safeSeconds,
-        })
-      : { allBadges: userBadges.value, unlockedNow: [] };
+      if (currentUser.value && sessionToken) {
+        const { data, error } = await supabase.rpc("submit_mission_attempt", {
+          p_user_id: currentUser.value.id,
+          p_session_token: sessionToken,
+          p_heuristic_code: heuristicCode,
+          p_selected_element_id: selectedElementId || "",
+          p_selected_reason_id: selectedReasonId || "",
+          p_attempts: safeAttempts,
+          p_time_spent_seconds: safeSeconds,
+          p_mode: mode,
+          p_lives_remaining: livesRemaining,
+        });
 
-    if (isCorrect && isChallengeMode) {
-      sessionXp.value += pointsEarned;
-      sessionCompletedCount.value += 1;
-      if (safeAttempts === 1) {
-        sessionFirstTryCount.value += 1;
-      }
-    }
-
-    const nextScore = totalScore.value + pointsEarned;
-
-    const logPayload = {
-      user_id: currentUser.value?.id || "guest",
-      heuristic_code: heuristicCode,
-      is_correct: Boolean(isCorrect),
-      attempts: safeAttempts,
-      time_spent_seconds: safeSeconds,
-    };
-
-    let insertedLog = {
-      id: generateLocalUuid(),
-      ...logPayload,
-      created_at: new Date().toISOString(),
-    };
-
-    if (currentUser.value) {
-      if (supabase && !isFallbackMode.value) {
-        try {
-          const { data: savedLog, error: logError } = await supabase
-            .from("mission_logs")
-            .insert(logPayload)
-            .select(
-              "id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at",
-            )
-            .single();
-
-          if (logError && shouldFallbackFromSupabaseError(logError)) {
-            isFallbackMode.value = true;
-          } else if (savedLog) {
-            insertedLog = savedLog;
+        if (error) {
+          if ((error.message || "").includes("INVALID_SESSION")) {
+            logoutSession();
+            sessionNotice.value =
+              "Keamanan sesi diperbarui. Silakan masuk kembali dengan username & PIN Kamu.";
+            return {
+              isCorrect: false,
+              isElementCorrect: false,
+              isReasonCorrect: false,
+              sessionExpired: true,
+              pointsEarned: 0,
+              alreadyCompleted: false,
+              newlyUnlockedBadges: [],
+            };
           }
-        } catch {
-          isFallbackMode.value = true;
+          throw error;
+        }
+
+        const isCorrect = Boolean(data?.is_correct);
+        const isElementCorrect = Boolean(data?.is_element_correct);
+        const isReasonCorrect = Boolean(data?.is_reason_correct);
+        const pointsEarned = Number(data?.xp_earned || 0);
+        const unlockedObjects = mapBadgeIdsToMetadata(
+          data?.unlocked_badges || [],
+        );
+
+        if (isCorrect) {
+          if (isChallengeMode) {
+            sessionXp.value += pointsEarned;
+            sessionCompletedCount.value += 1;
+            if (safeAttempts === 1) {
+              sessionFirstTryCount.value += 1;
+            }
+          }
+
+          if (data?.log_row) {
+            missionLogs.value = [data.log_row, ...missionLogs.value];
+          }
+
+          currentUser.value = {
+            ...currentUser.value,
+            total_score: Number(data?.total_score ?? totalScore.value),
+            badges: normalizeBadges(data?.badges),
+          };
+
+          if (unlockedObjects.length > 0) {
+            newlyUnlockedBadges.value = [
+              ...newlyUnlockedBadges.value,
+              ...unlockedObjects,
+            ];
+          }
+        }
+
+        return {
+          isCorrect,
+          isElementCorrect,
+          isReasonCorrect,
+          pointsEarned,
+          alreadyCompleted: !isChallengeMode && data?.is_first_clear === false,
+          newlyUnlockedBadges: unlockedObjects,
+        };
+      }
+
+      // Mode Tamu (tanpa akun): verifikasi jawaban via server RPC tanpa simpan ke DB
+      const { data: guestData, error: guestError } = await supabase.rpc(
+        "verify_guest_attempt",
+        {
+          p_heuristic_code: heuristicCode,
+          p_selected_element_id: selectedElementId || "",
+          p_selected_reason_id: selectedReasonId || "",
+        },
+      );
+
+      if (guestError) {
+        throw guestError;
+      }
+
+      const isCorrect = Boolean(guestData?.is_correct);
+      const isElementCorrect = Boolean(guestData?.is_element_correct);
+      const isReasonCorrect = Boolean(guestData?.is_reason_correct);
+
+      if (!isCorrect) {
+        return {
+          isCorrect: false,
+          isElementCorrect,
+          isReasonCorrect,
+          pointsEarned: 0,
+          alreadyCompleted: false,
+          newlyUnlockedBadges: [],
+        };
+      }
+
+      const pointsEarned =
+        isChallengeMode || !alreadyCompleted
+          ? calculateDynamicXp({ attempts: safeAttempts, livesRemaining })
+          : 0;
+
+      const missionMeta = MISSIONS_DATA.find(
+        (m) => m.missionCode === heuristicCode,
+      );
+      const { allBadges: nextBadges, unlockedNow } = evaluateBadges({
+        heuristicCode,
+        heuristicNumber: missionMeta?.heuristicNumber || "",
+        isCorrect: true,
+        attempts: safeAttempts,
+        timeSpentSeconds: safeSeconds,
+      });
+
+      if (isChallengeMode) {
+        sessionXp.value += pointsEarned;
+        sessionCompletedCount.value += 1;
+        if (safeAttempts === 1) {
+          sessionFirstTryCount.value += 1;
         }
       }
 
-      if (isFallbackMode.value) {
-        const localLogs = readLocalJson(FALLBACK_LOGS_KEY, []);
-        localLogs.unshift(insertedLog);
-        writeLocalJson(FALLBACK_LOGS_KEY, localLogs);
-      }
+      missionLogs.value = [
+        {
+          id: generateLocalUuid(),
+          user_id: "guest",
+          heuristic_code: heuristicCode,
+          is_correct: true,
+          attempts: safeAttempts,
+          time_spent_seconds: safeSeconds,
+          created_at: new Date().toISOString(),
+        },
+        ...missionLogs.value,
+      ];
+
+      guestScore.value = totalScore.value + pointsEarned;
+      guestBadges.value = nextBadges;
+
+      return {
+        isCorrect: true,
+        isElementCorrect: true,
+        isReasonCorrect: true,
+        pointsEarned,
+        alreadyCompleted: !isChallengeMode && alreadyCompleted,
+        newlyUnlockedBadges: unlockedNow,
+      };
     }
 
-    missionLogs.value = [insertedLog, ...missionLogs.value];
-
-    if (isCorrect) {
-      await persistUserProgress({ nextScore, nextBadges });
-    }
-
+    // Mode fallback offline tanpa Supabase: kunci jawaban tidak tersedia di client
     return {
-      pointsEarned,
-      alreadyCompleted: !isChallengeMode && alreadyCompleted,
-      newlyUnlockedBadges: unlockedNow,
+      isCorrect: false,
+      isElementCorrect: false,
+      isReasonCorrect: false,
+      offlineError: true,
+      pointsEarned: 0,
+      alreadyCompleted: false,
+      newlyUnlockedBadges: [],
     };
   }
 
@@ -736,16 +860,51 @@ export function useGameSession() {
     }
 
     sessionFinished.value = true;
-    const { allBadges: nextBadges, unlockedNow } = evaluateBadges({
-      isChallengeComplete: true,
-      remainingLives: sessionLives.value,
-    });
+    let unlockedEndBadges = [];
 
-    if (unlockedNow.length > 0) {
-      await persistUserProgress({
-        nextScore: totalScore.value,
-        nextBadges,
+    if (currentUser.value && supabase && !isFallbackMode.value) {
+      const sessionToken = localStorage.getItem(SESSION_TOKEN_STORAGE_KEY);
+      if (sessionToken) {
+        try {
+          const { data, error } = await supabase.rpc(
+            "finalize_challenge_session_rpc",
+            {
+              p_user_id: currentUser.value.id,
+              p_session_token: sessionToken,
+              p_remaining_lives: sessionLives.value,
+            },
+          );
+          if (!error && data) {
+            currentUser.value = {
+              ...currentUser.value,
+              badges: normalizeBadges(data.badges),
+            };
+            unlockedEndBadges = mapBadgeIdsToMetadata(
+              data.unlocked_badges || [],
+            );
+            if (unlockedEndBadges.length > 0) {
+              newlyUnlockedBadges.value = [
+                ...newlyUnlockedBadges.value,
+                ...unlockedEndBadges,
+              ];
+            }
+          }
+        } catch {
+          // Abaikan error non-kritis saat finalisasi badge akhir sesi
+        }
+      }
+    } else {
+      const { allBadges: nextBadges, unlockedNow } = evaluateBadges({
+        isChallengeComplete: true,
+        remainingLives: sessionLives.value,
       });
+      unlockedEndBadges = unlockedNow;
+      if (unlockedNow.length > 0) {
+        await persistUserProgress({
+          nextScore: totalScore.value,
+          nextBadges,
+        });
+      }
     }
 
     const elapsedMs = sessionStartTime.value
@@ -753,7 +912,7 @@ export function useGameSession() {
       : 0;
     return {
       totalDurationSeconds: Math.max(1, Math.round(elapsedMs / 1000)),
-      unlockedEndBadges: unlockedNow,
+      unlockedEndBadges,
     };
   }
 

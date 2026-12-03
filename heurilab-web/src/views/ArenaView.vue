@@ -615,23 +615,39 @@ async function handleConfirmViolation() {
 
   attempts.value += 1;
   const mission = activeMission.value;
-  const isElementCorrect = selectedElementId.value === mission.correctElementId;
-  const isReasonCorrect = selectedReasonId.value === mission.correctReasonId;
-  const isCorrect = isElementCorrect && isReasonCorrect;
   const mode = isChallengeMode.value ? "challenge" : "practice";
 
   try {
-    if (isCorrect) {
-      stopTimer();
-      const result = await submitMissionCompletion({
-        heuristicCode: mission.missionCode,
-        isCorrect: true,
-        attempts: attempts.value,
-        timeSpentSeconds: elapsedSeconds.value,
-        mode,
-        livesRemaining: activeLives.value,
-      });
+    const result = await submitMissionCompletion({
+      heuristicCode: mission.missionCode,
+      selectedElementId: selectedElementId.value,
+      selectedReasonId: selectedReasonId.value,
+      attempts: attempts.value,
+      timeSpentSeconds: elapsedSeconds.value,
+      mode,
+      livesRemaining: activeLives.value,
+    });
 
+    if (result.sessionExpired) {
+      popoverVisible.value = false;
+      return;
+    }
+
+    if (result.offlineError) {
+      popoverVisible.value = false;
+      feedbackData.value = {
+        isCorrect: false,
+        pointsAwarded: 0,
+        alreadyCompletedBefore: false,
+        hintMessage:
+          "Tidak dapat memverifikasi jawaban karena koneksi ke server terputus. Pastikan internet aktif dan coba lagi.",
+      };
+      feedbackOpen.value = true;
+      return;
+    }
+
+    if (result.isCorrect) {
+      stopTimer();
       popoverVisible.value = false;
       playCorrect();
 
@@ -654,20 +670,11 @@ async function handleConfirmViolation() {
         livesLeft.value = Math.max(0, livesLeft.value - 1);
       }
 
-      await submitMissionCompletion({
-        heuristicCode: mission.missionCode,
-        isCorrect: false,
-        attempts: attempts.value,
-        timeSpentSeconds: elapsedSeconds.value,
-        mode,
-        livesRemaining: activeLives.value,
-      });
-
       popoverVisible.value = false;
       playWrong();
       triggerWrongFeedbackAnimation(prevLives);
 
-      const hintMessage = !isElementCorrect
+      const hintMessage = !result.isElementCorrect
         ? mission.wrongElementHint
         : mission.wrongReasonHint;
 

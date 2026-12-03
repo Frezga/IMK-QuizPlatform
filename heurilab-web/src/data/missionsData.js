@@ -322,10 +322,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "EpCartCheckout",
     title: "Keranjang Belanja E-Commerce",
     instruction:
-      "Simulasikan proses berbelanja di toko ini: ubah jumlah barang, coba kode promo, hapus salah satu produk, atau lanjutkan ke pembayaran. Setelah mencoba alurnya, masuk ke Mode Tandai Elemen dan tandai bagian yang paling bermasalah.",
-    correctElementId: "delete-item-btn",
-    correctReasonId: "r_h5_no_confirm",
-    reasonOptions: [
+      "Simulasikan proses berbelanja di toko ini: ubah jumlah barang, coba kode promo, hapus salah satu produk, atau lanjutkan ke pembayaran. Setelah mencoba alurnya, masuk ke Mode Tandai Elemen dan tandai bagian yang paling bermasalah.",    reasonOptions: [
       {
         id: "r_h5_no_confirm",
         label:
@@ -359,10 +356,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "EpFlightBooking",
     title: "Pemesanan Tiket Pesawat Pulang-Pergi",
     instruction:
-      "Cobalah cari tiket pesawat pulang-pergi di SkyPass Travel dengan mengatur rute, jadwal penerbangan, jumlah penumpang, dan opsi bagasi. Amati hasil interaksinya, lalu tandai komponen antarmuka yang bermasalah.",
-    correctElementId: "date-picker-group",
-    correctReasonId: "r_h5_invalid_date",
-    reasonOptions: [
+      "Cobalah cari tiket pesawat pulang-pergi di SkyPass Travel dengan mengatur rute, jadwal penerbangan, jumlah penumpang, dan opsi bagasi. Amati hasil interaksinya, lalu tandai komponen antarmuka yang bermasalah.",    reasonOptions: [
       {
         id: "r_h5_invalid_date",
         label:
@@ -396,10 +390,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "EpCloudDeploy",
     title: "Konsol Infrastruktur Database Cloud",
     instruction:
-      "Kamu sedang mengelola server produksi di VeloCloud Console. Coba eksplorasi pergantian environment, pengaturan backup, serta tombol kontrol layanan di panel bawah, lalu tandai elemen yang memiliki cacat desain paling berisiko.",
-    correctElementId: "danger-wipe-btn",
-    correctReasonId: "r_h5_one_click_wipe",
-    reasonOptions: [
+      "Kamu sedang mengelola server produksi di VeloCloud Console. Coba eksplorasi pergantian environment, pengaturan backup, serta tombol kontrol layanan di panel bawah, lalu tandai elemen yang memiliki cacat desain paling berisiko.",    reasonOptions: [
       {
         id: "r_h5_one_click_wipe",
         label:
@@ -433,10 +424,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "EpBankTransfer",
     title: "Formulir Transfer Dana Internet Banking",
     instruction:
-      "Cobalah lakukan transfer dana di portal SakuBank: pilih rekening tujuan, isi atau periksa nominal transfer serta catatan transaksi, lalu proses pengiriman. Temukan bagian antarmuka yang bermasalah pada Mode Tandai Elemen.",
-    correctElementId: "instant-transfer-btn",
-    correctReasonId: "r_h5_no_review_limit",
-    reasonOptions: [
+      "Cobalah lakukan transfer dana di portal SakuBank: pilih rekening tujuan, isi atau periksa nominal transfer serta catatan transaksi, lalu proses pengiriman. Temukan bagian antarmuka yang bermasalah pada Mode Tandai Elemen.",    reasonOptions: [
       {
         id: "r_h5_no_review_limit",
         label:
@@ -470,10 +458,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "EpEmailComposer",
     title: "Pengiriman Email Massal Berlampiran",
     instruction:
-      "Tinjau draf email pada MailBox Pro beserta penerima, isi pesan, dan status lampirannya, lalu coba kirimkan pesan tersebut. Setelah melihat hasilnya, tandai komponen yang bermasalah.",
-    correctElementId: "send-mail-btn",
-    correctReasonId: "r_h5_missing_attach",
-    reasonOptions: [
+      "Tinjau draf email pada MailBox Pro beserta penerima, isi pesan, dan status lampirannya, lalu coba kirimkan pesan tersebut. Setelah melihat hasilnya, tandai komponen yang bermasalah.",    reasonOptions: [
       {
         id: "r_h5_missing_attach",
         label:
@@ -507,10 +492,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "RrIconNav",
     title: "Bilah Alat Workspace Dokumen",
     instruction:
-      "Eksplorasi ruang kerja editor DocsCraft di bawah ini: coba gunakan pencarian, tombol simpan, dan tombol kontrol di bagian atas. Tandai elemen antarmuka yang menurut Kamu melanggar prinsip desain.",
-    correctElementId: "icon-only-toolbar",
-    correctReasonId: "r_h6_abstract_icons",
-    reasonOptions: [
+      "Eksplorasi ruang kerja editor DocsCraft di bawah ini: coba gunakan pencarian, tombol simpan, dan tombol kontrol di bagian atas. Tandai elemen antarmuka yang menurut Kamu melanggar prinsip desain.",    reasonOptions: [
       {
         id: "r_h6_abstract_icons",
         label:
@@ -544,10 +526,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "RrPasswordForm",
     title: "Formulir Keamanan Kata Sandi",
     instruction:
-      "Cobalah selesaikan proses pendaftaran akun baru di portal VaultAuth dengan mengisi formulir dan menekan tombol daftar. Perhatikan respons yang muncul, lalu tandai bagian formulir yang bermasalah.",
-    correctElementId: "password-field-group",
-    correctReasonId: "r_h6_hidden_rules",
-    reasonOptions: [
+      "Cobalah selesaikan proses pendaftaran akun baru di portal VaultAuth dengan mengisi formulir dan menekan tombol daftar. Perhatikan respons yang muncul, lalu tandai bagian formulir yang bermasalah.",    reasonOptions: [
       {
         id: "r_h6_hidden_rules",
         label:
@@ -581,10 +560,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "RrAnalyticsFilter",
     title: "Filter Kueri Dashboard Analitik",
     instruction:
-      'Gunakan dasbor PulseMetrics untuk menyaring daftar transaksi (misalnya mencari transaksi berstatus "Lunas" atau wilayah "Jakarta"), mengubah rentang tanggal, atau mengekspor laporan. Tandai elemen yang paling bermasalah.',
-    correctElementId: "command-filter-input",
-    correctReasonId: "r_h6_syntax_recall",
-    reasonOptions: [
+      'Gunakan dasbor PulseMetrics untuk menyaring daftar transaksi (misalnya mencari transaksi berstatus "Lunas" atau wilayah "Jakarta"), mengubah rentang tanggal, atau mengekspor laporan. Tandai elemen yang paling bermasalah.',    reasonOptions: [
       {
         id: "r_h6_syntax_recall",
         label:
@@ -618,10 +594,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "RrPhotoStudio",
     title: "Panel Efek Studio Editor Foto",
     instruction:
-      "Cobalah edit tampilan gambar di PixelCanvas Studio menggunakan kontrol zoom, rasio kanvas, dan panel pengaturan yang tersedia. Setelah mencoba, tandai area antarmuka yang bermasalah.",
-    correctElementId: "cryptic-sliders-panel",
-    correctReasonId: "r_h6_cryptic_codes",
-    reasonOptions: [
+      "Cobalah edit tampilan gambar di PixelCanvas Studio menggunakan kontrol zoom, rasio kanvas, dan panel pengaturan yang tersedia. Setelah mencoba, tandai area antarmuka yang bermasalah.",    reasonOptions: [
       {
         id: "r_h6_cryptic_codes",
         label:
@@ -655,10 +628,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "RrWizardCheckout",
     title: "Alur Klaim Garansi Dua Langkah",
     instruction:
-      "Jalankan alur pengajuan klaim garansi di CareService Hub mulai dari Langkah 1 hingga mencoba mengirim formulir pada Langkah 2. Tandai bagian antarmuka yang bermasalah.",
-    correctElementId: "memory-dependent-step2",
-    correctReasonId: "r_h6_cross_step_recall",
-    reasonOptions: [
+      "Jalankan alur pengajuan klaim garansi di CareService Hub mulai dari Langkah 1 hingga mencoba mengirim formulir pada Langkah 2. Tandai bagian antarmuka yang bermasalah.",    reasonOptions: [
       {
         id: "r_h6_cross_step_recall",
         label:
@@ -693,10 +663,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "VsVideoExport",
     title: "Export Video CutLab Studio",
     instruction:
-      'Cobalah proses export video di CutLab Studio: pilih format output, ubah kualitas render, lalu tekan tombol "Mulai Export". Perhatikan respons sistem setelah tombol ditekan, kemudian tandai elemen yang bermasalah.',
-    correctElementId: "export-btn",
-    correctReasonId: "r_h1_no_export_progress",
-    reasonOptions: [
+      'Cobalah proses export video di CutLab Studio: pilih format output, ubah kualitas render, lalu tekan tombol "Mulai Export". Perhatikan respons sistem setelah tombol ditekan, kemudian tandai elemen yang bermasalah.',    reasonOptions: [
       {
         id: "r_h1_no_export_progress",
         label:
@@ -730,10 +697,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "VsCloudSync",
     title: "Sinkronisasi File SyncVault",
     instruction:
-      'Gunakan SyncVault untuk menyinkronkan file cloud: lihat informasi kapasitas penyimpanan, periksa antrian file, lalu tekan tombol "Sinkronkan Sekarang". Amati apa yang terjadi setelah klik, dan tandai elemen yang bermasalah.',
-    correctElementId: "sync-now-btn",
-    correctReasonId: "r_h1_instant_status",
-    reasonOptions: [
+      'Gunakan SyncVault untuk menyinkronkan file cloud: lihat informasi kapasitas penyimpanan, periksa antrian file, lalu tekan tombol "Sinkronkan Sekarang". Amati apa yang terjadi setelah klik, dan tandai elemen yang bermasalah.',    reasonOptions: [
       {
         id: "r_h1_instant_status",
         label:
@@ -768,10 +732,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "MwCalendar",
     title: "Kalender Meeting TeamCal",
     instruction:
-      'Gunakan TeamCal untuk menjelajahi kalender: klik tombol navigasi "Sebelumnya" dan "Berikutnya" untuk berpindah bulan, pilih tanggal yang ada acara, dan amati format waktu yang ditampilkan. Tandai elemen yang bermasalah.',
-    correctElementId: "month-nav-arrows",
-    correctReasonId: "r_h2_reversed_arrows",
-    reasonOptions: [
+      'Gunakan TeamCal untuk menjelajahi kalender: klik tombol navigasi "Sebelumnya" dan "Berikutnya" untuk berpindah bulan, pilih tanggal yang ada acara, dan amati format waktu yang ditampilkan. Tandai elemen yang bermasalah.',    reasonOptions: [
       {
         id: "r_h2_reversed_arrows",
         label:
@@ -805,10 +766,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "MwOrderTracker",
     title: "Pelacakan Paket KirimCepat Express",
     instruction:
-      'Gunakan portal KirimCepat Express untuk mengecek status pengiriman paket belanja Anda: coba ganti nomor pesanan, tekan "Segarkan Status", periksa alamat tujuan, atau klik "Hubungi Kurir". Tandai elemen yang bermasalah.',
-    correctElementId: "order-status-jargon-panel",
-    correctReasonId: "r_h2_order_system_jargon",
-    reasonOptions: [
+      'Gunakan portal KirimCepat Express untuk mengecek status pengiriman paket belanja Anda: coba ganti nomor pesanan, tekan "Segarkan Status", periksa alamat tujuan, atau klik "Hubungi Kurir". Tandai elemen yang bermasalah.',    reasonOptions: [
       {
         id: "r_h2_02_st_locked",
         label:
@@ -843,10 +801,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "UcTextEditor",
     title: "Modal Editor Dokumen NoteFlow",
     instruction:
-      'Gunakan editor NoteFlow: coba format teks dengan toolbar, lalu klik tombol "Buat Dokumen Baru". Perhatikan modal yang muncul dan cobalah untuk keluar/membatalkan tanpa melanjutkan proses. Tandai elemen yang bermasalah.',
-    correctElementId: "modal-locked-footer",
-    correctReasonId: "r_h3_no_cancel_modal",
-    reasonOptions: [
+      'Gunakan editor NoteFlow: coba format teks dengan toolbar, lalu klik tombol "Buat Dokumen Baru". Perhatikan modal yang muncul dan cobalah untuk keluar/membatalkan tanpa melanjutkan proses. Tandai elemen yang bermasalah.',    reasonOptions: [
       {
         id: "r_h3_no_cancel_modal",
         label:
@@ -880,10 +835,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "UcPhotoGallery",
     title: "Galeri Foto FrameVault",
     instruction:
-      'Jelajahi galeri foto FrameVault: suka beberapa foto, lihat jumlah koleksi, lalu coba tekan tombol "Hapus Album Permanen". Perhatikan apa yang terjadi dan apakah ada cara untuk membatalkan atau memulihkannya.',
-    correctElementId: "delete-album-btn",
-    correctReasonId: "r_h3_no_undo_delete",
-    reasonOptions: [
+      'Jelajahi galeri foto FrameVault: suka beberapa foto, lihat jumlah koleksi, lalu coba tekan tombol "Hapus Album Permanen". Perhatikan apa yang terjadi dan apakah ada cara untuk membatalkan atau memulihkannya.',    reasonOptions: [
       {
         id: "r_h3_no_undo_delete",
         label:
@@ -918,10 +870,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "CsDashboard",
     title: "Dashboard Multi-Panel InsightBoard",
     instruction:
-      "Gunakan dashboard InsightBoard: perbarui data, lalu coba tombol aksi simpan pada panel kiri dan panel kanan. Tandai elemen yang tidak konsisten.",
-    correctElementId: "inconsistent-action-labels",
-    correctReasonId: "r_h4_different_labels",
-    reasonOptions: [
+      "Gunakan dashboard InsightBoard: perbarui data, lalu coba tombol aksi simpan pada panel kiri dan panel kanan. Tandai elemen yang tidak konsisten.",    reasonOptions: [
       {
         id: "r_h4_different_labels",
         label:
@@ -955,10 +904,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "CsAppSettings",
     title: "Pengaturan Akun NovaPulse",
     instruction:
-      "Jelajahi halaman pengaturan NovaPulse: ubah preferensi notifikasi dan mode gelap, lalu perhatikan pasangan tombol aksi di bagian bawah. Bandingkan dengan konvensi standar aplikasi dan tandai elemen yang tidak konsisten.",
-    correctElementId: "inconsistent-btn-pair",
-    correctReasonId: "r_h4_btn_placement",
-    reasonOptions: [
+      "Jelajahi halaman pengaturan NovaPulse: ubah preferensi notifikasi dan mode gelap, lalu perhatikan pasangan tombol aksi di bagian bawah. Bandingkan dengan konvensi standar aplikasi dan tandai elemen yang tidak konsisten.",    reasonOptions: [
       {
         id: "r_h4_btn_placement",
         label:
@@ -993,10 +939,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "FeTaskManager",
     title: "Backlog Task SprintDesk",
     instruction:
-      "Gunakan SprintDesk untuk mengelola backlog: buka detail beberapa task dengan mengklik panah, tandai satu per satu sebagai selesai, dan bayangkan Kamu harus mengelola 50 task setiap hari. Tandai elemen yang menghambat efisiensi.",
-    correctElementId: "no-bulk-task-list",
-    correctReasonId: "r_h7_no_bulk_task",
-    reasonOptions: [
+      "Gunakan SprintDesk untuk mengelola backlog: buka detail beberapa task dengan mengklik panah, tandai satu per satu sebagai selesai, dan bayangkan Kamu harus mengelola 50 task setiap hari. Tandai elemen yang menghambat efisiensi.",    reasonOptions: [
       {
         id: "r_h7_no_bulk_task",
         label:
@@ -1030,10 +973,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "FeReportSearch",
     title: "Filter Laporan SalesHub",
     instruction:
-      "Gunakan SalesHub untuk melihat laporan penjualan: isi tanggal mulai dan akhir secara manual lalu tampilkan laporan. Bayangkan Kamu harus melihat laporan harian setiap pagi — tandai elemen yang menghambat efisiensi.",
-    correctElementId: "no-preset-filter",
-    correctReasonId: "r_h7_no_date_preset",
-    reasonOptions: [
+      "Gunakan SalesHub untuk melihat laporan penjualan: isi tanggal mulai dan akhir secara manual lalu tampilkan laporan. Bayangkan Kamu harus melihat laporan harian setiap pagi — tandai elemen yang menghambat efisiensi.",    reasonOptions: [
       {
         id: "r_h7_no_date_preset",
         label:
@@ -1068,10 +1008,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "AmPortfolio",
     title: "Profil Freelancer TalentFolio",
     instruction:
-      'Jelajahi profil freelancer di TalentFolio: lihat portofolio, coba tombol "Hubungi Saya", dan amati keseluruhan halaman. Tandai bagian yang membuat informasi utama sulit ditemukan karena terlalu banyak elemen.',
-    correctElementId: "badge-clutter-section",
-    correctReasonId: "r_h8_badge_overload",
-    reasonOptions: [
+      'Jelajahi profil freelancer di TalentFolio: lihat portofolio, coba tombol "Hubungi Saya", dan amati keseluruhan halaman. Tandai bagian yang membuat informasi utama sulit ditemukan karena terlalu banyak elemen.',    reasonOptions: [
       {
         id: "r_h8_badge_overload",
         label:
@@ -1105,10 +1042,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "AmLoginPage",
     title: "Halaman Login WorkBridge",
     instruction:
-      "Cobalah proses masuk ke aplikasi WorkBridge: isi email dan kata sandi, lalu klik tombol Masuk. Amati keseluruhan halaman dan tandai bagian yang mengganggu fokus pada tugas utama (login).",
-    correctElementId: "promo-distraction-block",
-    correctReasonId: "r_h8_login_clutter",
-    reasonOptions: [
+      "Cobalah proses masuk ke aplikasi WorkBridge: isi email dan kata sandi, lalu klik tombol Masuk. Amati keseluruhan halaman dan tandai bagian yang mengganggu fokus pada tugas utama (login).",    reasonOptions: [
       {
         id: "r_h8_login_clutter",
         label:
@@ -1143,10 +1077,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "ErLoginAuth",
     title: "Error Login SecurePass Portal",
     instruction:
-      'Cobalah masuk ke SecurePass Portal dengan data yang sudah terisi. Klik tombol "Masuk" dan perhatikan pesan error yang muncul. Tandai elemen yang gagal membantu pengguna memahami dan memperbaiki masalah login.',
-    correctElementId: "vague-error-banner",
-    correctReasonId: "r_h9_vague_401",
-    reasonOptions: [
+      'Cobalah masuk ke SecurePass Portal dengan data yang sudah terisi. Klik tombol "Masuk" dan perhatikan pesan error yang muncul. Tandai elemen yang gagal membantu pengguna memahami dan memperbaiki masalah login.',    reasonOptions: [
       {
         id: "r_h9_vague_401",
         label:
@@ -1180,10 +1111,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "ErDeadEnd404",
     title: "Halaman 404 EduPath LMS",
     instruction:
-      'Jelajahi daftar kursus di EduPath LMS dan klik "Desain UI Lanjutan ↗" untuk membuka kursus tersebut. Perhatikan halaman yang muncul dan tandai bagian yang membuat pengguna tidak tahu harus melakukan apa selanjutnya.',
-    correctElementId: "dead-end-404-page",
-    correctReasonId: "r_h9_dead_end",
-    reasonOptions: [
+      'Jelajahi daftar kursus di EduPath LMS dan klik "Desain UI Lanjutan ↗" untuk membuka kursus tersebut. Perhatikan halaman yang muncul dan tandai bagian yang membuat pengguna tidak tahu harus melakukan apa selanjutnya.',    reasonOptions: [
       {
         id: "r_h9_dead_end",
         label:
@@ -1218,10 +1146,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "HdOnboarding",
     title: "Impor Stok StockWise",
     instruction:
-      "Gunakan fitur impor stok massal di StockWise: klik ikon bantuan (?), coba unggah file, dan perhatikan apakah ada panduan format file yang tersedia. Tandai elemen yang membiarkan pengguna kebingungan tanpa dokumentasi.",
-    correctElementId: "no-help-panel",
-    correctReasonId: "r_h10_empty_help",
-    reasonOptions: [
+      "Gunakan fitur impor stok massal di StockWise: klik ikon bantuan (?), coba unggah file, dan perhatikan apakah ada panduan format file yang tersedia. Tandai elemen yang membiarkan pengguna kebingungan tanpa dokumentasi.",    reasonOptions: [
       {
         id: "r_h10_empty_help",
         label:
@@ -1255,10 +1180,7 @@ export const INTERACTIVE_MISSIONS = [
     componentKey: "HdHelpCenter",
     title: "Pusat Bantuan FlowDesk",
     instruction:
-      "Jelajahi pusat bantuan FlowDesk: coba temukan jawaban tentang cara mengekspor data, buka beberapa artikel, dan perhatikan bagaimana struktur dan navigasinya. Tandai elemen yang membuat pencarian informasi menjadi sulit.",
-    correctElementId: "missing-search-bar",
-    correctReasonId: "r_h10_no_search",
-    reasonOptions: [
+      "Jelajahi pusat bantuan FlowDesk: coba temukan jawaban tentang cara mengekspor data, buka beberapa artikel, dan perhatikan bagaimana struktur dan navigasinya. Tandai elemen yang membuat pencarian informasi menjadi sulit.",    reasonOptions: [
       {
         id: "r_h10_no_search",
         label:
