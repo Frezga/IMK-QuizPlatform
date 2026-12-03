@@ -92,7 +92,7 @@ onUnmounted(() => {
         class="pointer-events-auto flex items-start gap-3 rounded-2xl border-2 border-[#1E1B2E] bg-white p-3.5 shadow-[5px_5px_0_#FFD43B]"
       >
         <span
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1E1B2E] text-white"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1E1B2E] text-[#1E1B2E]"
           :class="activeBadge.colorAccent || 'bg-[#7C5CFF]'"
         >
           <component

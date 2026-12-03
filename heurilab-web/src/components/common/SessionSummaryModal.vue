@@ -265,7 +265,7 @@ onUnmounted(() => {
                 class="flex items-start gap-3 rounded-2xl border-2 border-[#1E1B2E] bg-white p-3 shadow-[3px_3px_0_#1E1B2E]"
               >
                 <span
-                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#1E1B2E] text-white"
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#1E1B2E] text-[#1E1B2E]"
                   :class="badge.colorAccent || 'bg-[#7C5CFF]'"
                 >
                   <component

@@ -285,7 +285,7 @@ function openUserProfile(row) {
                 :class="
                   isBadgeUnlocked(badge.id)
                     ? [
-                        'border-[#1E1B2E] text-white shadow-[2px_2px_0_#1E1B2E]',
+                        'border-[#1E1B2E] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]',
                         badge.colorAccent || 'bg-[#7C5CFF]',
                       ]
                     : 'border-[#E5DEC9] bg-white text-[#8E89A0]'

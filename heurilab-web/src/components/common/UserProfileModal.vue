@@ -233,9 +233,9 @@ onUnmounted(() => {
                 <span
                   class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                   :class="
-                    isUnlocked(badge.id)
-                      ? ['border-[#1E1B2E] text-white', badge.colorAccent || 'bg-[#7C5CFF]']
-                      : 'border-[#E5DEC9] bg-white text-[#8E89A0]'
+                      isUnlocked(badge.id)
+                        ? ['border-[#1E1B2E] text-[#1E1B2E]', badge.colorAccent || 'bg-[#7C5CFF]']
+                        : 'border-[#E5DEC9] bg-white text-[#8E89A0]'
                   "
                 >
                   <component
