@@ -509,9 +509,6 @@ onUnmounted(() => {
 });
 
 function switchMode(flagMode) {
-  if (isFlagMode.value !== flagMode) {
-    playClick();
-  }
   isFlagMode.value = flagMode;
   if (!flagMode) {
     selectedElementId.value = "";
@@ -1053,6 +1050,7 @@ function handleMissionSelectChange(event) {
 
           <!-- Area Kanvas Simulasi dengan bingkai gradien pastel lembut -->
           <div
+            data-simulation-canvas
             class="bg-gradient-to-br from-[#EFE9FF] via-[#FFF8EE] to-[#FFE9F5] p-4 sm:p-5"
           >
             <component

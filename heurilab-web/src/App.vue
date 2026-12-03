@@ -1,19 +1,41 @@
 <script setup>
-import { computed, onMounted } from "vue";
+import { computed, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { Motion, MotionConfig } from "motion-v";
 import Navbar from "@/components/common/Navbar.vue";
 import GuestLoginModal from "@/components/common/GuestLoginModal.vue";
 import BadgeToast from "@/components/common/BadgeToast.vue";
 import { useGameSession } from "@/composables/useGameSession";
+import { useSoundEffects } from "@/composables/useSoundEffects";
 
 const route = useRoute();
 const { initSession } = useGameSession();
+const { playClick } = useSoundEffects();
 
 const showTopNavbar = computed(() => route.name !== "arena");
 
+function handleGlobalButtonClick(event) {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (target.closest("[data-simulation-canvas]")) return;
+
+  const control = target.closest(
+    'button, a[href], [role="button"], [role="tab"]',
+  );
+  if (!control) return;
+  if (control.hasAttribute("disabled") || control.getAttribute("aria-disabled") === "true") {
+    return;
+  }
+  playClick();
+}
+
 onMounted(() => {
   initSession();
+  document.addEventListener("click", handleGlobalButtonClick, { passive: true });
+});
+
+onUnmounted(() => {
+  document.removeEventListener("click", handleGlobalButtonClick);
 });
 </script>
 

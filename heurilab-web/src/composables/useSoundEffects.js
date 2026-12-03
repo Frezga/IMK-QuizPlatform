@@ -106,11 +106,10 @@ export function useSoundEffects() {
   function playClick() {
     userInteracted = true
     playTone({
-      freqStart: 520,
-      freqEnd: 780,
-      duration: 0.055,
+      freqStart: 440,
+      duration: 0.045,
       type: 'sine',
-      peakGain: 0.28,
+      peakGain: 0.24,
     })
   }
 
