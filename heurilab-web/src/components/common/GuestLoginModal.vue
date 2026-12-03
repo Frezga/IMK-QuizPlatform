@@ -104,7 +104,7 @@ async function handleSubmit() {
         >
           <button
             type="button"
-            class="absolute right-4 top-4 rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:bg-[#FFD43B]"
+            class="absolute right-4 top-4 rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
             aria-label="Tutup modal masuk"
             @click="closeGuestModal"
           >

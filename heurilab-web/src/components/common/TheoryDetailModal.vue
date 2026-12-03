@@ -92,7 +92,7 @@ const isReferenceDirectoryMode = computed(() => !props.initialHeuristicNumber)
 
             <button
               type="button"
-              class="rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:bg-[#FFD43B]"
+              class="rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
               aria-label="Tutup ringkasan teori"
               @click="emit('close')"
             >
@@ -191,7 +191,7 @@ const isReferenceDirectoryMode = computed(() => !props.initialHeuristicNumber)
             <button
               v-if="allowLaunchSimulation"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full bg-[#FF6B6B] px-5 py-2 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+              class="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8] px-5 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#60CDFF]"
               @click="emit('start-mission', activeHeuristic.missionCode)"
             >
               <span>Coba Simulasi Terkait</span>

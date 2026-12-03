@@ -103,7 +103,7 @@ function isActiveRoute(path) {
         <button
           v-else
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-full bg-[#1E1B2E] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#7C5CFF] transition-transform hover:-translate-y-0.5"
+          class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-1.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-all hover:-translate-y-0.5 hover:bg-[#FFD43B] hover:shadow-[3px_3px_0_#7C5CFF] active:translate-y-0"
           @click="openGuestModal"
         >
           <User class="h-3.5 w-3.5" :stroke-width="2" />

@@ -531,11 +531,11 @@ function handleMissionSelectChange(event) {
                 type="button"
                 role="tab"
                 :aria-selected="!isFlagMode"
-                class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-all"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-4 py-2 text-xs font-extrabold transition-all"
                 :class="
                   !isFlagMode
-                    ? 'bg-[#20D49B] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]'
-                    : 'bg-[#FFF9EE] text-[#656178] hover:text-[#1E1B2E]'
+                    ? 'border-[#1E1B2E] bg-[#20D49B] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#1E1B2E]'
+                    : 'border-[#E2D9C8] bg-[#FFF9EE] text-[#656178] hover:-translate-y-0.5 hover:border-[#1E1B2E] hover:bg-[#D8F8EC] hover:text-[#1E1B2E] hover:shadow-[2px_2px_0_#20D49B]'
                 "
                 @click="switchMode(false)"
               >
@@ -547,11 +547,11 @@ function handleMissionSelectChange(event) {
                 type="button"
                 role="tab"
                 :aria-selected="isFlagMode"
-                class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-all"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-4 py-2 text-xs font-extrabold transition-all"
                 :class="
                   isFlagMode
-                    ? 'bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]'
-                    : 'bg-[#FFF9EE] text-[#656178] hover:text-[#1E1B2E]'
+                    ? 'border-[#1E1B2E] bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E] hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#1E1B2E]'
+                    : 'border-[#E2D9C8] bg-[#FFF9EE] text-[#656178] hover:-translate-y-0.5 hover:border-[#1E1B2E] hover:bg-[#EAE6FD] hover:text-[#1E1B2E] hover:shadow-[2px_2px_0_#7C5CFF]'
                 "
                 @click="switchMode(true)"
               >
@@ -562,7 +562,7 @@ function handleMissionSelectChange(event) {
 
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#FFF9EE]"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-all hover:-translate-y-0.5 hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
               @click="resetMissionWorkspace({ keepTimer: true })"
             >
               <RotateCcw class="h-3.5 w-3.5" :stroke-width="2" />
@@ -780,7 +780,7 @@ function handleMissionSelectChange(event) {
               </div>
               <button
                 type="button"
-                class="rounded-full border border-[#1E1B2E] p-1 text-[#1E1B2E] transition-colors hover:bg-[#FFD43B]"
+                class="rounded-full border border-[#1E1B2E] p-1 text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
                 aria-label="Tutup pop-up pilihan masalah"
                 @click="clearSelectionPopover"
               >
