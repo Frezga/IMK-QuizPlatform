@@ -6,6 +6,7 @@ import { BADGES_CATALOG, HEURISTICS_DATA } from "@/data/missionsData";
 import { BADGE_ICONS } from "@/lib/badgeIcons";
 import { useGameSession } from "@/composables/useGameSession";
 import ProgressBar from "@/components/ui/ProgressBar.vue";
+import UserProfileModal from "@/components/common/UserProfileModal.vue";
 
 const router = useRouter();
 const {
@@ -21,6 +22,8 @@ const {
 
 const leaderboardRows = ref([]);
 const isLoadingLeaderboard = ref(true);
+const profileModalOpen = ref(false);
+const selectedUserProfile = ref(null);
 
 const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1);
 
@@ -54,6 +57,11 @@ function goToRecommendedMission() {
 function handleStartNewChallenge() {
   startChallengeSession();
   router.push({ path: "/arena", query: { mode: "challenge" } });
+}
+
+function openUserProfile(row) {
+  selectedUserProfile.value = row;
+  profileModalOpen.value = true;
 }
 </script>
 
@@ -151,7 +159,7 @@ function handleStartNewChallenge() {
               </h2>
             </div>
             <span class="text-[11px] font-semibold text-[#656178]"
-              >Urutan XP Tertinggi</span
+              >Klik nama untuk lihat profil</span
             >
           </div>
 
@@ -190,11 +198,18 @@ function handleStartNewChallenge() {
                 <tr
                   v-for="row in leaderboardRows"
                   :key="row.id"
+                  tabindex="0"
+                  role="button"
+                  :aria-label="`Lihat profil ${row.name}`"
+                  class="cursor-pointer transition-colors"
                   :class="
                     row.isCurrentUser
-                      ? 'bg-[#FEF3C7]/70 font-bold'
-                      : 'bg-white hover:bg-[#FFF9EE]/70'
+                      ? 'bg-[#FEF3C7]/70 font-bold hover:bg-[#FEF3C7]'
+                      : 'bg-white hover:bg-[#F7F4FF]'
                   "
+                  @click="openUserProfile(row)"
+                  @keydown.enter.prevent="openUserProfile(row)"
+                  @keydown.space.prevent="openUserProfile(row)"
                 >
                   <td class="px-4 py-2 text-xs tabular-nums">
                     <span
@@ -406,5 +421,12 @@ function handleStartNewChallenge() {
         </section>
       </div>
     </div>
+
+    <!-- Modal Profil & Achievement Peserta Leaderboard -->
+    <UserProfileModal
+      :is-open="profileModalOpen"
+      :user="selectedUserProfile"
+      @close="profileModalOpen = false"
+    />
   </div>
 </template>
