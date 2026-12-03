@@ -1,13 +1,16 @@
 <script setup>
 /**
  * VsVideoExport.vue — Simulasi Interaktif H1_01 (Heuristik #01: Visibility of System Status)
- * Tema: Aplikasi Render & Export Video "CutLab Studio"
+ * Gaya Web: Aplikasi Render & Export Video "CutLab Studio"
  * Cacat: Tombol Export diklik tapi tidak ada indikator progres sama sekali (progress bar, %)
  */
-import { ref, watch } from 'vue'
-import { Video, Download, Folder, Play, Pause, Clock } from 'lucide-vue-next'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Video, Download, Folder, Play, Pause, Clock, Volume2, VolumeX } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
+
+const YOUTUBE_VIDEO_ID = 'naz0-szzYXk'
+const START_SECONDS = 88
 
 const props = defineProps({
   isFlagMode: { type: Boolean, default: false },
@@ -23,27 +26,181 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 })
 
 const exportClicked = ref(false)
-const isPreviewPlaying = ref(false)
 const selectedFormat = ref('MP4 · 1080p')
 const selectedQuality = ref('High Quality')
+
+const playerMountEl = ref(null)
+const isPlayerReady = ref(false)
+const isPreviewPlaying = ref(false)
+const isMuted = ref(true)
+const currentTime = ref(START_SECONDS)
+const totalDuration = ref(0)
+
+let ytPlayer = null
+let timePollTimer = null
 
 const formats = ['MP4 · 1080p', 'MP4 · 4K', 'MOV · ProRes', 'WebM · VP9']
 const qualities = ['Draft (cepat)', 'Standard', 'High Quality']
 
+function formatTime(sec) {
+  const safe = Math.max(0, Math.floor(Number(sec) || 0))
+  const m = Math.floor(safe / 60)
+  const s = safe % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+const progressPercent = computed(() => {
+  if (!totalDuration.value || totalDuration.value <= 0) return 0
+  return Math.min(100, Math.max(0, (currentTime.value / totalDuration.value) * 100))
+})
+
+function startTimePolling() {
+  stopTimePolling()
+  timePollTimer = setInterval(() => {
+    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return
+    currentTime.value = ytPlayer.getCurrentTime() || 0
+    const dur = ytPlayer.getDuration?.() || 0
+    if (dur > 0) totalDuration.value = dur
+  }, 250)
+}
+
+function stopTimePolling() {
+  if (timePollTimer) {
+    clearInterval(timePollTimer)
+    timePollTimer = null
+  }
+}
+
+function loadYouTubeApi() {
+  return new Promise((resolve) => {
+    if (window.YT && window.YT.Player) {
+      resolve(window.YT)
+      return
+    }
+    const prevCallback = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevCallback === 'function') prevCallback()
+      resolve(window.YT)
+    }
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const tag = document.createElement('script')
+      tag.src = 'https://www.youtube.com/iframe_api'
+      document.head.appendChild(tag)
+    }
+  })
+}
+
+async function initPlayer() {
+  const YT = await loadYouTubeApi()
+  if (!playerMountEl.value) return
+
+  ytPlayer = new YT.Player(playerMountEl.value, {
+    videoId: YOUTUBE_VIDEO_ID,
+    playerVars: {
+      start: START_SECONDS,
+      controls: 0,
+      rel: 0,
+      modestbranding: 1,
+      playsinline: 1,
+      disablekb: 1,
+      fs: 0,
+      mute: 1,
+    },
+    events: {
+      onReady: (event) => {
+        isPlayerReady.value = true
+        event.target.mute?.()
+        const dur = event.target.getDuration?.() || 0
+        if (dur > 0) totalDuration.value = dur
+      },
+      onStateChange: (event) => {
+        if (event.data === YT.PlayerState.PLAYING) {
+          isPreviewPlaying.value = true
+          startTimePolling()
+        } else if (
+          event.data === YT.PlayerState.PAUSED ||
+          event.data === YT.PlayerState.ENDED
+        ) {
+          isPreviewPlaying.value = false
+          stopTimePolling()
+          if (typeof ytPlayer?.getCurrentTime === 'function') {
+            currentTime.value = ytPlayer.getCurrentTime() || 0
+          }
+        }
+      },
+    },
+  })
+}
+
+onMounted(() => {
+  initPlayer()
+})
+
+onUnmounted(() => {
+  stopTimePolling()
+  if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+    ytPlayer.destroy()
+    ytPlayer = null
+  }
+})
+
 function resetSimulation() {
   exportClicked.value = false
   isPreviewPlaying.value = false
+  isMuted.value = true
   selectedFormat.value = 'MP4 · 1080p'
   selectedQuality.value = 'High Quality'
+  currentTime.value = START_SECONDS
+  stopTimePolling()
+  if (ytPlayer && isPlayerReady.value) {
+    ytPlayer.pauseVideo?.()
+    ytPlayer.mute?.()
+    ytPlayer.seekTo?.(START_SECONDS, true)
+  }
 }
+
 watch(() => props.resetTrigger, resetSimulation)
+
+watch(
+  () => props.isFlagMode,
+  (flagActive) => {
+    if (flagActive && ytPlayer && isPlayerReady.value) {
+      ytPlayer.pauseVideo?.()
+    }
+  }
+)
 
 function handlePreviewClick(event) {
   if (props.isFlagMode) {
     handleFlagClick('preview-area', 'Area Pratinjau Video', event)
     return
   }
-  isPreviewPlaying.value = !isPreviewPlaying.value
+  if (!ytPlayer || !isPlayerReady.value) return
+  if (isPreviewPlaying.value) {
+    ytPlayer.pauseVideo()
+  } else {
+    ytPlayer.playVideo()
+  }
+}
+
+function handleSeek(event) {
+  if (props.isFlagMode || !ytPlayer || !isPlayerReady.value || !totalDuration.value) return
+  const rect = event.currentTarget.getBoundingClientRect()
+  const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+  const targetSec = ratio * totalDuration.value
+  currentTime.value = targetSec
+  ytPlayer.seekTo(targetSec, true)
+}
+
+function toggleMute() {
+  if (props.isFlagMode || !ytPlayer || !isPlayerReady.value) return
+  if (isMuted.value) {
+    ytPlayer.unMute()
+    isMuted.value = false
+  } else {
+    ytPlayer.mute()
+    isMuted.value = true
+  }
 }
 
 function handleFormatChange(fmt) {
@@ -96,28 +253,63 @@ function handleExportClick(event) {
     </div>
 
     <div class="p-5 space-y-4">
-      <!-- Preview Area -->
+      <!-- Preview Area dengan Video YouTube Nyata + Kontrol Play/Pause & Timestamp Live -->
       <div
-        class="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900 transition-shadow cursor-pointer"
+        class="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 transition-shadow cursor-pointer"
         :class="flagRingClass('preview-area')"
         @click="handlePreviewClick($event)"
       >
-        <div class="flex h-36 items-center justify-center">
-          <div class="text-center">
-            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-violet-500/20 text-violet-300 transition-transform hover:scale-105">
-              <Pause v-if="isPreviewPlaying && !isFlagMode" class="h-6 w-6" />
-              <Play v-else class="h-6 w-6 ml-0.5" />
+        <div class="relative aspect-video w-full max-h-56 overflow-hidden bg-black">
+          <div ref="playerMountEl" class="pointer-events-none h-full w-full" />
+
+          <!-- Overlay klik Play/Pause saat jeda -->
+          <div
+            v-if="!isPreviewPlaying || isFlagMode"
+            class="absolute inset-0 flex items-center justify-center bg-black/25 transition-opacity"
+          >
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-violet-600/90 text-white shadow-lg">
+              <Play class="h-5 w-5 ml-0.5" />
             </span>
-            <p class="mt-2 text-xs text-zinc-300">
-              {{ isPreviewPlaying && !isFlagMode ? '00:00:18 / 00:02:34 · Memutar Pratinjau' : '00:02:34 · Promo Produk Q4' }}
-            </p>
           </div>
         </div>
-        <div class="h-1 w-full bg-zinc-800">
+
+        <!-- Bar Kontrol Timeline CutLab -->
+        <div
+          class="flex items-center gap-2.5 border-t border-zinc-800 bg-zinc-900 px-3.5 py-2 text-[11px] text-zinc-200"
+          :class="{ 'pointer-events-none': isFlagMode }"
+          @click.stop
+        >
+          <button
+            type="button"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-zinc-800 text-white hover:bg-violet-600 transition-colors"
+            @click="handlePreviewClick($event)"
+          >
+            <Pause v-if="isPreviewPlaying && !isFlagMode" class="h-3.5 w-3.5" />
+            <Play v-else class="h-3.5 w-3.5 ml-0.5" />
+          </button>
+
           <div
-            class="h-full bg-violet-500 transition-all duration-300"
-            :style="{ width: isPreviewPlaying && !isFlagMode ? '28%' : '0%' }"
-          />
+            class="h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-zinc-700"
+            @click="handleSeek($event)"
+          >
+            <div
+              class="h-full rounded-full bg-violet-500 transition-all duration-150"
+              :style="{ width: `${progressPercent}%` }"
+            />
+          </div>
+
+          <span class="font-mono text-[10px] text-zinc-300 tabular-nums shrink-0">
+            {{ formatTime(currentTime) }} / {{ totalDuration > 0 ? formatTime(totalDuration) : '--:--' }}
+          </span>
+
+          <button
+            type="button"
+            class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-zinc-400 hover:text-white transition-colors"
+            @click="toggleMute"
+          >
+            <VolumeX v-if="isMuted" class="h-3.5 w-3.5" />
+            <Volume2 v-else class="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
