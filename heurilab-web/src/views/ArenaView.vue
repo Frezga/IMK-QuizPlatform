@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-vue-next'
 import { MISSIONS_DATA, getMissionsByTopic } from '@/data/missionsData'
+import { getMissionReasonOptions } from '@/data/elementReasonOptions'
 import { useGameSession } from '@/composables/useGameSession'
 import { prefersReducedMotion } from '@/lib/motionUtils'
 import EpCartCheckout from '@/components/simulations/error-prevention/EpCartCheckout.vue'
@@ -173,6 +174,9 @@ const activeMission = computed(() => {
   return topicMissions.value[currentMissionIndex.value] || topicMissions.value[0] || MISSIONS_DATA[0]
 })
 const activeSimComponent = computed(() => simulationComponents[activeMission.value.componentKey] || null)
+const activeReasonOptions = computed(() =>
+  getMissionReasonOptions(activeMission.value, selectedElementId.value)
+)
 const activeLives = computed(() => (isChallengeMode.value ? sessionLives.value : livesLeft.value))
 const displayedQuestionIndex = computed(() =>
   isChallengeMode.value ? currentChallengeIndex.value + 1 : currentMissionIndex.value + 1
@@ -1111,7 +1115,7 @@ function handleMissionSelectChange(event) {
 
               <div class="mt-3 space-y-2.5">
                 <label
-                  v-for="option in activeMission.reasonOptions"
+                  v-for="option in activeReasonOptions"
                   :key="option.id"
                   class="flex cursor-pointer items-start gap-2.5 rounded-2xl border-2 p-3.5 text-xs leading-relaxed transition-all"
                   :class="
