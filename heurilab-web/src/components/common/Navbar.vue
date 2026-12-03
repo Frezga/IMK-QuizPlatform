@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { AnimatePresence, Motion } from 'motion-v'
-import { FlaskConical, Menu, X, User, LogOut } from 'lucide-vue-next'
+import { FlaskConical, Menu, X, User, LogOut, Volume2, VolumeX } from 'lucide-vue-next'
 import { useGameSession } from '@/composables/useGameSession'
+import { useSoundEffects } from '@/composables/useSoundEffects'
 
 const route = useRoute()
 const { currentUser, totalScore, userBadges, openGuestModal, logoutSession } = useGameSession()
+const { isMuted, toggleMute } = useSoundEffects()
 const mobileMenuOpen = ref(false)
 const logoutConfirmOpen = ref(false)
 
@@ -85,6 +87,24 @@ function isActiveRoute(path) {
 
       <!-- Telemetry User & Aksi Akun -->
       <div class="flex items-center gap-2">
+        <!-- Tombol Mute / Unmute SFX -->
+        <button
+          type="button"
+          :title="isMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'"
+          :aria-label="isMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'"
+          :aria-pressed="isMuted"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#1E1B2E] transition-all hover:-translate-y-0.5"
+          :class="
+            isMuted
+              ? 'bg-[#F5F2EB] text-[#656178] hover:bg-[#FFE5E5] hover:text-[#E11D48]'
+              : 'bg-white text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] hover:bg-[#D8F8EC]'
+          "
+          @click="toggleMute"
+        >
+          <VolumeX v-if="isMuted" class="h-4 w-4" :stroke-width="2.2" />
+          <Volume2 v-else class="h-4 w-4" :stroke-width="2.2" />
+        </button>
+
         <div
           v-if="currentUser"
           class="hidden items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white py-1 pl-2 pr-1.5 text-xs shadow-[2px_2px_0_#1E1B2E] sm:flex"

@@ -20,11 +20,14 @@ import {
   RotateCcw,
   Sparkles,
   Star,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-vue-next";
 import { MISSIONS_DATA, getMissionsByTopic } from "@/data/missionsData";
 import { getMissionReasonOptions } from "@/data/elementReasonOptions";
 import { useGameSession } from "@/composables/useGameSession";
+import { useSoundEffects } from "@/composables/useSoundEffects";
 import { prefersReducedMotion } from "@/lib/motionUtils";
 import EpCartCheckout from "@/components/simulations/error-prevention/EpCartCheckout.vue";
 import EpFlightBooking from "@/components/simulations/error-prevention/EpFlightBooking.vue";
@@ -81,6 +84,8 @@ const {
   advanceChallengeIndex,
   finalizeChallengeSession,
 } = useGameSession();
+const { isMuted, toggleMute, playClick, playCorrect, playWrong } =
+  useSoundEffects();
 
 const activeTopicNumber = ref("01");
 const currentMissionIndex = ref(0);
@@ -504,6 +509,9 @@ onUnmounted(() => {
 });
 
 function switchMode(flagMode) {
+  if (isFlagMode.value !== flagMode) {
+    playClick();
+  }
   isFlagMode.value = flagMode;
   if (!flagMode) {
     selectedElementId.value = "";
@@ -515,6 +523,7 @@ function switchMode(flagMode) {
 
 function handleElementFlagged({ elementId, elementLabel }) {
   if (!isFlagMode.value) return;
+  playClick();
   selectedElementId.value = elementId;
   selectedElementLabel.value = elementLabel;
   selectedReasonId.value = "";
@@ -565,6 +574,7 @@ async function handleConfirmViolation() {
       });
 
       popoverVisible.value = false;
+      playCorrect();
 
       if (result.pointsEarned > 0) {
         triggerFloatingXp(result.pointsEarned);
@@ -595,6 +605,7 @@ async function handleConfirmViolation() {
       });
 
       popoverVisible.value = false;
+      playWrong();
       triggerWrongFeedbackAnimation(prevLives);
 
       const hintMessage = !isElementCorrect
@@ -828,6 +839,26 @@ function handleMissionSelectChange(event) {
             <Clock class="h-3.5 w-3.5" :stroke-width="2.2" />
             <span>{{ formattedTime }}</span>
           </div>
+
+          <!-- Tombol Mute / Unmute SFX -->
+          <button
+            type="button"
+            :title="isMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'"
+            :aria-label="
+              isMuted ? 'Aktifkan efek suara' : 'Bisukan efek suara'
+            "
+            :aria-pressed="isMuted"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#1E1B2E] transition-transform hover:-translate-y-0.5"
+            :class="
+              isMuted
+                ? 'bg-[#F5F2EB] text-[#656178] hover:bg-[#FFE5E5] hover:text-[#E11D48]'
+                : 'bg-white text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] hover:bg-[#D8F8EC]'
+            "
+            @click="toggleMute"
+          >
+            <VolumeX v-if="isMuted" class="h-3.5 w-3.5" :stroke-width="2.2" />
+            <Volume2 v-else class="h-3.5 w-3.5" :stroke-width="2.2" />
+          </button>
 
           <!-- Tombol Lihat Ringkasan Teori -->
           <button

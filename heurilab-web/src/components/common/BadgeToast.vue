@@ -3,10 +3,12 @@ import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import { Award, Sparkles, X } from 'lucide-vue-next'
 import { useGameSession } from '@/composables/useGameSession'
+import { useSoundEffects } from '@/composables/useSoundEffects'
 import { BADGE_ICONS } from '@/lib/badgeIcons'
 import { prefersReducedMotion } from '@/lib/motionUtils'
 
 const { toastBadgeQueue, dismissToastBadge } = useGameSession()
+const { playBadge } = useSoundEffects()
 
 const toastEl = ref(null)
 let dismissTimer = null
@@ -52,6 +54,7 @@ watch(
     clearTimers()
     if (!badge) return
 
+    playBadge()
     await nextTick()
     if (toastEl.value && !prefersReducedMotion()) {
       activeTween = gsap.fromTo(

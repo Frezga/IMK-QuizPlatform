@@ -15,6 +15,7 @@ import {
 import { BADGES_CATALOG } from '@/data/missionsData'
 import { BADGE_ICONS } from '@/lib/badgeIcons'
 import { prefersReducedMotion } from '@/lib/motionUtils'
+import { useSoundEffects } from '@/composables/useSoundEffects'
 
 const props = defineProps({
   isOpen: { type: Boolean, default: false },
@@ -30,6 +31,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['go-leaderboard', 'play-again'])
+const { playVictory } = useSoundEffects()
 
 const modalCardRef = ref(null)
 const displayXp = ref(0)
@@ -76,6 +78,7 @@ watch(
     cleanupAnimations()
     if (!open) return
 
+    playVictory()
     triggerCelebrationConfetti()
 
     if (prefersReducedMotion()) {
