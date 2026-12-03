@@ -121,20 +121,20 @@ export function useSoundEffects() {
 
   function playWrong() {
     playTone({
-      freqStart: 220,
-      freqEnd: 135,
-      duration: 0.18,
+      freqStart: 329.63,
+      freqEnd: 311.13,
+      duration: 0.11,
       delay: 0,
       type: 'triangle',
-      peakGain: 0.36,
+      peakGain: 0.34,
     })
     playTone({
-      freqStart: 165,
-      freqEnd: 110,
-      duration: 0.16,
-      delay: 0.06,
-      type: 'sine',
-      peakGain: 0.26,
+      freqStart: 261.63,
+      freqEnd: 233.08,
+      duration: 0.22,
+      delay: 0.1,
+      type: 'triangle',
+      peakGain: 0.36,
     })
   }
 

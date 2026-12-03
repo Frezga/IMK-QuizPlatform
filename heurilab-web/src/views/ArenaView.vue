@@ -1331,6 +1331,7 @@ function handleMissionSelectChange(event) {
                     name="violation-reason"
                     :value="option.id"
                     class="mt-0.5 accent-[#7C5CFF]"
+                    @change="playClick"
                   />
                   <span>{{ option.label }}</span>
                 </label>
