@@ -1121,7 +1121,7 @@ function handleMissionSelectChange(event) {
                   :class="
                     selectedReasonId === option.id
                       ? 'border-[#1E1B2E] bg-[#F3EFFF] font-bold text-[#1E1B2E] shadow-[2px_2px_0_#7C5CFF]'
-                      : 'border-[#E6DEC9] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
+                      : 'border-[#E6DEC9] bg-white font-semibold text-[#3D3852] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
                   "
                 >
                   <input

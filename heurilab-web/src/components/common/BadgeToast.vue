@@ -110,7 +110,7 @@ onUnmounted(() => {
           <p class="mt-1 text-sm font-extrabold leading-tight text-[#1E1B2E]">
             {{ activeBadge.name }}
           </p>
-          <p class="mt-0.5 text-[11px] leading-snug text-[#656178]">
+          <p class="mt-0.5 text-[11px] font-semibold leading-snug text-[#4A465C]">
             {{ activeBadge.description }}
           </p>
         </div>

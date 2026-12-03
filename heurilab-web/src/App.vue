@@ -18,7 +18,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <MotionConfig reduced-motion="user">
+  <MotionConfig reduced-motion="never">
     <div class="min-h-screen bg-[#FFF9EE] text-[#1E1B2E]">
       <Navbar v-if="showTopNavbar" />
       <main>

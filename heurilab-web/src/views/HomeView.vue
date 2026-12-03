@@ -8,7 +8,6 @@ import {
   Trophy,
   Check,
   Sparkles,
-  Play,
   Zap,
   MousePointerClick,
 } from "lucide-vue-next";
@@ -94,12 +93,15 @@ function launchMission(missionCode) {
         <div class="mt-7 flex flex-wrap items-center gap-3.5">
           <button
             type="button"
-            class="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#FF6B6B] px-6 py-3 text-sm font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#FF5555]"
+            class="cta-challenge-btn group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full border-2 border-[#1E1B2E] bg-[#38BDF8] px-6 py-3 text-sm font-extrabold text-[#1E1B2E] shadow-[4px_4px_0_#1E1B2E] transition-colors hover:bg-[#58C9FA] active:translate-y-0.5"
             @click="handleStartChallenge"
           >
-            <Play class="h-4 w-4 fill-current" />
-            <span>Mulai Kuis Tantangan (10 Soal)</span>
-            <ArrowRight class="h-4 w-4" :stroke-width="2.4" />
+            <span
+              class="cta-shine-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+              aria-hidden="true"
+            />
+            <span class="relative">Mulai Kuis Tantangan (10 Soal)</span>
+            <ArrowRight class="cta-arrow-nudge relative h-4 w-4 transition-transform group-hover:translate-x-1" :stroke-width="2.5" />
           </button>
 
           <RouterLink
@@ -375,3 +377,57 @@ function launchMission(missionCode) {
     </section>
   </div>
 </template>
+
+<style scoped>
+@keyframes ctaFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 4px 4px 0 #1e1b2e;
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 6px 9px 0 #1e1b2e;
+  }
+}
+
+@keyframes ctaShine {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  55%,
+  100% {
+    transform: translateX(360%) skewX(-20deg);
+  }
+}
+
+@keyframes ctaArrowNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.cta-challenge-btn {
+  animation: ctaFloat 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cta-challenge-btn:hover {
+  animation-play-state: paused;
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 6px 8px 0 #1e1b2e;
+}
+
+.cta-shine-sweep {
+  animation: ctaShine 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cta-arrow-nudge {
+  animation: ctaArrowNudge 1.1s ease-in-out infinite;
+}
+</style>

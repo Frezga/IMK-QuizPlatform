@@ -63,9 +63,9 @@ function handleStartNewChallenge() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+  <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5">
     <!-- Header Halaman & Ringkasan Metrik -->
-    <div class="flex flex-col gap-3 pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-2.5 pb-3 lg:flex-row lg:items-center lg:justify-between">
       <div class="flex flex-wrap items-center gap-3">
         <div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-[#E0E7FF] px-3 py-0.5 text-[11px] font-extrabold text-[#4338CA]">
@@ -112,12 +112,12 @@ function handleStartNewChallenge() {
     </div>
 
     <!-- Layout Bento 2 Kolom Seimbang agar seluruh card langsung terlihat tanpa scroll panjang -->
-    <div class="grid gap-4 lg:grid-cols-12 lg:items-stretch">
+    <div class="grid gap-3.5 lg:grid-cols-12 lg:items-start">
       <!-- Kolom Kiri (Leaderboard + Badges Pencapaian) -->
-      <div class="flex flex-col gap-4 lg:col-span-7">
+      <div class="flex flex-col gap-3.5 lg:col-span-7">
         <!-- Leaderboard Kelas IMK -->
         <section class="overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[5px_5px_0_#7C5CFF]">
-          <div class="flex items-center justify-between border-b border-[#EDE3D2] px-4 py-3">
+          <div class="flex items-center justify-between border-b border-[#EDE3D2] px-4 py-2.5">
             <div class="flex items-center gap-2">
               <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#FFD43B] text-[#1E1B2E]">
                 <Trophy class="h-3.5 w-3.5" :stroke-width="2.2" />
@@ -131,14 +131,14 @@ function handleStartNewChallenge() {
             Memuat data peringkat kelas...
           </div>
 
-          <div v-else class="max-h-[250px] overflow-x-auto overflow-y-auto">
+          <div v-else class="max-h-[225px] overflow-x-auto overflow-y-auto">
             <table class="w-full border-collapse text-left text-sm">
               <thead class="sticky top-0 z-10">
                 <tr class="border-b border-[#EDE3D2] bg-[#FFF9EE] text-[11px] font-extrabold text-[#656178]">
-                  <th class="px-4 py-2.5">Peringkat</th>
-                  <th class="px-4 py-2.5">Nama mahasiswa</th>
-                  <th class="px-4 py-2.5 text-right">Kuasai %</th>
-                  <th class="px-4 py-2.5 text-right">Total XP</th>
+                  <th class="px-4 py-2">Peringkat</th>
+                  <th class="px-4 py-2">Nama mahasiswa</th>
+                  <th class="px-4 py-2 text-right">Kuasai %</th>
+                  <th class="px-4 py-2 text-right">Total XP</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#F0EAE0]">
@@ -151,7 +151,7 @@ function handleStartNewChallenge() {
                       : 'bg-white hover:bg-[#FFF9EE]/70'
                   "
                 >
-                  <td class="px-4 py-2.5 text-xs tabular-nums">
+                  <td class="px-4 py-2 text-xs tabular-nums">
                     <span
                       class="inline-flex h-6 min-w-7 items-center justify-center rounded-full px-2 font-extrabold"
                       :class="
@@ -165,7 +165,7 @@ function handleStartNewChallenge() {
                       #{{ row.rank }}
                     </span>
                   </td>
-                  <td class="px-4 py-2.5 text-xs text-[#1E1B2E] sm:text-sm">
+                  <td class="px-4 py-2 text-xs text-[#1E1B2E] sm:text-sm">
                     <div class="flex items-center gap-2">
                       <span class="font-bold">{{ row.name }}</span>
                       <span
@@ -176,10 +176,10 @@ function handleStartNewChallenge() {
                       </span>
                     </div>
                   </td>
-                  <td class="px-4 py-2.5 text-right text-xs font-bold text-[#656178] tabular-nums">
+                  <td class="px-4 py-2 text-right text-xs font-bold text-[#656178] tabular-nums">
                     {{ row.masteryPercent }}%
                   </td>
-                  <td class="px-4 py-2.5 text-right text-xs font-extrabold text-[#1E1B2E] tabular-nums sm:text-sm">
+                  <td class="px-4 py-2 text-right text-xs font-extrabold text-[#1E1B2E] tabular-nums sm:text-sm">
                     {{ row.total_score }}
                   </td>
                 </tr>
@@ -188,8 +188,8 @@ function handleStartNewChallenge() {
           </div>
         </section>
 
-        <!-- Badges Pencapaian -->
-        <section class="flex flex-1 flex-col rounded-3xl border-2 border-[#1E1B2E] bg-white p-4 shadow-[5px_5px_0_#FFD43B]">
+        <!-- Badges Pencapaian (Balanced 3x2 with prominent icons) -->
+        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-4 shadow-[5px_5px_0_#FFD43B]">
           <div class="flex items-center justify-between border-b border-[#F0EAE0] pb-2.5">
             <h2 class="text-sm font-extrabold text-[#1E1B2E]">Badges Pencapaian</h2>
             <span class="rounded-full bg-[#FFE678] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1E1B2E] tabular-nums">
@@ -197,38 +197,36 @@ function handleStartNewChallenge() {
             </span>
           </div>
 
-          <div class="mt-3 grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <div
               v-for="badge in BADGES_CATALOG"
               :key="badge.id"
-              class="flex flex-col justify-between rounded-2xl border-2 p-2.5 transition-transform hover:-translate-y-0.5"
+              class="flex flex-col items-center justify-start rounded-2xl border-2 p-3 text-center transition-transform hover:-translate-y-0.5"
               :class="
                 isBadgeUnlocked(badge.id)
                   ? 'border-[#1E1B2E] bg-[#FFF9EE] shadow-[2px_2px_0_#7C5CFF]'
-                  : 'border-dashed border-[#D6CFE2] bg-[#FAF7F2] opacity-75'
+                  : 'border-dashed border-[#D6CFE2] bg-[#FAF7F2] opacity-80'
               "
             >
-              <div class="flex items-center gap-2">
-                <span
-                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border"
-                  :class="
-                    isBadgeUnlocked(badge.id)
-                      ? 'border-[#1E1B2E] bg-[#7C5CFF] text-white'
-                      : 'border-[#E5DEC9] bg-white text-[#8E89A0]'
-                  "
-                >
-                  <component
-                    :is="isBadgeUnlocked(badge.id) ? (badgeIcons[badge.icon] || badgeIcons.Award) : Lock"
-                    class="h-3.5 w-3.5"
-                    :stroke-width="2"
-                  />
-                </span>
-                <p class="line-clamp-1 text-xs font-extrabold text-[#1E1B2E]">
-                  {{ badge.name }}
-                </p>
-              </div>
+              <span
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2"
+                :class="
+                  isBadgeUnlocked(badge.id)
+                    ? ['border-[#1E1B2E] text-white shadow-[2px_2px_0_#1E1B2E]', badge.colorAccent || 'bg-[#7C5CFF]']
+                    : 'border-[#E5DEC9] bg-white text-[#8E89A0]'
+                "
+              >
+                <component
+                  :is="isBadgeUnlocked(badge.id) ? (badgeIcons[badge.icon] || badgeIcons.Award) : Lock"
+                  class="h-5 w-5"
+                  :stroke-width="2.2"
+                />
+              </span>
 
-              <p class="mt-2 line-clamp-2 text-[11px] leading-snug text-[#656178]">
+              <p class="mt-2 text-xs font-extrabold leading-tight text-[#1E1B2E]">
+                {{ badge.name }}
+              </p>
+              <p class="mt-1 text-[11px] font-semibold leading-snug text-[#4A465C]">
                 {{ isBadgeUnlocked(badge.id) ? badge.description : badge.unlockHint }}
               </p>
             </div>
@@ -237,10 +235,10 @@ function handleStartNewChallenge() {
       </div>
 
       <!-- Kolom Kanan (Progres 10 Heuristik 2-Kolom Kompak + Rekomendasi Latihan) -->
-      <div class="flex flex-col gap-4 lg:col-span-5">
+      <div class="flex flex-col gap-3.5 lg:col-span-5">
         <!-- Progres Penguasaan 10 Heuristik -->
-        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-4 shadow-[5px_5px_0_#20D49B]">
-          <div class="flex items-center justify-between border-b border-[#F0EAE0] pb-2.5">
+        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-3.5 shadow-[5px_5px_0_#20D49B]">
+          <div class="flex items-center justify-between border-b border-[#F0EAE0] pb-2">
             <h2 class="text-sm font-extrabold text-[#1E1B2E]">
               Progres 10 Heuristik
             </h2>
@@ -249,30 +247,30 @@ function handleStartNewChallenge() {
             </span>
           </div>
 
-          <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div class="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
             <div
               v-for="item in HEURISTICS_DATA"
               :key="item.number"
-              class="rounded-xl border border-[#EDE3D2] bg-[#FFFDF9] px-3 py-2"
+              class="rounded-xl border border-[#EDE3D2] bg-[#FFFDF9] px-2.5 py-1.5"
             >
               <div class="flex items-center justify-between gap-1.5 text-xs">
                 <span class="rounded-md bg-[#EAE6FD] px-1.5 py-0.5 text-[10px] font-extrabold text-[#7C5CFF] tabular-nums">
                   #{{ item.number }}
                 </span>
-                <span class="font-extrabold text-[#1E1B2E] tabular-nums">
+                <span class="text-[11px] font-extrabold text-[#1E1B2E] tabular-nums">
                   {{ heuristicMasteryMap[item.missionCode] ?? 0 }}%
                 </span>
               </div>
 
               <p
-                class="mt-1 truncate text-[11px] font-bold text-[#1E1B2E]"
+                class="mt-0.5 truncate text-[11px] font-bold text-[#1E1B2E]"
                 :title="item.title"
               >
                 {{ item.title }}
               </p>
 
               <ProgressBar
-                class="mt-1.5"
+                class="mt-1"
                 height-class="h-1.5"
                 fill-class="bg-[#20D49B]"
                 :value="heuristicMasteryMap[item.missionCode] ?? 0"
@@ -282,7 +280,7 @@ function handleStartNewChallenge() {
         </section>
 
         <!-- Kartu Rekomendasi Latihan Berikutnya -->
-        <section class="mt-auto rounded-3xl border-2 border-[#1E1B2E] bg-[#7C5CFF] p-4 text-white shadow-[5px_5px_0_#1E1B2E] sm:p-5">
+        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-[#7C5CFF] p-4 text-white shadow-[5px_5px_0_#1E1B2E]">
           <div>
             <p class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#FFD43B]">
               <Star class="h-3.5 w-3.5 fill-current" />
