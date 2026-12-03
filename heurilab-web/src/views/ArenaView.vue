@@ -124,6 +124,9 @@ const confirmFloatingXpRef = ref(null);
 const livesPillRef = ref(null);
 const confirmBoxRef = ref(null);
 const heartRefs = ref([]);
+const modeBarRef = ref(null);
+const showFloatingModeBar = ref(false);
+let modeBarObserver = null;
 let xpCountTween = null;
 
 function setHeartRef(el, idx) {
@@ -467,10 +470,27 @@ watch(
 onMounted(() => {
   displayedXp.value = totalScore.value;
   initArenaFromRoute();
+
+  if (typeof IntersectionObserver !== "undefined" && modeBarRef.value) {
+    modeBarObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        showFloatingModeBar.value =
+          !entry.isIntersecting && entry.boundingClientRect.top < 80;
+      },
+      { threshold: 0.85, rootMargin: "-72px 0px 0px 0px" },
+    );
+    modeBarObserver.observe(modeBarRef.value);
+  }
 });
 
 onUnmounted(() => {
   stopTimer();
+  if (modeBarObserver) {
+    modeBarObserver.disconnect();
+    modeBarObserver = null;
+  }
   if (wrongFeedbackDelayTimer) {
     clearTimeout(wrongFeedbackDelayTimer);
     wrongFeedbackDelayTimer = null;
@@ -924,6 +944,7 @@ function handleMissionSelectChange(event) {
         >
           <!-- Header Pengalih Mode 2 Tahap + Reset -->
           <div
+            ref="modeBarRef"
             class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] bg-white px-4 py-3.5 sm:px-5"
           >
             <div
@@ -1343,5 +1364,75 @@ function handleMissionSelectChange(event) {
       @go-leaderboard="handleSummaryGoLeaderboard"
       @play-again="handlePlayNewChallenge"
     />
+
+    <!-- Floating Pengalih Mode saat bar atas ter-scroll keluar layar -->
+    <Teleport to="body">
+      <AnimatePresence>
+        <Motion
+          v-if="
+            showFloatingModeBar &&
+            !feedbackOpen &&
+            !summaryModalOpen &&
+            !theoryModalOpen &&
+            !(isFlagMode && popoverVisible)
+          "
+          as="div"
+          :initial="{ opacity: 0, y: 16 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :exit="{ opacity: 0, y: 16 }"
+          :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
+          class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2"
+        >
+          <div
+            class="flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white/95 p-1.5 shadow-[4px_4px_0_#1E1B2E] backdrop-blur-sm"
+            role="tablist"
+            aria-label="Mode Simulasi Mengambang"
+          >
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!isFlagMode"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-all"
+              :class="
+                !isFlagMode
+                  ? 'border-[#1E1B2E] bg-[#20D49B] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]'
+                  : 'border-transparent bg-transparent text-[#656178] hover:bg-[#D8F8EC] hover:text-[#1E1B2E]'
+              "
+              @click="switchMode(false)"
+            >
+              <MousePointerClick class="h-3.5 w-3.5" :stroke-width="2" />
+              <span>Coba interaksi</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="isFlagMode"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-all"
+              :class="
+                isFlagMode
+                  ? 'border-[#1E1B2E] bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]'
+                  : 'border-transparent bg-transparent text-[#656178] hover:bg-[#EAE6FD] hover:text-[#1E1B2E]'
+              "
+              @click="switchMode(true)"
+            >
+              <Crosshair class="h-3.5 w-3.5" :stroke-width="2" />
+              <span>Tandai elemen</span>
+            </button>
+
+            <span class="mx-0.5 h-5 w-px bg-[#E2D9C8]" aria-hidden="true" />
+
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent px-3 py-1.5 text-xs font-bold text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
+              @click="resetMissionWorkspace({ keepTimer: true })"
+            >
+              <RotateCcw class="h-3.5 w-3.5" :stroke-width="2" />
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </Motion>
+      </AnimatePresence>
+    </Teleport>
   </div>
 </template>
