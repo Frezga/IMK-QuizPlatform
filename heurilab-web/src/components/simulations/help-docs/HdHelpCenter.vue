@@ -31,7 +31,9 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 
 const expandedId = ref(null);
 const selectedCategory = ref("Semua");
-const statusMsg = ref("");
+const showSupportDrawer = ref(false);
+const supportMessage = ref("");
+const ticketSent = ref(false);
 
 const categories = ["Semua", "Memulai & Akun", "Integrasi & Tim", "Laporan"];
 
@@ -81,7 +83,9 @@ const visibleArticles = computed(() => {
 function resetSimulation() {
   expandedId.value = null;
   selectedCategory.value = "Semua";
-  statusMsg.value = "";
+  showSupportDrawer.value = false;
+  supportMessage.value = "";
+  ticketSent.value = false;
 }
 watch(() => props.resetTrigger, resetSimulation);
 
@@ -96,7 +100,6 @@ function handleArticleExpand(id, event) {
   }
   event.stopPropagation();
   expandedId.value = expandedId.value === id ? null : id;
-  statusMsg.value = "";
 }
 
 function handleContactSupport(event) {
@@ -104,7 +107,14 @@ function handleContactSupport(event) {
     handleFlagClick("contact-support-btn", "Tombol Hubungi Dukungan", event);
     return;
   }
-  statusMsg.value = "Membuka formulir hubungi dukungan pelanggan...";
+  showSupportDrawer.value = !showSupportDrawer.value;
+  ticketSent.value = false;
+}
+
+function submitSupportTicket() {
+  if (!supportMessage.value.trim()) return;
+  ticketSent.value = true;
+  supportMessage.value = "";
 }
 
 function handleSearchAreaClick(event) {
@@ -232,12 +242,31 @@ function handleSearchAreaClick(event) {
         Hubungi Dukungan Langsung
       </button>
 
-      <p
-        v-if="statusMsg && !isFlagMode"
-        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
+      <div
+        v-if="showSupportDrawer && !isFlagMode"
+        class="rounded-xl border border-sky-200 bg-white p-3.5 space-y-2"
       >
-        {{ statusMsg }}
-      </p>
+        <p class="text-xs font-bold text-slate-800">Kirim Pesan ke Tim Dukungan FlowDesk</p>
+        <p v-if="ticketSent" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          ✓ Tiket bantuan #FD-402 terkirim. Balasan akan dikirim ke email akun Kamu.
+        </p>
+        <div v-else class="flex gap-2">
+          <input
+            v-model="supportMessage"
+            type="text"
+            placeholder="Jelaskan kendala Kamu secara singkat..."
+            class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none"
+            @keyup.enter="submitSupportTicket"
+          />
+          <button
+            type="button"
+            class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-700"
+            @click="submitSupportTicket"
+          >
+            Kirim
+          </button>
+        </div>
+      </div>
     </div>
   </SimBrowserChrome>
 </template>

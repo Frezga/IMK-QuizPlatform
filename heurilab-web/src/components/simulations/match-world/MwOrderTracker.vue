@@ -46,7 +46,10 @@ const ORDERS = [
 ]
 
 const selectedOrderId = ref('PKG-2041')
-const statusMsg = ref('')
+const showCourierInfo = ref(false)
+const isRefreshing = ref(false)
+const lastSyncedTime = ref('')
+let refreshTimer = null
 
 const activeOrder = computed(
   () => ORDERS.find((o) => o.id === selectedOrderId.value) || ORDERS[0]
@@ -54,14 +57,17 @@ const activeOrder = computed(
 
 function resetSimulation() {
   selectedOrderId.value = 'PKG-2041'
-  statusMsg.value = ''
+  showCourierInfo.value = false
+  isRefreshing.value = false
+  lastSyncedTime.value = ''
+  if (refreshTimer) clearTimeout(refreshTimer)
 }
 watch(() => props.resetTrigger, resetSimulation)
 
 function handleSelectOrder(orderId) {
   if (props.isFlagMode) return
   selectedOrderId.value = orderId
-  statusMsg.value = ''
+  lastSyncedTime.value = ''
 }
 
 function handleRefreshStatus(event) {
@@ -69,7 +75,18 @@ function handleRefreshStatus(event) {
     handleFlagClick('order-status-jargon-panel', 'Panel Status Pengiriman Paket', event)
     return
   }
-  statusMsg.value = `Respon server: [${activeOrder.value.sysCode}] · ${activeOrder.value.boolFlag}`
+  if (isRefreshing.value) return
+  isRefreshing.value = true
+  if (refreshTimer) clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(() => {
+    isRefreshing.value = false
+    const now = new Date()
+    lastSyncedTime.value = now.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+  }, 550)
 }
 
 function handleContactCourier(event) {
@@ -77,15 +94,13 @@ function handleContactCourier(event) {
     handleFlagClick('courier-contact-btn', 'Tombol "Hubungi Kurir"', event)
     return
   }
-  statusMsg.value = 'Menghubungkan ke layanan bantuan kurir (Budi Santoso · 0812-xxxx-4410)...'
+  showCourierInfo.value = !showCourierInfo.value
 }
 
 function handleAddressClick(event) {
   if (props.isFlagMode) {
     handleFlagClick('shipping-address-card', 'Kartu Alamat Pengiriman', event)
-    return
   }
-  statusMsg.value = 'Alamat tujuan: Jl. Ganesha No. 10, Coblong, Bandung 40132.'
 }
 </script>
 
@@ -155,20 +170,29 @@ function handleAddressClick(event) {
         <div class="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
           <div class="flex items-center gap-1.5">
             <Package class="h-3.5 w-3.5 text-indigo-600" />
-            <p class="text-xs font-bold text-slate-800">Status Pengiriman Terkini</p>
+            <div>
+              <p class="text-xs font-bold text-slate-800">Status Pengiriman Terkini</p>
+              <p v-if="lastSyncedTime && !isFlagMode" class="text-[10px] text-slate-400">
+                Disinkronkan pukul {{ lastSyncedTime }}
+              </p>
+            </div>
           </div>
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50"
+            :disabled="isRefreshing && !isFlagMode"
+            class="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-indigo-50 disabled:opacity-70"
             :class="{ 'pointer-events-none': isFlagMode }"
             @click.stop="handleRefreshStatus($event)"
           >
-            <RefreshCw class="h-3 w-3" />
-            <span>Segarkan Status</span>
+            <RefreshCw class="h-3 w-3" :class="{ 'animate-spin': isRefreshing && !isFlagMode }" />
+            <span>{{ isRefreshing && !isFlagMode ? 'Menyegarkan...' : 'Segarkan Status' }}</span>
           </button>
         </div>
 
-        <div class="divide-y divide-slate-100 font-mono text-[11px]">
+        <div
+          class="divide-y divide-slate-100 font-mono text-[11px] transition-opacity duration-200"
+          :class="{ 'opacity-45': isRefreshing && !isFlagMode }"
+        >
           <div class="flex items-center justify-between px-4 py-2.5">
             <span class="text-slate-500">STATE_ENUM</span>
             <span class="font-bold text-indigo-700">{{ activeOrder.sysCode }}</span>
@@ -215,12 +239,13 @@ function handleAddressClick(event) {
         </button>
       </div>
 
-      <p
-        v-if="statusMsg && !isFlagMode"
-        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
+      <div
+        v-if="showCourierInfo && !isFlagMode"
+        class="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-slate-700 flex items-center justify-between"
       >
-        {{ statusMsg }}
-      </p>
+        <span><strong>Kurir Lapangan:</strong> Budi Santoso · +62 812-xxxx-4410</span>
+        <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700">Aktif Bertugas</span>
+      </div>
     </div>
   </SimBrowserChrome>
 </template>

@@ -5,7 +5,7 @@
  * Cacat: Tombol Export diklik tapi tidak ada indikator progres sama sekali (progress bar, %)
  */
 import { ref, watch } from 'vue'
-import { Video, Download, Settings, Folder, Play, Clock } from 'lucide-vue-next'
+import { Video, Download, Folder, Play, Pause, Clock } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -23,7 +23,7 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 })
 
 const exportClicked = ref(false)
-const statusMsg = ref('')
+const isPreviewPlaying = ref(false)
 const selectedFormat = ref('MP4 · 1080p')
 const selectedQuality = ref('High Quality')
 
@@ -32,22 +32,28 @@ const qualities = ['Draft (cepat)', 'Standard', 'High Quality']
 
 function resetSimulation() {
   exportClicked.value = false
-  statusMsg.value = ''
+  isPreviewPlaying.value = false
   selectedFormat.value = 'MP4 · 1080p'
   selectedQuality.value = 'High Quality'
 }
 watch(() => props.resetTrigger, resetSimulation)
 
+function handlePreviewClick(event) {
+  if (props.isFlagMode) {
+    handleFlagClick('preview-area', 'Area Pratinjau Video', event)
+    return
+  }
+  isPreviewPlaying.value = !isPreviewPlaying.value
+}
+
 function handleFormatChange(fmt) {
   if (props.isFlagMode) return
   selectedFormat.value = fmt
-  statusMsg.value = `Format diubah ke ${fmt}.`
 }
 
 function handleQualityChange(q) {
   if (props.isFlagMode) return
   selectedQuality.value = q
-  statusMsg.value = `Kualitas diatur ke: ${q}.`
 }
 
 function handleExportClick(event) {
@@ -57,7 +63,6 @@ function handleExportClick(event) {
   }
   exportClicked.value = true
   /* CACAT: tidak ada indikator progres, spinner, atau persentase — layar tampak beku */
-  statusMsg.value = ''
 }
 </script>
 
@@ -93,15 +98,26 @@ function handleExportClick(event) {
     <div class="p-5 space-y-4">
       <!-- Preview Area -->
       <div
-        class="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900 transition-shadow"
+        class="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-900 transition-shadow cursor-pointer"
         :class="flagRingClass('preview-area')"
-        @click="isFlagMode && handleFlagClick('preview-area', 'Area Pratinjau Video', $event)"
+        @click="handlePreviewClick($event)"
       >
         <div class="flex h-36 items-center justify-center">
           <div class="text-center">
-            <Play class="mx-auto h-10 w-10 text-violet-400 opacity-60" />
-            <p class="mt-2 text-xs text-zinc-400">00:02:34 · Promo Produk Q4</p>
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-violet-500/20 text-violet-300 transition-transform hover:scale-105">
+              <Pause v-if="isPreviewPlaying && !isFlagMode" class="h-6 w-6" />
+              <Play v-else class="h-6 w-6 ml-0.5" />
+            </span>
+            <p class="mt-2 text-xs text-zinc-300">
+              {{ isPreviewPlaying && !isFlagMode ? '00:00:18 / 00:02:34 · Memutar Pratinjau' : '00:02:34 · Promo Produk Q4' }}
+            </p>
           </div>
+        </div>
+        <div class="h-1 w-full bg-zinc-800">
+          <div
+            class="h-full bg-violet-500 transition-all duration-300"
+            :style="{ width: isPreviewPlaying && !isFlagMode ? '28%' : '0%' }"
+          />
         </div>
       </div>
 
@@ -179,10 +195,6 @@ function handleExportClick(event) {
           {{ exportClicked && !isFlagMode ? 'Memproses...' : 'Mulai Export' }}
         </button>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-700">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

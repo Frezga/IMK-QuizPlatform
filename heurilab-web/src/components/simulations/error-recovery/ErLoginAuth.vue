@@ -27,18 +27,23 @@ const email = ref('pengguna@contoh.com')
 const password = ref('kataSandi123')
 const showPass = ref(false)
 const errorShown = ref(false)
-const statusMsg = ref('')
+const showForgotPanel = ref(false)
+const resetLinkSent = ref(false)
 
 function resetSimulation() {
   email.value = 'pengguna@contoh.com'
   password.value = 'kataSandi123'
   showPass.value = false
   errorShown.value = false
-  statusMsg.value = ''
+  showForgotPanel.value = false
+  resetLinkSent.value = false
 }
 watch(() => props.resetTrigger, resetSimulation)
 watch(() => props.isFlagMode, (flag) => {
-  if (flag && !errorShown.value) errorShown.value = true
+  if (flag) {
+    showForgotPanel.value = false
+    if (!errorShown.value) errorShown.value = true
+  }
 })
 
 function handleLoginAttempt(event) {
@@ -48,15 +53,12 @@ function handleLoginAttempt(event) {
   }
   /* CACAT UTAMA: pesan error samar, hanya kode HTTP 401, tanpa panduan */
   errorShown.value = true
-  statusMsg.value = ''
 }
 
 function handleVagueError(event) {
   if (props.isFlagMode) {
     handleFlagClick('vague-error-banner', 'Banner Pesan Error Login', event)
-    return
   }
-  statusMsg.value = 'Autentikasi gagal (HTTP 401).'
 }
 
 function handleForgotPassword(event) {
@@ -64,7 +66,8 @@ function handleForgotPassword(event) {
     handleFlagClick('forgot-pwd-link', 'Tautan "Lupa Kata Sandi?"', event)
     return
   }
-  statusMsg.value = 'Membuka halaman pemulihan kata sandi...'
+  showForgotPanel.value = true
+  resetLinkSent.value = false
 }
 </script>
 
@@ -104,8 +107,37 @@ function handleForgotPassword(event) {
         </div>
       </div>
 
+      <!-- Forgot Password View -->
+      <div
+        v-if="showForgotPanel && !isFlagMode"
+        class="rounded-xl border border-slate-200 bg-white p-4 space-y-3"
+      >
+        <p class="text-xs font-bold text-slate-800">Pemulihan Kata Sandi</p>
+        <p class="text-[11px] text-slate-500">Kami akan mengirimkan tautan pemulihan ke <strong>{{ email }}</strong>.</p>
+        <p v-if="resetLinkSent" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          ✓ Tautan pemulihan dikirim ke {{ email }}.
+        </p>
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            class="text-xs font-semibold text-slate-500 hover:text-slate-800"
+            @click="showForgotPanel = false"
+          >
+            ← Kembali ke Login
+          </button>
+          <button
+            v-if="!resetLinkSent"
+            type="button"
+            class="rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-red-700"
+            @click="resetLinkSent = true"
+          >
+            Kirim Tautan
+          </button>
+        </div>
+      </div>
+
       <!-- Form Login -->
-      <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div v-else class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
         <div>
           <label class="mb-1 block text-[11px] font-semibold text-slate-600">Alamat Email</label>
           <div
@@ -174,10 +206,6 @@ function handleForgotPassword(event) {
           Masuk
         </button>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

@@ -1013,11 +1013,11 @@ export const ELEMENT_REASON_OPTIONS = {
     'doc-preview-canvas': [
       {
         id: 'r_h6_01_can_nolog',
-        label: 'Area kanvas tidak menampilkan log aktivitas dari perintah yang baru saja diklik.',
+        label: 'Area kanvas tidak menampilkan isi subjudul dokumen sama sekali.',
       },
       {
         id: 'r_h6_01_can_nohdr',
-        label: 'Area kanvas dokumen tidak memiliki judul bagian "Log Aktivitas Bilah Alat".',
+        label: 'Area kanvas dokumen tidak memiliki judul bagian "Isi Dokumen".',
       },
       {
         id: 'r_h6_01_can_contrast',

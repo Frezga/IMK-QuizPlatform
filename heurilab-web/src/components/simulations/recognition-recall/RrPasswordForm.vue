@@ -34,7 +34,8 @@ const role = ref("Product Designer");
 const password = ref("sinta123");
 const showPass = ref(false);
 const agreedTerms = ref(true);
-const formFeedback = ref("");
+const formError = ref("");
+const accountCreated = ref(false);
 
 function resetSimulation() {
   fullName.value = "Sinta Maharani";
@@ -42,10 +43,14 @@ function resetSimulation() {
   password.value = "sinta123";
   showPass.value = false;
   agreedTerms.value = true;
-  formFeedback.value = "";
+  formError.value = "";
+  accountCreated.value = false;
 }
 
 watch(() => props.resetTrigger, resetSimulation);
+watch(() => props.isFlagMode, (flag) => {
+  if (flag) accountCreated.value = false;
+});
 
 function handleRegister(event) {
   if (props.isFlagMode) {
@@ -61,11 +66,12 @@ function handleRegister(event) {
   const hasUpper = /[A-Z]/.test(val);
   const hasSymbol = /[^A-Za-z0-9]/.test(val);
   if (val.length < 10 || !hasUpper || !hasSymbol) {
-    formFeedback.value =
+    accountCreated.value = false;
+    formError.value =
       "Kata sandi ditolak: wajib terdiri dari minimal 10 karakter dengan kombinasi huruf kapital dan simbol.";
   } else {
-    formFeedback.value =
-      "Akun berhasil dibuat setelah memenuhi seluruh syarat kata sandi.";
+    formError.value = "";
+    accountCreated.value = true;
   }
 }
 </script>
@@ -104,11 +110,26 @@ function handleRegister(event) {
         </div>
       </div>
 
-      <!-- Form Registrasi -->
+      <!-- Form Registrasi / Layar Sukses -->
       <div class="bg-white p-5 sm:p-6 lg:col-span-7">
-        <h4 class="text-sm font-extrabold text-slate-900">
-          Buat Akun Anggota Baru
-        </h4>
+        <div v-if="accountCreated && !isFlagMode" class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 text-center space-y-2.5">
+          <p class="text-sm font-extrabold text-emerald-800">Akun VaultAuth Berhasil Dibuat!</p>
+          <p class="text-xs text-slate-600">
+            Selamat bergabung, <strong>{{ fullName }}</strong> ({{ role }}).
+          </p>
+          <button
+            type="button"
+            class="mt-1 rounded-lg bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800"
+            @click="resetSimulation"
+          >
+            Ulangi Simulasi
+          </button>
+        </div>
+
+        <template v-else>
+          <h4 class="text-sm font-extrabold text-slate-900">
+            Buat Akun Anggota Baru
+          </h4>
 
         <div class="mt-4 space-y-3">
           <!-- Decoy 1: Nama Lengkap -->
@@ -248,11 +269,12 @@ function handleRegister(event) {
         </button>
 
         <p
-          v-if="formFeedback && !isFlagMode"
-          class="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+          v-if="formError && !isFlagMode"
+          class="mt-3 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
         >
-          {{ formFeedback }}
+          {{ formError }}
         </p>
+        </template>
       </div>
     </div>
   </SimBrowserChrome>

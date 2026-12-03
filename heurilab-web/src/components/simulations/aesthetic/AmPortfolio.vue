@@ -6,7 +6,7 @@
  *        perhatian dari informasi utama (nama, keahlian, tombol hubungi).
  */
 import { ref, watch } from 'vue'
-import { Star, Award, Zap, Shield, Mail, Globe, Briefcase, TrendingUp, Coffee } from 'lucide-vue-next'
+import { Star, Award, Zap, Shield, Mail, Globe, Briefcase, TrendingUp, Coffee, Send, ExternalLink, X } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -23,9 +23,25 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
   selectedBg: 'bg-amber-50',
 })
 
-const statusMsg = ref('')
+const PROJECTS = [
+  { id: 0, title: 'Redesign Aplikasi Fintech', year: '2025', color: 'bg-sky-100' },
+  { id: 1, title: 'Sistem Desain EduApp', year: '2025', color: 'bg-rose-100' },
+  { id: 2, title: 'Dashboard Logistik B2B', year: '2024', color: 'bg-teal-100' },
+]
 
-function resetSimulation() { statusMsg.value = '' }
+const selectedProjectIdx = ref(null)
+const showContactDrawer = ref(false)
+const contactMessage = ref('')
+const messageSent = ref(false)
+const showWebsitePreview = ref(false)
+
+function resetSimulation() {
+  selectedProjectIdx.value = null
+  showContactDrawer.value = false
+  contactMessage.value = ''
+  messageSent.value = false
+  showWebsitePreview.value = false
+}
 watch(() => props.resetTrigger, resetSimulation)
 
 function handleContactClick(event) {
@@ -33,23 +49,38 @@ function handleContactClick(event) {
     handleFlagClick('contact-btn', 'Tombol "Hubungi Saya"', event)
     return
   }
-  statusMsg.value = 'Membuka formulir pesan untuk Dewi Anggraeni.'
+  showContactDrawer.value = !showContactDrawer.value
+  showWebsitePreview.value = false
+  messageSent.value = false
+}
+
+function sendContactMessage() {
+  if (!contactMessage.value.trim()) return
+  messageSent.value = true
+  contactMessage.value = ''
+}
+
+function handleWebsiteClick(event) {
+  if (props.isFlagMode) {
+    handleFlagClick('website-btn', 'Tombol Kunjungi Website', event)
+    return
+  }
+  showWebsitePreview.value = !showWebsitePreview.value
+  showContactDrawer.value = false
 }
 
 function handleBadgeClutter(event) {
   if (props.isFlagMode) {
     handleFlagClick('badge-clutter-section', 'Panel Pencapaian & Statistik', event)
-    return
   }
-  statusMsg.value = 'Menampilkan ringkasan statistik akun.'
 }
 
-function handlePortfolioPrev(event) {
+function handlePortfolioItemClick(idx, event) {
   if (props.isFlagMode) {
     handleFlagClick('portfolio-grid', 'Grid Portofolio Proyek', event)
     return
   }
-  statusMsg.value = 'Portofolio proyek dilihat.'
+  selectedProjectIdx.value = selectedProjectIdx.value === idx ? null : idx
 }
 </script>
 
@@ -120,19 +151,36 @@ function handlePortfolioPrev(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
         :class="flagRingClass('portfolio-grid')"
-        @click="handlePortfolioPrev($event)"
+        @click="isFlagMode && handleFlagClick('portfolio-grid', 'Grid Portofolio Proyek', $event)"
       >
         <div class="border-b border-slate-100 px-4 py-2.5">
           <p class="text-xs font-bold text-slate-700">Portofolio Terbaru</p>
         </div>
         <div class="grid grid-cols-3 gap-2 p-3">
-          <div v-for="(color, i) in ['bg-sky-100', 'bg-rose-100', 'bg-teal-100']" :key="i"
-            class="flex items-center justify-center rounded-lg p-3 text-xs font-bold text-slate-500"
-            :class="[color, { 'pointer-events-none': isFlagMode }]"
+          <button
+            v-for="proj in PROJECTS"
+            :key="proj.id"
+            type="button"
+            class="flex flex-col items-center justify-center rounded-lg p-3 text-xs font-bold text-slate-600 transition-all"
+            :class="[
+              proj.color,
+              selectedProjectIdx === proj.id && !isFlagMode ? 'ring-2 ring-amber-500' : 'hover:opacity-90',
+              { 'pointer-events-none': isFlagMode },
+            ]"
             style="aspect-ratio:1"
+            @click.stop="handlePortfolioItemClick(proj.id, $event)"
           >
-            <Briefcase class="h-5 w-5 opacity-50" />
-          </div>
+            <Briefcase class="h-5 w-5 opacity-60" />
+          </button>
+        </div>
+        <div
+          v-if="selectedProjectIdx !== null && !isFlagMode"
+          class="mx-3 mb-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-slate-700 flex items-center justify-between"
+        >
+          <span><strong>{{ PROJECTS[selectedProjectIdx].title }}</strong> ({{ PROJECTS[selectedProjectIdx].year }})</span>
+          <button type="button" class="text-slate-400 hover:text-slate-700" @click="selectedProjectIdx = null">
+            <X class="h-3.5 w-3.5" />
+          </button>
         </div>
         <p class="pb-3 text-center text-[11px] text-slate-400">... dan 228 proyek lainnya</p>
       </div>
@@ -152,16 +200,57 @@ function handlePortfolioPrev(event) {
           type="button"
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
           :class="flagRingClass('website-btn')"
-          @click="isFlagMode && handleFlagClick('website-btn', 'Tombol Kunjungi Website', $event)"
+          @click="handleWebsiteClick($event)"
         >
           <Globe class="h-3.5 w-3.5" />
           Website
         </button>
       </div>
 
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
-        {{ statusMsg }}
-      </p>
+      <!-- Inline Contact Form -->
+      <div
+        v-if="showContactDrawer && !isFlagMode"
+        class="rounded-xl border border-amber-200 bg-white p-3.5 space-y-2.5"
+      >
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-800">Kirim Pesan ke Dewi Anggraeni</p>
+          <button type="button" class="text-slate-400 hover:text-slate-600" @click="showContactDrawer = false">
+            <X class="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <p v-if="messageSent" class="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+          ✓ Pesan Kamu berhasil dikirim! Dewi biasanya membalas dalam 1 jam.
+        </p>
+        <div v-else class="flex gap-2">
+          <input
+            v-model="contactMessage"
+            type="text"
+            placeholder="Tulis kebutuhan proyek Kamu..."
+            class="flex-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:border-amber-500 focus:outline-none"
+            @keyup.enter="sendContactMessage"
+          />
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700"
+            @click="sendContactMessage"
+          >
+            <Send class="h-3 w-3" /> Kirim
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Website Preview -->
+      <div
+        v-if="showWebsitePreview && !isFlagMode"
+        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700"
+      >
+        <span class="flex items-center gap-1.5 font-mono text-[11px]">
+          <ExternalLink class="h-3.5 w-3.5 text-amber-600" /> https://dewi.design — Studio Portofolio
+        </span>
+        <button type="button" class="text-slate-400 hover:text-slate-600" @click="showWebsitePreview = false">
+          <X class="h-3.5 w-3.5" />
+        </button>
+      </div>
     </div>
   </SimBrowserChrome>
 </template>

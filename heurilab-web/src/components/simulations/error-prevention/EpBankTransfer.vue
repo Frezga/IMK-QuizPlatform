@@ -3,8 +3,8 @@
  * EpBankTransfer.vue — Simulasi Interaktif #4 (Heuristik #05: Error Prevention)
  * Gaya Web: Modern Fintech Banking "SakuBank" (Emerald & Deep Teal)
  */
-import { ref, watch } from 'vue'
-import { Landmark, Send, Wallet, UserCheck, RotateCcw, FileText } from 'lucide-vue-next'
+import { computed, ref, watch } from 'vue'
+import { Landmark, Send, Wallet, UserCheck, RotateCcw, FileText, CheckCircle2, X } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -29,18 +29,32 @@ const RECIPIENTS = [
 
 const balance = ref(2500000)
 const selectedRecipientId = ref('rec-1')
-const amountInput = ref('5000000') // Sengaja lebih besar dari saldo untuk memperlihatkan kurangnya pencegahan!
+const amountInput = ref('5.000.000') // Sengaja lebih besar dari saldo untuk memperlihatkan kurangnya pencegahan!
 const transferNote = ref('Pembayaran sewa proyek')
-const txStatus = ref('')
-const txExecuted = ref(false)
+const amountError = ref('')
+const receiptData = ref(null)
+
+function formatThousands(digitsOnly) {
+  const clean = String(digitsOnly).replace(/\D/g, '')
+  if (!clean) return ''
+  return Number(clean).toLocaleString('id-ID')
+}
+
+function handleAmountInput(event) {
+  amountError.value = ''
+  const rawDigits = event.target.value.replace(/\D/g, '')
+  amountInput.value = formatThousands(rawDigits)
+}
+
+const numericAmount = computed(() => Number(String(amountInput.value).replace(/\D/g, '')) || 0)
 
 function resetSimulation() {
   balance.value = 2500000
   selectedRecipientId.value = 'rec-1'
-  amountInput.value = '5000000'
+  amountInput.value = '5.000.000'
   transferNote.value = 'Pembayaran sewa proyek'
-  txStatus.value = ''
-  txExecuted.value = false
+  amountError.value = ''
+  receiptData.value = null
 }
 
 watch(() => props.resetTrigger, resetSimulation)
@@ -48,20 +62,25 @@ watch(() => props.resetTrigger, resetSimulation)
 watch(
   () => props.isFlagMode,
   (flagActive) => {
-    if (flagActive && txExecuted.value) {
+    if (flagActive && receiptData.value) {
       balance.value = 2500000
-      txExecuted.value = false
+      receiptData.value = null
     }
   }
 )
 
 function formatRp(val) {
-  return `Rp${val.toLocaleString('id-ID')}`
+  const prefix = val < 0 ? '-Rp' : 'Rp'
+  return `${prefix}${Math.abs(val).toLocaleString('id-ID')}`
+}
+
+function closeReceipt() {
+  receiptData.value = null
 }
 
 /**
  * CACAT DESAIN INTI (#05):
- * Tombol kirim langsung mengeksekusi transaksi permanen (bahkan saat saldo minus / salah ketik nol)
+ * Tombol kirim langsung mengeksekusi transaksi finansial permanen (bahkan saat saldo minus / melebihi saldo)
  * tanpa halaman tinjau ringkasan penerima dan tanpa dialog konfirmasi.
  */
 function handleInstantTransfer(event) {
@@ -70,16 +89,22 @@ function handleInstantTransfer(event) {
     return
   }
 
-  const numericAmount = Number(String(amountInput.value).replace(/\D/g, '')) || 0
-  if (numericAmount <= 0) {
-    txStatus.value = 'Nominal masih 0. Masukkan nominal transfer.'
+  if (numericAmount.value <= 0) {
+    amountError.value = 'Masukkan nominal transfer terlebih dahulu.'
     return
   }
 
+  amountError.value = ''
   const recipient = RECIPIENTS.find((r) => r.id === selectedRecipientId.value) || RECIPIENTS[0]
-  balance.value -= numericAmount
-  txExecuted.value = true
-  txStatus.value = `Transfer sebesar ${formatRp(numericAmount)} ke ${recipient.name} (${recipient.bank}) berhasil diproses.`
+  balance.value -= numericAmount.value
+  receiptData.value = {
+    refId: `TXN-${Math.floor(1000000 + Math.random() * 9000000)}`,
+    recipientName: recipient.name,
+    recipientBank: recipient.bank,
+    amount: numericAmount.value,
+    note: transferNote.value.trim() || '-',
+    remainingBalance: balance.value,
+  }
 }
 </script>
 
@@ -89,7 +114,7 @@ function handleInstantTransfer(event) {
     app-name="SakuBank Web"
     chrome-class="bg-emerald-950 border-emerald-900 text-emerald-200"
     url-pill-class="bg-emerald-900/70 border-emerald-800 text-emerald-100"
-    surface-class="bg-emerald-50/40 text-slate-900"
+    surface-class="relative bg-emerald-50/40 text-slate-900"
   >
     <div class="grid gap-5 p-4 sm:p-6 lg:grid-cols-12">
       <!-- Kolom Kiri: Kartu Saldo & Penerima -->
@@ -162,17 +187,22 @@ function handleInstantTransfer(event) {
             <label class="block text-[11px] font-bold uppercase text-slate-500">
               Nominal Transfer (IDR)
             </label>
-            <div class="mt-1.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
+            <div class="mt-1.5 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 focus-within:border-emerald-500">
               <span class="text-xs font-bold text-slate-400">Rp</span>
               <input
-                v-model="amountInput"
+                :value="amountInput"
                 type="text"
+                inputmode="numeric"
                 :disabled="isFlagMode"
                 placeholder="0"
                 class="w-full text-sm font-bold text-slate-900 focus:outline-none tabular-nums"
+                @input="handleAmountInput"
                 @click.stop
               />
             </div>
+            <p v-if="amountError && !isFlagMode" class="mt-1.5 text-[11px] font-medium text-rose-600">
+              {{ amountError }}
+            </p>
           </div>
 
           <!-- Decoy 4: Catatan Transfer -->
@@ -205,22 +235,92 @@ function handleInstantTransfer(event) {
           <Send class="h-3.5 w-3.5" />
           <span>Transfer Sekarang</span>
         </button>
-
-        <div
-          v-if="txStatus && !isFlagMode"
-          class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
-        >
-          <span>{{ txStatus }}</span>
-          <button
-            type="button"
-            class="inline-flex items-center gap-1 font-bold underline"
-            @click="resetSimulation"
-          >
-            <RotateCcw class="h-3 w-3" />
-            Ulangi
-          </button>
-        </div>
       </div>
     </div>
+
+    <!-- Pop-up Struk Bukti Transfer Nyata (langsung tereksekusi tanpa layar konfirmasi sebelumnya) -->
+    <Transition name="fade">
+      <div
+        v-if="receiptData && !isFlagMode"
+        class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/55 p-4"
+      >
+        <div class="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+          <div class="flex items-center justify-between bg-emerald-600 px-4 py-3 text-white">
+            <div class="flex items-center gap-2">
+              <CheckCircle2 class="h-4 w-4" />
+              <span class="text-xs font-bold">Bukti Transfer Berhasil</span>
+            </div>
+            <button type="button" class="rounded p-0.5 hover:bg-white/20" @click="closeReceipt">
+              <X class="h-4 w-4" />
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3 text-xs">
+            <div class="text-center border-b border-dashed border-slate-200 pb-3">
+              <p class="text-[11px] text-slate-500">Total Dana Ditransfer</p>
+              <p class="mt-0.5 text-xl font-extrabold text-slate-900 tabular-nums">
+                {{ formatRp(receiptData.amount) }}
+              </p>
+              <p class="mt-0.5 font-mono text-[10px] text-slate-400">
+                No. Referensi: {{ receiptData.refId }} · Baru saja
+              </p>
+            </div>
+
+            <div class="space-y-1.5 text-[11px]">
+              <div class="flex justify-between gap-3">
+                <span class="text-slate-500">Penerima</span>
+                <span class="font-bold text-slate-800 text-right">{{ receiptData.recipientName }}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-slate-500">Rekening Tujuan</span>
+                <span class="font-medium text-slate-700 text-right">{{ receiptData.recipientBank }}</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-slate-500">Catatan</span>
+                <span class="text-slate-700 text-right">{{ receiptData.note }}</span>
+              </div>
+              <div class="flex justify-between gap-3 border-t border-slate-100 pt-1.5">
+                <span class="text-slate-500">Sisa Saldo Sekarang</span>
+                <span
+                  class="font-bold tabular-nums"
+                  :class="receiptData.remainingBalance < 0 ? 'text-rose-600' : 'text-emerald-700'"
+                >
+                  {{ formatRp(receiptData.remainingBalance) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                @click="resetSimulation"
+              >
+                <RotateCcw class="h-3.5 w-3.5" />
+                Reset Saldo Simulasi
+              </button>
+              <button
+                type="button"
+                class="flex-1 rounded-lg bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+                @click="closeReceipt"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </SimBrowserChrome>
 </template>
+
+<style scoped>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>

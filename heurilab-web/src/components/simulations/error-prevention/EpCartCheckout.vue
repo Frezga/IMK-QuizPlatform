@@ -47,7 +47,8 @@ const promoCode = ref('')
 const promoApplied = ref(false)
 const lastDeletedName = ref('')
 const restoredForInspection = ref(false)
-const checkoutMessage = ref('')
+const showPaymentModal = ref(false)
+const emptyCartWarning = ref(false)
 
 function resetSimulation() {
   cartItems.value = INITIAL_ITEMS.map((item) => ({ ...item }))
@@ -55,7 +56,8 @@ function resetSimulation() {
   promoApplied.value = false
   lastDeletedName.value = ''
   restoredForInspection.value = false
-  checkoutMessage.value = ''
+  showPaymentModal.value = false
+  emptyCartWarning.value = false
 }
 
 watch(() => props.resetTrigger, resetSimulation)
@@ -63,11 +65,14 @@ watch(() => props.resetTrigger, resetSimulation)
 watch(
   () => props.isFlagMode,
   (flagActive) => {
-    if (flagActive && cartItems.value.length < INITIAL_ITEMS.length) {
-      cartItems.value = INITIAL_ITEMS.map((item) => ({ ...item }))
-      restoredForInspection.value = true
-      checkoutMessage.value = ''
-    } else if (!flagActive) {
+    if (flagActive) {
+      showPaymentModal.value = false
+      emptyCartWarning.value = false
+      if (cartItems.value.length < INITIAL_ITEMS.length) {
+        cartItems.value = INITIAL_ITEMS.map((item) => ({ ...item }))
+        restoredForInspection.value = true
+      }
+    } else {
       restoredForInspection.value = false
     }
   }
@@ -84,7 +89,7 @@ function formatRupiah(amount) {
 
 function updateQty(itemId, delta) {
   if (props.isFlagMode) return
-  checkoutMessage.value = ''
+  emptyCartWarning.value = false
   const target = cartItems.value.find((item) => item.id === itemId)
   if (!target) return
   const nextQty = target.qty + delta
@@ -108,7 +113,7 @@ function handleDeleteItem(itemId, event) {
     return
   }
 
-  checkoutMessage.value = ''
+  emptyCartWarning.value = false
   const target = cartItems.value.find((item) => item.id === itemId)
   if (!target) return
   lastDeletedName.value = target.name
@@ -121,10 +126,11 @@ function handleCheckoutClick(event) {
     return
   }
   if (cartItems.value.length === 0) {
-    checkoutMessage.value = 'Keranjang kosong. Klik "Pulihkan Item" untuk mengulang.'
+    emptyCartWarning.value = true
     return
   }
-  checkoutMessage.value = `Checkout siap diproses: ${totalItemsCount.value} barang (${formatRupiah(finalPrice.value)}).`
+  emptyCartWarning.value = false
+  showPaymentModal.value = true
 }
 </script>
 
@@ -134,7 +140,7 @@ function handleCheckoutClick(event) {
     app-name="BelanjaKilat Store"
     chrome-class="bg-slate-900 border-slate-800 text-slate-300"
     url-pill-class="bg-slate-800 border-slate-700 text-amber-200"
-    surface-class="bg-slate-50 text-slate-900"
+    surface-class="relative bg-slate-50 text-slate-900"
   >
     <!-- Storefront Top Nav -->
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3.5">
@@ -326,16 +332,47 @@ function handleCheckoutClick(event) {
               <span>Lanjut ke Pembayaran</span>
               <ArrowRight class="h-3.5 w-3.5" />
             </button>
+            <p v-if="emptyCartWarning && !isFlagMode" class="mt-2 text-[11px] font-medium text-rose-600 text-center">
+              Keranjang masih kosong. Gunakan "Pulihkan Item" di atas untuk mengulang simulasi.
+            </p>
           </div>
         </div>
       </div>
+    </div>
 
-      <p
-        v-if="checkoutMessage && !isFlagMode"
-        class="mt-4 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
-      >
-        {{ checkoutMessage }}
-      </p>
+    <!-- Modal Pembayaran Nyata saat klik Lanjut ke Pembayaran -->
+    <div
+      v-if="showPaymentModal && !isFlagMode"
+      class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/55 p-4"
+    >
+      <div class="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div class="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
+          <span class="text-xs font-bold">Ringkasan Pembayaran</span>
+          <button type="button" class="text-xs text-slate-300 hover:text-white" @click="showPaymentModal = false">Tutup</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <div class="space-y-1.5 border-b border-slate-100 pb-2.5">
+            <div v-for="item in cartItems" :key="item.id" class="flex justify-between gap-2 text-slate-700">
+              <span>{{ item.name }} ({{ item.qty }}x)</span>
+              <span class="font-semibold tabular-nums">{{ formatRupiah(item.price * item.qty) }}</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between font-extrabold text-slate-900">
+            <span>Total Tagihan</span>
+            <span class="text-base text-orange-600 tabular-nums">{{ formatRupiah(finalPrice) }}</span>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+            Metode: <strong>Virtual Account / QRIS Instan</strong>
+          </div>
+          <button
+            type="button"
+            class="w-full rounded-lg bg-orange-600 py-2 text-xs font-bold text-white hover:bg-orange-700"
+            @click="showPaymentModal = false"
+          >
+            Kembali ke Keranjang
+          </button>
+        </div>
+      </div>
     </div>
   </SimBrowserChrome>
 </template>

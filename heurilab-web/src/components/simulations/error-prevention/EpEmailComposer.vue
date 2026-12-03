@@ -4,7 +4,7 @@
  * Gaya Web: Webmail Productivity "MailBox Pro" (Violet/Indigo & Crisp Slate)
  */
 import { ref, watch } from 'vue'
-import { Mail, Paperclip, Bold, Italic, List, Send, Users, RotateCcw } from 'lucide-vue-next'
+import { Mail, Paperclip, Bold, Italic, List, Send, Users, RotateCcw, CheckCircle2 } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -26,7 +26,8 @@ const bodyText = ref(
   'Halo semua anggota tim,\n\nTerlampir saya kirimkan berkas Laporan_Final_Q4.pdf untuk ditinjau sebelum rapat besok pagi. Mohon dicek ya.'
 )
 const attachedCount = ref(0)
-const sentNotice = ref('')
+const isBold = ref(false)
+const isItalic = ref(false)
 const isSent = ref(false)
 
 function resetSimulation() {
@@ -34,11 +35,33 @@ function resetSimulation() {
   bodyText.value =
     'Halo semua anggota tim,\n\nTerlampir saya kirimkan berkas Laporan_Final_Q4.pdf untuk ditinjau sebelum rapat besok pagi. Mohon dicek ya.'
   attachedCount.value = 0
-  sentNotice.value = ''
+  isBold.value = false
+  isItalic.value = false
   isSent.value = false
 }
 
 watch(() => props.resetTrigger, resetSimulation)
+
+watch(
+  () => props.isFlagMode,
+  (flagActive) => {
+    if (flagActive && isSent.value) {
+      isSent.value = false
+    }
+  }
+)
+
+function toggleFormat(kind, event) {
+  if (props.isFlagMode) {
+    handleFlagClick('rich-toolbar-bar', 'Bilah Alat Pemformatan Teks (Bold/Italic/List)', event)
+    return
+  }
+  if (kind === 'bold') isBold.value = !isBold.value
+  else if (kind === 'italic') isItalic.value = !isItalic.value
+  else if (kind === 'list') {
+    bodyText.value = `${bodyText.value}\n• Poin tindak lanjut`
+  }
+}
 
 /**
  * CACAT DESAIN INTI (#05):
@@ -50,10 +73,7 @@ function handleSendMail(event) {
     handleFlagClick('send-mail-btn', 'Tombol "Kirim Email"', event)
     return
   }
-
   isSent.value = true
-  sentNotice.value =
-    `Email "${subject.value}" berhasil terkirim ke 45 penerima (all-staff@kampus.ac.id) · 0 lampiran.`
 }
 </script>
 
@@ -63,7 +83,7 @@ function handleSendMail(event) {
     app-name="MailBox Pro"
     chrome-class="bg-indigo-950 border-indigo-900 text-indigo-200"
     url-pill-class="bg-indigo-900/70 border-indigo-800 text-indigo-100"
-    surface-class="bg-slate-100 text-slate-900"
+    surface-class="relative bg-slate-100 text-slate-900"
   >
     <div class="p-4 sm:p-6">
       <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
@@ -113,6 +133,7 @@ function handleSendMail(event) {
               rows="4"
               :disabled="isFlagMode"
               class="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-800 focus:border-violet-500 focus:bg-white focus:outline-none"
+              :class="{ 'font-bold': isBold, italic: isItalic }"
             />
           </div>
 
@@ -138,9 +159,30 @@ function handleSendMail(event) {
             :class="flagRingClass('rich-toolbar-bar')"
             @click="isFlagMode && handleFlagClick('rich-toolbar-bar', 'Bilah Alat Pemformatan Teks (Bold/Italic/List)', $event)"
           >
-            <span class="rounded p-1.5 text-slate-600"><Bold class="h-3.5 w-3.5" /></span>
-            <span class="rounded p-1.5 text-slate-600"><Italic class="h-3.5 w-3.5" /></span>
-            <span class="rounded p-1.5 text-slate-600"><List class="h-3.5 w-3.5" /></span>
+            <button
+              type="button"
+              class="rounded p-1.5 transition-colors"
+              :class="[isBold && !isFlagMode ? 'bg-violet-100 text-violet-700' : 'text-slate-600 hover:bg-white', { 'pointer-events-none': isFlagMode }]"
+              @click.stop="toggleFormat('bold', $event)"
+            >
+              <Bold class="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              class="rounded p-1.5 transition-colors"
+              :class="[isItalic && !isFlagMode ? 'bg-violet-100 text-violet-700' : 'text-slate-600 hover:bg-white', { 'pointer-events-none': isFlagMode }]"
+              @click.stop="toggleFormat('italic', $event)"
+            >
+              <Italic class="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              class="rounded p-1.5 text-slate-600 hover:bg-white transition-colors"
+              :class="{ 'pointer-events-none': isFlagMode }"
+              @click.stop="toggleFormat('list', $event)"
+            >
+              <List class="h-3.5 w-3.5" />
+            </button>
           </div>
 
           <!-- CACAT DESAIN INTI (#05): Mengirim tanpa deteksi kata "terlampir" & tanpa Undo Send -->
@@ -155,20 +197,36 @@ function handleSendMail(event) {
           </button>
         </div>
       </div>
+    </div>
 
-      <div
-        v-if="isSent && !isFlagMode"
-        class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs text-rose-800"
-      >
-        <span>{{ sentNotice }}</span>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1 font-bold underline"
-          @click="resetSimulation"
-        >
-          <RotateCcw class="h-3 w-3" />
-          Ulangi
-        </button>
+    <!-- Pop-up Konfirmasi Email Terkirim Langsung tanpa Peringatan Lupa Lampiran / Undo -->
+    <div
+      v-if="isSent && !isFlagMode"
+      class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/55 p-4"
+    >
+      <div class="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div class="flex items-center gap-2 bg-violet-700 px-4 py-3 text-white">
+          <CheckCircle2 class="h-4 w-4" />
+          <span class="text-xs font-bold">Email Terkirim ke Semua Penerima</span>
+        </div>
+        <div class="p-4 space-y-2.5 text-xs">
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1 text-[11px]">
+            <p><span class="text-slate-500">Kepada:</span> <strong>all-staff@kampus.ac.id (45 penerima)</strong></p>
+            <p><span class="text-slate-500">Subjek:</span> <strong>{{ subject }}</strong></p>
+            <p><span class="text-slate-500">Lampiran:</span> <strong class="text-slate-800">{{ attachedCount }} berkas terlampir</strong></p>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Pesan telah diteruskan ke server MailBox Pro pada pengiriman pukul sekarang.
+          </p>
+          <button
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-violet-600 py-2 text-xs font-bold text-white hover:bg-violet-700"
+            @click="resetSimulation"
+          >
+            <RotateCcw class="h-3.5 w-3.5" />
+            Tulis Ulang Simulasi
+          </button>
+        </div>
       </div>
     </div>
   </SimBrowserChrome>

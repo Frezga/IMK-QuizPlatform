@@ -3,11 +3,10 @@
  * CsDashboard.vue — Simulasi Interaktif H4_01 (Heuristik #04: Consistency and Standards)
  * Tema: Dashboard Monitoring Multi-Panel "InsightBoard"
  * Cacat: Tombol aksi yang sama diberi label berbeda di panel yang berbeda
- *        ("Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan),
- *        dan ikon "Tambah Widget" di satu panel berbeda dari panel lain.
+ *        ("Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan).
  */
 import { ref, watch } from 'vue'
-import { BarChart2, PlusSquare, Save, Bookmark, RefreshCw, LayoutDashboard } from 'lucide-vue-next'
+import { PlusSquare, Save, Bookmark, RefreshCw, LayoutDashboard } from 'lucide-vue-next'
 import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
 import { useSimulationFlag } from '@/composables/useSimulationFlag'
 
@@ -24,20 +23,52 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
   selectedBg: 'bg-cyan-50',
 })
 
+const leftOptions = ref([
+  { id: 'all', label: 'Semua Pengguna', checked: true },
+  { id: 'new', label: 'Pengguna Baru', checked: true },
+  { id: 'active', label: 'Pengguna Aktif', checked: true },
+])
+const rightOptions = ref([
+  { id: 'legend', label: 'Tampilkan Legenda', checked: true },
+  { id: 'anim', label: 'Animasi Grafik', checked: true },
+  { id: 'compact', label: 'Mode Kompak', checked: true },
+])
+
 const leftSaved = ref(false)
 const rightSaved = ref(false)
-const statusMsg = ref('')
+const isRefreshing = ref(false)
+const lastUpdatedAt = ref('')
+const activeSessions = ref(843)
+let refreshTimer = null
+let leftTimer = null
+let rightTimer = null
 
-const metrics = [
+const metrics = ref([
   { label: 'Total Pengguna', value: '12,480', trend: '+5.2%', color: 'text-emerald-600' },
   { label: 'Sesi Aktif', value: '843', trend: '+1.8%', color: 'text-emerald-600' },
   { label: 'Tingkat Pentalan', value: '34.1%', trend: '-2.3%', color: 'text-rose-600' },
-]
+])
 
 function resetSimulation() {
+  leftOptions.value = [
+    { id: 'all', label: 'Semua Pengguna', checked: true },
+    { id: 'new', label: 'Pengguna Baru', checked: true },
+    { id: 'active', label: 'Pengguna Aktif', checked: true },
+  ]
+  rightOptions.value = [
+    { id: 'legend', label: 'Tampilkan Legenda', checked: true },
+    { id: 'anim', label: 'Animasi Grafik', checked: true },
+    { id: 'compact', label: 'Mode Kompak', checked: true },
+  ]
   leftSaved.value = false
   rightSaved.value = false
-  statusMsg.value = ''
+  isRefreshing.value = false
+  lastUpdatedAt.value = ''
+  activeSessions.value = 843
+  metrics.value[1].value = '843'
+  if (refreshTimer) clearTimeout(refreshTimer)
+  if (leftTimer) clearTimeout(leftTimer)
+  if (rightTimer) clearTimeout(rightTimer)
 }
 watch(() => props.resetTrigger, resetSimulation)
 
@@ -47,7 +78,10 @@ function handleLeftSave(event) {
     return
   }
   leftSaved.value = true
-  statusMsg.value = 'Filter tampilan disimpan.'
+  if (leftTimer) clearTimeout(leftTimer)
+  leftTimer = setTimeout(() => {
+    leftSaved.value = false
+  }, 1800)
 }
 
 function handleRightSave(event) {
@@ -56,7 +90,10 @@ function handleRightSave(event) {
     return
   }
   rightSaved.value = true
-  statusMsg.value = 'Preferensi grafik disimpan.'
+  if (rightTimer) clearTimeout(rightTimer)
+  rightTimer = setTimeout(() => {
+    rightSaved.value = false
+  }, 1800)
 }
 
 function handleAddWidgetLeft(event) {
@@ -64,7 +101,11 @@ function handleAddWidgetLeft(event) {
     handleFlagClick('consistent-add-icons', 'Tombol Ikon Tambah Widget (+)', event)
     return
   }
-  statusMsg.value = 'Widget baru ditambahkan ke panel kiri.'
+  if (leftOptions.value.length < 5) {
+    const idx = leftOptions.value.length - 2
+    leftOptions.value.push({ id: `extra-l-${idx}`, label: `Segmen Kustom #${idx}`, checked: true })
+    leftSaved.value = false
+  }
 }
 
 function handleAddWidgetRight(event) {
@@ -72,7 +113,11 @@ function handleAddWidgetRight(event) {
     handleFlagClick('consistent-add-icons', 'Tombol Ikon Tambah Widget (+)', event)
     return
   }
-  statusMsg.value = 'Widget baru ditambahkan ke panel kanan.'
+  if (rightOptions.value.length < 5) {
+    const idx = rightOptions.value.length - 2
+    rightOptions.value.push({ id: `extra-r-${idx}`, label: `Metrik Tambahan #${idx}`, checked: true })
+    rightSaved.value = false
+  }
 }
 
 function handleRefresh(event) {
@@ -80,7 +125,19 @@ function handleRefresh(event) {
     handleFlagClick('refresh-btn', 'Tombol Refresh Data', event)
     return
   }
-  statusMsg.value = 'Data dashboard diperbarui.'
+  if (isRefreshing.value) return
+  isRefreshing.value = true
+  if (refreshTimer) clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(() => {
+    isRefreshing.value = false
+    activeSessions.value += 4
+    metrics.value[1].value = String(activeSessions.value)
+    lastUpdatedAt.value = new Date().toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+  }, 500)
 }
 </script>
 
@@ -100,23 +157,29 @@ function handleRefresh(event) {
         </span>
         <div>
           <p class="text-sm font-extrabold text-slate-900">InsightBoard</p>
-          <p class="text-[11px] text-slate-500">Dashboard Analitik Real-Time</p>
+          <p class="text-[11px] text-slate-500">
+            {{ lastUpdatedAt && !isFlagMode ? `Diperbarui pukul ${lastUpdatedAt}` : 'Dashboard Analitik Real-Time' }}
+          </p>
         </div>
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+        :disabled="isRefreshing && !isFlagMode"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-70"
         :class="flagRingClass('refresh-btn')"
         @click="handleRefresh($event)"
       >
-        <RefreshCw class="h-3.5 w-3.5" />
-        Perbarui
+        <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': isRefreshing && !isFlagMode }" />
+        {{ isRefreshing && !isFlagMode ? 'Memperbarui...' : 'Perbarui' }}
       </button>
     </div>
 
     <div class="p-4 space-y-3">
       <!-- Metric Cards -->
-      <div class="grid grid-cols-3 gap-3">
+      <div
+        class="grid grid-cols-3 gap-3 transition-opacity duration-200"
+        :class="{ 'opacity-45': isRefreshing && !isFlagMode }"
+      >
         <div
           v-for="m in metrics"
           :key="m.label"
@@ -136,7 +199,6 @@ function handleRefresh(event) {
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-bold text-slate-700">Filter Tampilan</p>
-            <!-- Decoy konsisten: ikon PlusSquare di kedua panel -->
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
@@ -147,9 +209,19 @@ function handleRefresh(event) {
             </button>
           </div>
           <div class="space-y-2">
-            <label v-for="opt in ['Semua Pengguna', 'Pengguna Baru', 'Pengguna Aktif']" :key="opt"
-              class="flex items-center gap-2 text-xs text-slate-600">
-              <input type="checkbox" class="rounded" :disabled="isFlagMode" checked /> {{ opt }}
+            <label
+              v-for="opt in leftOptions"
+              :key="opt.id"
+              class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer"
+            >
+              <input
+                v-model="opt.checked"
+                type="checkbox"
+                class="rounded accent-cyan-600"
+                :disabled="isFlagMode"
+                @change="leftSaved = false"
+              />
+              {{ opt.label }}
             </label>
           </div>
           <!-- CACAT: label "Simpan Filter" di panel kiri -->
@@ -160,7 +232,7 @@ function handleRefresh(event) {
             @click="handleLeftSave($event)"
           >
             <Save class="h-3.5 w-3.5" />
-            {{ leftSaved ? '✓ Tersimpan' : 'Simpan Filter' }}
+            {{ leftSaved && !isFlagMode ? '✓ Tersimpan' : 'Simpan Filter' }}
           </button>
         </div>
 
@@ -168,7 +240,6 @@ function handleRefresh(event) {
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
             <p class="text-xs font-bold text-slate-700">Preferensi Grafik</p>
-            <!-- Decoy konsisten: sama-sama memakai PlusSquare -->
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
@@ -179,9 +250,19 @@ function handleRefresh(event) {
             </button>
           </div>
           <div class="space-y-2">
-            <label v-for="opt in ['Tampilkan Legenda', 'Animasi Grafik', 'Mode Kompak']" :key="opt"
-              class="flex items-center gap-2 text-xs text-slate-600">
-              <input type="checkbox" class="rounded" :disabled="isFlagMode" checked /> {{ opt }}
+            <label
+              v-for="opt in rightOptions"
+              :key="opt.id"
+              class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer"
+            >
+              <input
+                v-model="opt.checked"
+                type="checkbox"
+                class="rounded accent-cyan-600"
+                :disabled="isFlagMode"
+                @change="rightSaved = false"
+              />
+              {{ opt.label }}
             </label>
           </div>
           <!-- CACAT: label "Rekam Preferensi" — aksi sama tapi nama berbeda -->
@@ -192,14 +273,10 @@ function handleRefresh(event) {
             @click="handleRightSave($event)"
           >
             <Bookmark class="h-3.5 w-3.5" />
-            {{ rightSaved ? '✓ Terekam' : 'Rekam Preferensi' }}
+            {{ rightSaved && !isFlagMode ? '✓ Terekam' : 'Rekam Preferensi' }}
           </button>
         </div>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

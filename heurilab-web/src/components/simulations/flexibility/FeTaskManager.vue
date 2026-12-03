@@ -30,13 +30,11 @@ const tasks = ref([
   { id: 4, title: 'Tulis unit test auth module', assignee: 'Rafi', status: 'todo', priority: 'Low', expanded: false },
   { id: 5, title: 'Presentasi sprint ke stakeholder', assignee: 'Nisa', status: 'todo', priority: 'High', expanded: false },
 ])
-const statusMsg = ref('')
-const actionCount = ref(0)
+const sprintNumber = ref(7)
 
 function resetSimulation() {
   tasks.value = tasks.value.map(t => ({ ...t, status: 'todo', expanded: false }))
-  statusMsg.value = ''
-  actionCount.value = 0
+  sprintNumber.value = 7
 }
 watch(() => props.resetTrigger, resetSimulation)
 
@@ -51,8 +49,6 @@ function handleToggleExpand(taskId, event) {
   tasks.value = tasks.value.map(t =>
     t.id === taskId ? { ...t, expanded: !t.expanded } : t
   )
-  statusMsg.value = `Detail task #${taskId} ditampilkan.`
-  actionCount.value++
 }
 
 function handleMarkDone(taskId, event) {
@@ -64,8 +60,6 @@ function handleMarkDone(taskId, event) {
   tasks.value = tasks.value.map(t =>
     t.id === taskId ? { ...t, status: t.status === 'done' ? 'todo' : 'done' } : t
   )
-  actionCount.value++
-  statusMsg.value = `Status task #${taskId} diperbarui.`
 }
 
 function handleSprintBtn(event) {
@@ -73,7 +67,7 @@ function handleSprintBtn(event) {
     handleFlagClick('sprint-header-bar', 'Header Sprint & Tombol Sprint Baru', event)
     return
   }
-  statusMsg.value = 'Sprint baru dimulai.'
+  sprintNumber.value += 1
 }
 
 const priorityColor = {
@@ -120,7 +114,7 @@ const priorityColor = {
         @click="isFlagMode && handleFlagClick('sprint-header-bar', 'Header Sprint & Tombol Sprint Baru', $event)"
       >
         <div>
-          <p class="text-xs font-bold text-slate-800">Sprint 7 · 25 Nov – 8 Des 2026</p>
+          <p class="text-xs font-bold text-slate-800">Sprint {{ sprintNumber }} · 25 Nov – 8 Des 2026</p>
           <p class="text-[11px] text-slate-400">{{ doneCount }}/{{ tasks.length }} task selesai</p>
         </div>
         <button
@@ -184,10 +178,6 @@ const priorityColor = {
           </div>
         </div>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

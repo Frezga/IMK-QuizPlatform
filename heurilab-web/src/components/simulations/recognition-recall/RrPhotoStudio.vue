@@ -26,7 +26,8 @@ const lumVal = ref(100)
 const chrVal = ref(100)
 const aspectRatio = ref('16:9')
 const zoomLevel = ref('100%')
-const studioFeedback = ref('Kanvas siap. 1 layer aktif.')
+const exportReady = ref(false)
+let exportTimer = null
 
 function resetSimulation() {
   activePreset.value = 'P-01'
@@ -34,16 +35,17 @@ function resetSimulation() {
   chrVal.value = 100
   aspectRatio.value = '16:9'
   zoomLevel.value = '100%'
-  studioFeedback.value = 'Kanvas siap. 1 layer aktif.'
+  exportReady.value = false
+  if (exportTimer) clearTimeout(exportTimer)
 }
 
 watch(() => props.resetTrigger, resetSimulation)
 
 const PRESETS = [
-  { code: 'P-01', filter: 'none', note: 'Preset P-01 diterapkan ke kanvas.' },
-  { code: 'P-02', filter: 'grayscale(100%)', note: 'Preset P-02 diterapkan ke kanvas.' },
-  { code: 'P-03', filter: 'sepia(80%) contrast(110%)', note: 'Preset P-03 diterapkan ke kanvas.' },
-  { code: 'P-04', filter: 'hue-rotate(90deg) saturate(140%)', note: 'Preset P-04 diterapkan ke kanvas.' },
+  { code: 'P-01', filter: 'none' },
+  { code: 'P-02', filter: 'grayscale(100%)' },
+  { code: 'P-03', filter: 'sepia(80%) contrast(110%)' },
+  { code: 'P-04', filter: 'hue-rotate(90deg) saturate(140%)' },
 ]
 
 const canvasStyle = computed(() => {
@@ -57,7 +59,6 @@ const canvasStyle = computed(() => {
 function selectPreset(preset) {
   if (props.isFlagMode) return
   activePreset.value = preset.code
-  studioFeedback.value = preset.note
 }
 
 function handleExport(event) {
@@ -65,7 +66,11 @@ function handleExport(event) {
     handleFlagClick('download-artwork-btn', 'Tombol Utama "Unduh Hasil Desain"', event)
     return
   }
-  studioFeedback.value = `Karya rasio ${aspectRatio.value} berhasil disiapkan untuk diunduh.`
+  exportReady.value = true
+  if (exportTimer) clearTimeout(exportTimer)
+  exportTimer = setTimeout(() => {
+    exportReady.value = false
+  }, 2600)
 }
 </script>
 
@@ -233,8 +238,11 @@ function handleExport(event) {
           </div>
         </div>
 
-        <p v-if="!isFlagMode" class="mt-4 rounded-md bg-zinc-900 px-3 py-2 text-[11px] leading-relaxed text-zinc-400">
-          {{ studioFeedback }}
+        <p v-if="exportReady && !isFlagMode" class="mt-4 rounded-md border border-emerald-700/50 bg-emerald-950/60 px-3 py-2 text-[11px] leading-relaxed text-emerald-300">
+          ✓ Karya rasio {{ aspectRatio }} ({{ activePreset }}) disiapkan sebagai PNG untuk diunduh.
+        </p>
+        <p v-else-if="!isFlagMode" class="mt-4 rounded-md bg-zinc-900 px-3 py-2 text-[11px] leading-relaxed text-zinc-400">
+          Aktif: {{ activePreset }} · Rasio {{ aspectRatio }}
         </p>
       </div>
     </div>

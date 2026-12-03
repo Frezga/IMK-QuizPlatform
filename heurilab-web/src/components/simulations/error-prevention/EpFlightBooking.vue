@@ -27,8 +27,15 @@ const departDate = ref('2026-12-20')
 const returnDate = ref('2026-12-15') // Default sengaja rawan: pulang lebih awal dari berangkat!
 const passengers = ref(1)
 const extraBaggage = ref(false)
-const searchResult = ref('')
+const searchAttempted = ref(false)
 const isInvalidSchedule = ref(false)
+const selectedFlightCode = ref('')
+
+const SAMPLE_FLIGHTS = [
+  { code: 'GA-402', airline: 'Garuda Indonesia', depart: '07:15', arrive: '10:05', price: 1450000 },
+  { code: 'QG-680', airline: 'Citilink', depart: '10:30', arrive: '13:20', price: 980000 },
+  { code: 'ID-6510', airline: 'Batik Air', depart: '15:45', arrive: '18:35', price: 1180000 },
+]
 
 function resetSimulation() {
   origin.value = 'Jakarta (CGK)'
@@ -37,8 +44,9 @@ function resetSimulation() {
   returnDate.value = '2026-12-15'
   passengers.value = 1
   extraBaggage.value = false
-  searchResult.value = ''
+  searchAttempted.value = false
   isInvalidSchedule.value = false
+  selectedFlightCode.value = ''
 }
 
 watch(() => props.resetTrigger, resetSimulation)
@@ -48,7 +56,7 @@ function swapRoute() {
   const temp = origin.value
   origin.value = destination.value
   destination.value = temp
-  searchResult.value = ''
+  searchAttempted.value = false
 }
 
 function changePassengers(delta) {
@@ -63,13 +71,9 @@ function handleSearchFlights(event) {
     return
   }
 
-  if (returnDate.value < departDate.value || departDate.value < '2026-11-29') {
-    isInvalidSchedule.value = true
-    searchResult.value = `Hasil pencarian untuk ${origin.value} → ${destination.value} (Berangkat ${departDate.value}, Pulang ${returnDate.value}): 0 penerbangan ditemukan untuk kombinasi tanggal tersebut.`
-  } else {
-    isInvalidSchedule.value = false
-    searchResult.value = `Menampilkan 6 penerbangan ${origin.value} → ${destination.value} (${passengers.value} penumpang).`
-  }
+  searchAttempted.value = true
+  selectedFlightCode.value = ''
+  isInvalidSchedule.value = returnDate.value < departDate.value || departDate.value < '2026-11-29'
 }
 </script>
 
@@ -222,18 +226,50 @@ function handleSearchFlights(event) {
           </button>
         </div>
 
-        <!-- Feedback Pencarian -->
-        <div
-          v-if="searchResult && !isFlagMode"
-          class="mt-4 flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs"
-          :class="
-            isInvalidSchedule
-              ? 'border-rose-300 bg-rose-50 text-rose-800'
-              : 'border-sky-200 bg-sky-50 text-sky-900'
-          "
-        >
-          <AlertCircle v-if="isInvalidSchedule" class="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-          <span>{{ searchResult }}</span>
+        <!-- Hasil Pencarian Penerbangan -->
+        <div v-if="searchAttempted && !isFlagMode" class="mt-4">
+          <div
+            v-if="isInvalidSchedule"
+            class="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700"
+          >
+            <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+            <div>
+              <p class="font-bold text-slate-900">0 Penerbangan Ditemukan</p>
+              <p class="mt-0.5 text-[11px] text-slate-600">
+                Tidak ada rute tersedia untuk {{ origin }} → {{ destination }} dengan jadwal berangkat <strong>{{ departDate }}</strong> dan pulang <strong>{{ returnDate }}</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div v-else class="space-y-2">
+            <p class="text-[11px] font-bold text-slate-600">
+              Penerbangan Tersedia ({{ origin }} → {{ destination }} · {{ passengers }} Dewasa{{ extraBaggage ? ' + Bagasi 20kg' : '' }})
+            </p>
+            <div
+              v-for="fl in SAMPLE_FLIGHTS"
+              :key="fl.code"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs transition-colors"
+              :class="selectedFlightCode === fl.code ? 'border-sky-500 bg-sky-50' : 'border-slate-200 bg-white'"
+            >
+              <div>
+                <p class="font-bold text-slate-900">{{ fl.airline }} ({{ fl.code }})</p>
+                <p class="text-[11px] text-slate-500">{{ fl.depart }} – {{ fl.arrive }} · Langsung</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="font-extrabold text-orange-600 tabular-nums">
+                  Rp{{ ((fl.price + (extraBaggage ? 180000 : 0)) * passengers).toLocaleString('id-ID') }}
+                </span>
+                <button
+                  type="button"
+                  class="rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors"
+                  :class="selectedFlightCode === fl.code ? 'bg-emerald-600 text-white' : 'bg-sky-600 text-white hover:bg-sky-700'"
+                  @click="selectedFlightCode = fl.code"
+                >
+                  {{ selectedFlightCode === fl.code ? 'Dipilih ✓' : 'Pilih' }}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

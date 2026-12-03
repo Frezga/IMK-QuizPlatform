@@ -27,14 +27,26 @@ const TRANSACTIONS = [
   { id: 'INV-1043', customer: 'Klinik Sehat Sentosa', status: 'Lunas', region: 'Surabaya', amount: 'Rp8.900.000' },
 ]
 
+const RANGE_METRICS = {
+  '7D': { volume: 'Rp6.850.000', count: '38 Transaksi', rate: '94,7%' },
+  '30D': { volume: 'Rp25.550.000', count: '142 Transaksi', rate: '91,4%' },
+  '90D': { volume: 'Rp74.120.000', count: '419 Transaksi', rate: '89,8%' },
+}
+
 const dateRange = ref('30D')
 const querySyntax = ref('')
 const queryMessage = ref('Menampilkan 3 dari 3 transaksi terbaru.')
+const exportNotice = ref('')
+let exportTimer = null
+
+const currentMetrics = computed(() => RANGE_METRICS[dateRange.value] || RANGE_METRICS['30D'])
 
 function resetSimulation() {
   dateRange.value = '30D'
   querySyntax.value = ''
   queryMessage.value = 'Menampilkan 3 dari 3 transaksi terbaru.'
+  exportNotice.value = ''
+  if (exportTimer) clearTimeout(exportTimer)
 }
 
 watch(() => props.resetTrigger, resetSimulation)
@@ -69,7 +81,11 @@ function handleExportCsv(event) {
     handleFlagClick('export-csv-btn', 'Tombol "Ekspor CSV"', event)
     return
   }
-  queryMessage.value = `Laporan rentang ${dateRange.value} diekspor ke berkas pulsemetrics-export.csv.`
+  exportNotice.value = `pulsemetrics-${dateRange.value.toLowerCase()}.csv siap diunduh`
+  if (exportTimer) clearTimeout(exportTimer)
+  exportTimer = setTimeout(() => {
+    exportNotice.value = ''
+  }, 2600)
 }
 </script>
 
@@ -119,17 +135,29 @@ function handleExportCsv(event) {
         <!-- Decoy 2: Export Button -->
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-          :class="flagRingClass('export-csv-btn')"
+          class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+          :class="[
+            exportNotice && !isFlagMode
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+            flagRingClass('export-csv-btn'),
+          ]"
           @click="handleExportCsv($event)"
         >
           <Download class="h-3.5 w-3.5 text-indigo-600" />
-          <span>Ekspor CSV</span>
+          <span>{{ exportNotice && !isFlagMode ? 'CSV Diekspor ✓' : 'Ekspor CSV' }}</span>
         </button>
       </div>
     </div>
 
     <div class="space-y-4 p-5">
+      <div
+        v-if="exportNotice && !isFlagMode"
+        class="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800"
+      >
+        Berkas <strong>{{ exportNotice }}</strong> berhasil dibuat dari tampilan saat ini.
+      </div>
+
       <!-- Decoy 3: KPI Summary Cards -->
       <div
         class="grid gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-shadow sm:grid-cols-3"
@@ -138,15 +166,15 @@ function handleExportCsv(event) {
       >
         <div class="rounded-lg bg-indigo-50/70 p-3">
           <p class="text-[11px] font-medium text-indigo-700">Volume ({{ dateRange }})</p>
-          <p class="mt-0.5 text-base font-extrabold text-slate-900 tabular-nums">Rp25.550.000</p>
+          <p class="mt-0.5 text-base font-extrabold text-slate-900 tabular-nums">{{ currentMetrics.volume }}</p>
         </div>
         <div class="rounded-lg bg-slate-50 p-3">
           <p class="text-[11px] font-medium text-slate-500">Total Faktur</p>
-          <p class="mt-0.5 text-base font-extrabold text-slate-900 tabular-nums">142 Transaksi</p>
+          <p class="mt-0.5 text-base font-extrabold text-slate-900 tabular-nums">{{ currentMetrics.count }}</p>
         </div>
         <div class="rounded-lg bg-slate-50 p-3">
           <p class="text-[11px] font-medium text-slate-500">Tingkat Pelunasan</p>
-          <p class="mt-0.5 text-base font-extrabold text-emerald-600 tabular-nums">91,4%</p>
+          <p class="mt-0.5 text-base font-extrabold text-emerald-600 tabular-nums">{{ currentMetrics.rate }}</p>
         </div>
       </div>
 

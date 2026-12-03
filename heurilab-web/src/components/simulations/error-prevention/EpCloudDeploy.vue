@@ -25,13 +25,17 @@ const activeEnv = ref('production')
 const autoBackup = ref(true)
 const dbRecords = ref(128450)
 const dbWiped = ref(false)
+const isRestarting = ref(false)
 const consoleLog = ref('22:10:04 [INFO] Cluster prod-primary-db sehat · 128.450 baris aktif.')
+let restartTimer = null
 
 function resetSimulation() {
   activeEnv.value = 'production'
   autoBackup.value = true
   dbRecords.value = 128450
   dbWiped.value = false
+  isRestarting.value = false
+  if (restartTimer) clearTimeout(restartTimer)
   consoleLog.value = '22:10:04 [INFO] Cluster prod-primary-db sehat · 128.450 baris aktif.'
 }
 
@@ -50,6 +54,9 @@ watch(
 function selectEnv(env) {
   if (props.isFlagMode) return
   activeEnv.value = env
+  if (!dbWiped.value) {
+    dbRecords.value = env === 'production' ? 128450 : 4210
+  }
   consoleLog.value = `22:11:12 [ENV] Berpindah ke tampilan lingkungan ${env.toUpperCase()}.`
 }
 
@@ -58,11 +65,18 @@ function handleRestart(event) {
     handleFlagClick('restart-service-btn', 'Tombol Rutin "Restart Service"', event)
     return
   }
-  if (dbWiped.value) {
-    consoleLog.value = '22:12:01 [WARN] Service direstart, namun database sudah kosong (0 baris).'
-    return
-  }
-  consoleLog.value = `22:12:01 [OK] Worker node pada ${activeEnv.value} berhasil di-restart tanpa downtime.`
+  if (isRestarting.value) return
+  isRestarting.value = true
+  consoleLog.value = `22:12:00 [INFO] Memulai ulang worker node pada ${activeEnv.value}...`
+  if (restartTimer) clearTimeout(restartTimer)
+  restartTimer = setTimeout(() => {
+    isRestarting.value = false
+    if (dbWiped.value) {
+      consoleLog.value = '22:12:01 [WARN] Service direstart, namun database sudah kosong (0 baris).'
+    } else {
+      consoleLog.value = `22:12:01 [OK] Worker node pada ${activeEnv.value} berhasil di-restart tanpa downtime.`
+    }
+  }, 550)
 }
 
 /**
@@ -95,7 +109,7 @@ function handleWipeDatabase(event) {
           <Server class="h-4 w-4" />
         </span>
         <div>
-          <p class="text-sm font-bold text-white">prod-primary-db</p>
+          <p class="text-sm font-bold text-white">{{ activeEnv === 'production' ? 'prod-primary-db' : 'staging-sandbox-db' }}</p>
           <p class="font-mono text-[11px] text-slate-400">ap-southeast-1 · PostgreSQL 16</p>
         </div>
       </div>
@@ -169,7 +183,7 @@ function handleWipeDatabase(event) {
           <p class="text-[11px] text-slate-400">Status Layanan</p>
           <p class="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-200">
             <Activity class="h-4 w-4 text-indigo-400" />
-            <span>{{ dbWiped ? 'Empty Schema' : 'Online (99.98%)' }}</span>
+            <span>{{ isRestarting && !isFlagMode ? 'Restarting...' : dbWiped ? 'Empty Schema' : 'Online (99.98%)' }}</span>
           </p>
         </div>
         <div class="sm:text-right">
@@ -202,12 +216,13 @@ function handleWipeDatabase(event) {
           <!-- Decoy 4: Restart Service -->
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-600"
+            :disabled="isRestarting && !isFlagMode"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-600 disabled:opacity-70"
             :class="flagRingClass('restart-service-btn')"
             @click="handleRestart($event)"
           >
-            <RefreshCw class="h-3.5 w-3.5" />
-            <span>Restart Service</span>
+            <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': isRestarting && !isFlagMode }" />
+            <span>{{ isRestarting && !isFlagMode ? 'Restarting...' : 'Restart Service' }}</span>
           </button>
 
           <!-- CACAT DESAIN INTI (#05): Tombol destruktif langsung hapus tanpa konfirmasi -->

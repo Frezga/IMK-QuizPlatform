@@ -24,26 +24,28 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 })
 
 const syncDone = ref(false)
-const statusMsg = ref('')
+const selectedFileId = ref(null)
+const showStorageBreakdown = ref(false)
 
 const files = ref([
-  { id: 'f1', name: 'Laporan_Keuangan_Q4.xlsx', size: '2.4 MB', icon: FileText, color: 'text-emerald-600' },
-  { id: 'f2', name: 'Desain_UI_Final.fig', size: '18.1 MB', icon: Image, color: 'text-violet-600' },
-  { id: 'f3', name: 'Backup_Database_Nov.zip', size: '340 MB', icon: Archive, color: 'text-amber-600' },
+  { id: 'f1', name: 'Laporan_Keuangan_Q4.xlsx', size: '2.4 MB', updated: 'Diubah 10 menit lalu', icon: FileText, color: 'text-emerald-600' },
+  { id: 'f2', name: 'Desain_UI_Final.fig', size: '18.1 MB', updated: 'Diubah 1 jam lalu', icon: Image, color: 'text-violet-600' },
+  { id: 'f3', name: 'Backup_Database_Nov.zip', size: '340 MB', updated: 'Diubah 2 hari lalu', icon: Archive, color: 'text-amber-600' },
 ])
 
 function resetSimulation() {
   syncDone.value = false
-  statusMsg.value = ''
+  selectedFileId.value = null
+  showStorageBreakdown.value = false
 }
 watch(() => props.resetTrigger, resetSimulation)
 
-function handleFileClick(event) {
+function handleFileRowClick(fileId, event) {
   if (props.isFlagMode) {
     handleFlagClick('file-list-panel', 'Panel Daftar File', event)
     return
   }
-  statusMsg.value = 'File dipilih. Gunakan tombol Sinkronkan untuk mulai proses.'
+  selectedFileId.value = selectedFileId.value === fileId ? null : fileId
 }
 
 function handleStorageClick(event) {
@@ -51,7 +53,7 @@ function handleStorageClick(event) {
     handleFlagClick('storage-info-bar', 'Bilah Informasi Penyimpanan', event)
     return
   }
-  statusMsg.value = 'Kapasitas: 68.5 GB terpakai dari 100 GB.'
+  showStorageBreakdown.value = !showStorageBreakdown.value
 }
 
 function handleSyncClick(event) {
@@ -62,7 +64,6 @@ function handleSyncClick(event) {
   /* CACAT UTAMA: status langsung berubah ke "Tersinkronkan" tanpa indikator proses
      Pengguna tidak tahu apakah 340MB sudah benar-benar selesai diunggah atau belum */
   syncDone.value = true
-  statusMsg.value = ''
 }
 </script>
 
@@ -104,7 +105,7 @@ function handleSyncClick(event) {
     <div class="p-5 space-y-4">
       <!-- Storage Bar Decoy -->
       <div
-        class="rounded-xl border border-slate-200 bg-white p-3.5 transition-shadow"
+        class="rounded-xl border border-slate-200 bg-white p-3.5 transition-shadow cursor-pointer"
         :class="flagRingClass('storage-info-bar')"
         @click="handleStorageClick($event)"
       >
@@ -118,28 +119,42 @@ function handleSyncClick(event) {
         <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
           <div class="h-full rounded-full bg-sky-500" style="width: 68.5%" />
         </div>
+        <div
+          v-if="showStorageBreakdown && !isFlagMode"
+          class="mt-2.5 flex flex-wrap gap-3 border-t border-slate-100 pt-2 text-[11px] text-slate-500"
+        >
+          <span><strong class="text-slate-700">38.0 GB</strong> Desain</span>
+          <span><strong class="text-slate-700">22.5 GB</strong> Backup</span>
+          <span><strong class="text-slate-700">8.0 GB</strong> Dokumen</span>
+        </div>
       </div>
 
       <!-- File List Decoy -->
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
         :class="flagRingClass('file-list-panel')"
-        @click="handleFileClick($event)"
+        @click="isFlagMode && handleFlagClick('file-list-panel', 'Panel Daftar File', $event)"
       >
         <div class="border-b border-slate-100 px-4 py-2.5">
-          <p class="text-xs font-bold text-slate-700">Antrian Sinkronisasi (3 file)</p>
+          <p class="text-xs font-bold text-slate-700">Antrian Sinkronisasi ({{ files.length }} file)</p>
         </div>
         <div class="divide-y divide-slate-100">
           <div
             v-for="file in files"
             :key="file.id"
-            class="flex items-center gap-3 px-4 py-3"
-            :class="{ 'pointer-events-none': isFlagMode }"
+            class="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
+            :class="[
+              selectedFileId === file.id && !isFlagMode ? 'bg-sky-50/70' : 'hover:bg-slate-50',
+              { 'pointer-events-none': isFlagMode },
+            ]"
+            @click.stop="handleFileRowClick(file.id, $event)"
           >
             <component :is="file.icon" class="h-4 w-4 shrink-0" :class="file.color" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-xs font-semibold text-slate-800">{{ file.name }}</p>
-              <p class="text-[11px] text-slate-400">{{ file.size }}</p>
+              <p class="text-[11px] text-slate-400">
+                {{ file.size }}<template v-if="selectedFileId === file.id && !isFlagMode"> · {{ file.updated }}</template>
+              </p>
             </div>
             <span
               class="rounded-full px-2 py-0.5 text-[11px] font-medium"
@@ -167,10 +182,6 @@ function handleSyncClick(event) {
           {{ syncDone ? 'Terakhir disinkronkan: Baru saja' : 'Terakhir disinkronkan: 2 hari lalu' }}
         </p>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

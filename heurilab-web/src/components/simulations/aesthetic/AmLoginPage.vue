@@ -34,13 +34,17 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 const email = ref("");
 const password = ref("");
 const showPass = ref(false);
-const statusMsg = ref("");
+const loginError = ref("");
+const isLoggedIn = ref(false);
+const expandedPromo = ref(null);
 
 function resetSimulation() {
   email.value = "";
   password.value = "";
   showPass.value = false;
-  statusMsg.value = "";
+  loginError.value = "";
+  isLoggedIn.value = false;
+  expandedPromo.value = null;
 }
 watch(() => props.resetTrigger, resetSimulation);
 
@@ -49,11 +53,12 @@ function handleLoginClick(event) {
     handleFlagClick("login-form", "Form Login Utama", event);
     return;
   }
-  if (!email.value || !password.value) {
-    statusMsg.value = "Isi email dan kata sandi untuk melanjutkan.";
+  if (!email.value.trim() || !password.value.trim()) {
+    loginError.value = "Isi email dan kata sandi untuk melanjutkan.";
     return;
   }
-  statusMsg.value = "Login berhasil. Mengalihkan ke workspace WorkBridge...";
+  loginError.value = "";
+  isLoggedIn.value = true;
 }
 
 function handlePromoClick(event) {
@@ -65,7 +70,7 @@ function handlePromoClick(event) {
     );
     return;
   }
-  statusMsg.value = "Membuka halaman detail promo akhir tahun.";
+  expandedPromo.value = expandedPromo.value === "promo" ? null : "promo";
 }
 
 function handleTickerClick(event) {
@@ -77,7 +82,7 @@ function handleTickerClick(event) {
     );
     return;
   }
-  statusMsg.value = "Membuka catatan rilis v3.2.";
+  expandedPromo.value = expandedPromo.value === "release" ? null : "release";
 }
 </script>
 
@@ -156,10 +161,39 @@ function handleTickerClick(event) {
             <strong>WORK2026</strong></span
           >
         </div>
+
+        <div
+          v-if="expandedPromo && !isFlagMode"
+          class="rounded-lg border border-orange-300 bg-white px-3 py-2 text-[11px] text-slate-700"
+        >
+          <template v-if="expandedPromo === 'promo'">
+            <strong>Detail Promo Akhir Tahun:</strong> Berlaku untuk upgrade paket tim tahunan dengan kode <code>NEWYEAR60</code>.
+          </template>
+          <template v-else>
+            <strong>Catatan Rilis v3.2:</strong> Penambahan transkrip otomatis rapat &amp; sinkronisasi kalender dua arah.
+          </template>
+        </div>
+      </div>
+
+      <!-- Logged-in view after real submit -->
+      <div
+        v-if="isLoggedIn && !isFlagMode"
+        class="rounded-xl border border-emerald-200 bg-white p-5 text-center space-y-2"
+      >
+        <p class="text-sm font-extrabold text-emerald-700">Berhasil Masuk ke WorkBridge!</p>
+        <p class="text-xs text-slate-600">Selamat datang kembali, <strong>{{ email }}</strong>.</p>
+        <button
+          type="button"
+          class="mt-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          @click="isLoggedIn = false"
+        >
+          Keluar ke Halaman Login
+        </button>
       </div>
 
       <!-- Form Login — terjepit di bawah distraksi -->
       <div
+        v-else
         class="rounded-xl border border-slate-200 bg-white p-4 space-y-3 transition-shadow"
         :class="flagRingClass('login-form')"
         @click="
@@ -206,6 +240,9 @@ function handleTickerClick(event) {
             </button>
           </div>
         </div>
+        <p v-if="loginError && !isFlagMode" class="text-[11px] font-medium text-rose-600">
+          {{ loginError }}
+        </p>
         <button
           type="button"
           class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
@@ -216,13 +253,6 @@ function handleTickerClick(event) {
           Masuk
         </button>
       </div>
-
-      <p
-        v-if="statusMsg && !isFlagMode"
-        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
-      >
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

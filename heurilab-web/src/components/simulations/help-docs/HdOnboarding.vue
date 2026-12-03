@@ -31,12 +31,14 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 
 const fileName = ref("");
 const uploadAttempted = ref(false);
-const statusMsg = ref("");
+const showEmptyHelpPopover = ref(false);
+const templateMissingNotice = ref(false);
 
 function resetSimulation() {
   fileName.value = "";
   uploadAttempted.value = false;
-  statusMsg.value = "";
+  showEmptyHelpPopover.value = false;
+  templateMissingNotice.value = false;
 }
 watch(() => props.resetTrigger, resetSimulation);
 
@@ -49,6 +51,7 @@ function handleHelpClick(event) {
     );
     return;
   }
+  showEmptyHelpPopover.value = !showEmptyHelpPopover.value;
 }
 
 function handleUploadClick(event) {
@@ -56,8 +59,8 @@ function handleUploadClick(event) {
     handleFlagClick("upload-area", "Area Unggah File", event);
     return;
   }
+  fileName.value = "stok-gudang-des.csv";
   uploadAttempted.value = true;
-  statusMsg.value = "Error: File tidak valid. Periksa format file Kamu.";
 }
 
 function handleTemplateClick(event) {
@@ -69,7 +72,7 @@ function handleTemplateClick(event) {
     );
     return;
   }
-  statusMsg.value = "Dokumen template tidak tersedia.";
+  templateMissingNotice.value = true;
 }
 </script>
 
@@ -110,6 +113,13 @@ function handleTemplateClick(event) {
     </div>
 
     <div class="p-5 space-y-4">
+      <div
+        v-if="showEmptyHelpPopover && !isFlagMode"
+        class="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800"
+      >
+        Dokumentasi bantuan belum tersedia untuk halaman Impor Stok Massal ini.
+      </div>
+
       <div>
         <p class="text-sm font-bold text-slate-800">Impor Stok Massal</p>
         <p class="text-xs text-slate-500">
@@ -128,15 +138,15 @@ function handleTemplateClick(event) {
       >
         <FileSpreadsheet class="h-8 w-8 text-slate-300" />
         <p class="text-xs font-semibold text-slate-600">
-          Klik untuk pilih file
+          {{ uploadAttempted && !isFlagMode ? fileName : 'Klik untuk pilih file' }}
         </p>
         <p class="text-[11px] text-slate-400">atau seret &amp; lepas di sini</p>
         <div
-          v-if="uploadAttempted"
+          v-if="uploadAttempted && !isFlagMode"
           class="mt-2 flex items-center gap-1.5 text-[11px] text-red-600"
         >
           <AlertCircle class="h-3.5 w-3.5" />
-          Error: File tidak valid. Periksa format file Kamu.
+          Error: Format kolom pada {{ fileName }} tidak dikenali.
         </div>
       </div>
 
@@ -167,21 +177,17 @@ function handleTemplateClick(event) {
           <!-- CACAT: tidak ada daftar kolom wajib, contoh format, atau tombol unduh template -->
           <button
             type="button"
-            class="mt-3 text-[11px] text-slate-300 hover:text-slate-400 transition-colors"
+            class="mt-3 text-[11px] text-slate-400 hover:text-slate-600 underline underline-offset-2 transition-colors"
             :class="{ 'pointer-events-none': isFlagMode }"
             @click.stop="handleTemplateClick($event)"
           >
             Unduh Template
           </button>
+          <p v-if="templateMissingNotice && !isFlagMode" class="mt-2 text-[11px] text-rose-600">
+            Gagal mengunduh: berkas template tidak tersedia di server.
+          </p>
         </div>
       </div>
-
-      <p
-        v-if="statusMsg && !isFlagMode"
-        class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800"
-      >
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

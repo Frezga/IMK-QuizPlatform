@@ -13,7 +13,6 @@ import {
   Italic,
   List,
   AlertTriangle,
-  X,
 } from "lucide-vue-next";
 import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
 import { useSimulationFlag } from "@/composables/useSimulationFlag";
@@ -32,37 +31,32 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 });
 
 const showModal = ref(false);
-const docTitle = ref("");
+const activeDocTitle = ref("Draf Rancangan Antarmuka");
+const docTitleInput = ref("");
 const docContent = ref(
-  'Ini adalah draf dokumen pertama Kamu. Klik tombol "Buat Dokumen Baru" di toolbar untuk mencoba alur pembuatan dokumen.',
+  'Ini adalah draf dokumen pertama Kamu. Coba ketik di sini, atau klik "Buat Dokumen Baru" di toolbar untuk melihat alur pembuatan dokumen.',
 );
-const statusMsg = ref("");
+const isBold = ref(false);
+const isItalic = ref(false);
 
 function resetSimulation() {
   showModal.value = false;
-  docTitle.value = "";
+  activeDocTitle.value = "Draf Rancangan Antarmuka";
+  docTitleInput.value = "";
   docContent.value =
-    'Ini adalah draf dokumen pertama Kamu. Klik tombol "Buat Dokumen Baru" di toolbar untuk mencoba alur pembuatan dokumen.';
-  statusMsg.value = "";
+    'Ini adalah draf dokumen pertama Kamu. Coba ketik di sini, atau klik "Buat Dokumen Baru" di toolbar untuk melihat alur pembuatan dokumen.';
+  isBold.value = false;
+  isItalic.value = false;
 }
 watch(() => props.resetTrigger, resetSimulation);
-
-watch(
-  () => props.isFlagMode,
-  (flag) => {
-    if (flag && showModal.value) {
-      // restore modal for flagging
-    }
-  },
-);
 
 function handleNewDocClick(event) {
   if (props.isFlagMode) {
     handleFlagClick("toolbar-new-doc-btn", 'Tombol "Buat Dokumen Baru"', event);
     return;
   }
+  docTitleInput.value = "";
   showModal.value = true;
-  statusMsg.value = "";
 }
 
 function handleModalContinue(event) {
@@ -74,8 +68,9 @@ function handleModalContinue(event) {
     );
     return;
   }
+  activeDocTitle.value = docTitleInput.value.trim() || "Dokumen Tanpa Judul";
+  docContent.value = `${activeDocTitle.value}\n\nMulai menulis isi dokumen di sini...`;
   showModal.value = false;
-  statusMsg.value = "Dokumen baru berhasil dibuat.";
 }
 
 /* CACAT UTAMA: tidak ada handler untuk menutup modal tanpa melanjutkan */
@@ -84,13 +79,20 @@ function handleToolbarAction(action, event) {
     handleFlagClick("editor-toolbar", "Bilah Alat Pemformatan Editor", event);
     return;
   }
-  statusMsg.value = `Aksi "${action}" diterapkan ke seleksi teks.`;
+  if (action === "Bold") {
+    isBold.value = !isBold.value;
+  } else if (action === "Italic") {
+    isItalic.value = !isItalic.value;
+  } else if (action === "List") {
+    docContent.value = docContent.value.endsWith("\n") || !docContent.value
+      ? `${docContent.value}• Poin baru`
+      : `${docContent.value}\n• Poin baru`;
+  }
 }
 
 function handleContentArea(event) {
   if (props.isFlagMode) {
     handleFlagClick("editor-content-area", "Area Konten Dokumen", event);
-    return;
   }
 }
 </script>
@@ -116,21 +118,27 @@ function handleContentArea(event) {
         )
       "
     >
-      <div class="flex items-center gap-1">
-        <span
-          class="flex h-7 w-7 items-center justify-center rounded bg-rose-600 text-white"
-        >
+      <div class="flex items-center gap-1.5">
+        <span class="flex h-7 w-7 items-center justify-center rounded bg-rose-600 text-white">
           <FileText class="h-3.5 w-3.5" />
         </span>
-        <span class="ml-1 text-sm font-bold text-slate-800">NoteFlow</span>
+        <div>
+          <p class="text-xs font-bold text-slate-800">{{ activeDocTitle }}</p>
+          <p class="text-[10px] text-slate-400">NoteFlow Editor</p>
+        </div>
       </div>
       <div class="flex items-center gap-1">
         <button
           v-for="(action, label) in { Bold: Bold, Italic: Italic, List: List }"
           :key="label"
           type="button"
-          class="flex h-7 w-7 items-center justify-center rounded text-slate-600 hover:bg-slate-200"
-          :class="{ 'pointer-events-none': isFlagMode }"
+          class="flex h-7 w-7 items-center justify-center rounded transition-colors"
+          :class="[
+            ((label === 'Bold' && isBold) || (label === 'Italic' && isItalic)) && !isFlagMode
+              ? 'bg-rose-100 text-rose-700'
+              : 'text-slate-600 hover:bg-slate-200',
+            { 'pointer-events-none': isFlagMode },
+          ]"
           @click.stop="handleToolbarAction(label, $event)"
         >
           <component :is="action" class="h-3.5 w-3.5" />
@@ -149,13 +157,24 @@ function handleContentArea(event) {
       </div>
     </div>
 
-    <!-- Editor Area -->
+    <!-- Editor Area (bisa langsung diketik!) -->
     <div
-      class="min-h-48 cursor-text p-5 transition-shadow"
+      class="min-h-48 p-5 transition-shadow"
       :class="flagRingClass('editor-content-area')"
       @click="handleContentArea($event)"
     >
-      <p class="text-xs leading-relaxed text-slate-700">{{ docContent }}</p>
+      <textarea
+        v-model="docContent"
+        rows="6"
+        :disabled="isFlagMode"
+        class="w-full resize-none bg-transparent text-xs leading-relaxed text-slate-700 focus:outline-none"
+        :class="{
+          'font-bold': isBold,
+          italic: isItalic,
+          'pointer-events-none': isFlagMode,
+        }"
+        @click.stop
+      />
     </div>
 
     <!-- Modal Tanpa Tombol Batal — CACAT UTAMA -->
@@ -165,9 +184,7 @@ function handleContentArea(event) {
         class="absolute inset-0 flex items-center justify-center bg-black/40 p-4"
         style="position: absolute; top: 0; left: 0; right: 0; bottom: 0"
       >
-        <div
-          class="w-full max-w-sm rounded-xl bg-white shadow-xl overflow-hidden"
-        >
+        <div class="w-full max-w-sm rounded-xl bg-white shadow-xl overflow-hidden">
           <!-- Decoy Modal Header -->
           <div
             class="flex items-center justify-between border-b border-slate-200 bg-rose-600 px-5 py-3.5 transition-shadow"
@@ -186,18 +203,12 @@ function handleContentArea(event) {
               :class="flagRingClass('modal-title-input')"
               @click="
                 isFlagMode &&
-                handleFlagClick(
-                  'modal-title-input',
-                  'Kolom Input Judul Dokumen',
-                  $event,
-                )
+                handleFlagClick('modal-title-input', 'Kolom Input Judul Dokumen', $event)
               "
             >
-              <label class="mb-1 block text-xs font-semibold text-slate-700"
-                >Judul Dokumen</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-700">Judul Dokumen</label>
               <input
-                v-model="docTitle"
+                v-model="docTitleInput"
                 type="text"
                 :disabled="isFlagMode"
                 placeholder="Contoh: Laporan Mingguan"
@@ -211,19 +222,12 @@ function handleContentArea(event) {
               :class="flagRingClass('modal-warning-box')"
               @click="
                 isFlagMode &&
-                handleFlagClick(
-                  'modal-warning-box',
-                  'Kotak Peringatan Timpa Draf',
-                  $event,
-                )
+                handleFlagClick('modal-warning-box', 'Kotak Peringatan Timpa Draf', $event)
               "
             >
-              <AlertTriangle
-                class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
-              />
+              <AlertTriangle class="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
               <p class="text-[11px] text-amber-800">
-                Dokumen baru akan menimpa draf yang sedang terbuka. Pastikan
-                Kamu sudah menyimpan perubahan.
+                Dokumen baru akan menimpa draf yang sedang terbuka. Pastikan Kamu sudah menyimpan perubahan.
               </p>
             </div>
           </div>
@@ -233,11 +237,7 @@ function handleContentArea(event) {
             :class="flagRingClass('modal-locked-footer')"
             @click="
               isFlagMode &&
-              handleFlagClick(
-                'modal-locked-footer',
-                'Footer Modal Buat Dokumen Baru',
-                $event,
-              )
+              handleFlagClick('modal-locked-footer', 'Footer Modal Buat Dokumen Baru', $event)
             "
           >
             <button
@@ -254,9 +254,9 @@ function handleContentArea(event) {
     </Transition>
 
     <!-- Footer status -->
-    <div class="border-t border-slate-100 bg-slate-50 px-5 py-2">
-      <p v-if="statusMsg" class="text-[11px] text-slate-500">{{ statusMsg }}</p>
-      <p v-else class="text-[11px] text-slate-400">Draf tersimpan otomatis</p>
+    <div class="border-t border-slate-100 bg-slate-50 px-5 py-2 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Draf tersimpan otomatis</span>
+      <span>{{ docContent.length }} karakter</span>
     </div>
   </SimBrowserChrome>
 </template>

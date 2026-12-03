@@ -46,7 +46,8 @@ const currentStep = ref(1);
 const selectedDeviceId = ref("dev-1");
 const recalledSerial = ref("");
 const issueCategory = ref("Layar Bermasalah");
-const claimFeedback = ref("");
+const claimError = ref("");
+const claimSuccessDevice = ref(null);
 const autoMovedForInspection = ref(false);
 
 function resetSimulation() {
@@ -54,7 +55,8 @@ function resetSimulation() {
   selectedDeviceId.value = "dev-1";
   recalledSerial.value = "";
   issueCategory.value = "Layar Bermasalah";
-  claimFeedback.value = "";
+  claimError.value = "";
+  claimSuccessDevice.value = null;
   autoMovedForInspection.value = false;
 }
 
@@ -64,10 +66,13 @@ watch(() => props.resetTrigger, resetSimulation);
 watch(
   () => props.isFlagMode,
   (flagActive) => {
-    if (flagActive && currentStep.value === 1) {
-      currentStep.value = 2;
-      autoMovedForInspection.value = true;
-    } else if (!flagActive) {
+    if (flagActive) {
+      claimSuccessDevice.value = null;
+      if (currentStep.value === 1) {
+        currentStep.value = 2;
+        autoMovedForInspection.value = true;
+      }
+    } else {
       autoMovedForInspection.value = false;
     }
   },
@@ -76,7 +81,7 @@ watch(
 function goToStep2() {
   if (props.isFlagMode) return;
   currentStep.value = 2;
-  claimFeedback.value = "";
+  claimError.value = "";
 }
 
 function handleBackStep(event) {
@@ -89,7 +94,7 @@ function handleBackStep(event) {
     return;
   }
   currentStep.value = 1;
-  claimFeedback.value = "";
+  claimError.value = "";
 }
 
 function handleSubmitClaim(event) {
@@ -104,10 +109,12 @@ function handleSubmitClaim(event) {
 
   const activeDevice = DEVICES.find((d) => d.id === selectedDeviceId.value);
   if (recalledSerial.value.trim().toUpperCase() !== activeDevice?.serial) {
-    claimFeedback.value =
+    claimSuccessDevice.value = null;
+    claimError.value =
       "Verifikasi gagal: Nomor Seri yang Kamu masukkan tidak sesuai dengan perangkat yang dipilih pada Langkah 1.";
   } else {
-    claimFeedback.value = `Klaim garansi untuk ${activeDevice.name} berhasil diajukan!`;
+    claimError.value = "";
+    claimSuccessDevice.value = activeDevice;
   }
 }
 </script>
@@ -179,9 +186,30 @@ function handleSubmitClaim(event) {
         formulir.
       </div>
 
+      <!-- SUKSES KLAIM -->
+      <div
+        v-if="claimSuccessDevice && !isFlagMode"
+        class="rounded-xl border border-emerald-200 bg-white p-6 text-center shadow-xs space-y-2.5"
+      >
+        <CheckCircle2 class="mx-auto h-9 w-9 text-emerald-600" />
+        <p class="text-sm font-extrabold text-emerald-800">
+          Pengajuan Garansi Terdaftar (#CLM-2026-091)
+        </p>
+        <p class="text-xs text-stone-600">
+          Perangkat: <strong>{{ claimSuccessDevice.name }}</strong> ({{ claimSuccessDevice.serial }}) · Keluhan: {{ issueCategory }}
+        </p>
+        <button
+          type="button"
+          class="mt-2 rounded-lg bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700"
+          @click="resetSimulation"
+        >
+          Ulangi Simulasi
+        </button>
+      </div>
+
       <!-- LANGKAH 1 -->
       <div
-        v-if="currentStep === 1"
+        v-else-if="currentStep === 1"
         class="rounded-xl border border-stone-200 bg-white p-5 shadow-xs"
       >
         <h4 class="text-sm font-bold text-stone-900">
@@ -302,11 +330,11 @@ function handleSubmitClaim(event) {
         </div>
 
         <div
-          v-if="claimFeedback && !isFlagMode"
-          class="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+          v-if="claimError && !isFlagMode"
+          class="mt-3 flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
         >
-          <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <span>{{ claimFeedback }}</span>
+          <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <span>{{ claimError }}</span>
         </div>
 
         <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">

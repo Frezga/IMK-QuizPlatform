@@ -26,26 +26,27 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 
 const dateFrom = ref('')
 const dateTo = ref('')
-const statusMsg = ref('')
+const validationError = ref('')
+const exportedCsv = ref(false)
 const reportData = ref(null)
-const manualFillCount = ref(0)
+let exportTimer = null
 
 function resetSimulation() {
   dateFrom.value = ''
   dateTo.value = ''
-  statusMsg.value = ''
+  validationError.value = ''
+  exportedCsv.value = false
   reportData.value = null
-  manualFillCount.value = 0
+  if (exportTimer) clearTimeout(exportTimer)
 }
 watch(() => props.resetTrigger, resetSimulation)
 
-function handleDateInput(field, event) {
+function handleDateInput(event) {
   if (props.isFlagMode) {
     handleFlagClick('no-preset-filter', 'Panel Filter Periode Laporan', event)
     return
   }
-  manualFillCount.value++
-  statusMsg.value = `${field} diatur.`
+  validationError.value = ''
 }
 
 function handleApplyFilter(event) {
@@ -54,11 +55,17 @@ function handleApplyFilter(event) {
     return
   }
   if (!dateFrom.value || !dateTo.value) {
-    statusMsg.value = 'Harap isi tanggal mulai dan tanggal akhir terlebih dahulu.'
+    validationError.value = 'Harap isi tanggal mulai dan tanggal akhir terlebih dahulu.'
     return
   }
-  reportData.value = { from: dateFrom.value, to: dateTo.value, revenue: 'Rp48.750.000', orders: 312 }
-  statusMsg.value = 'Laporan berhasil dimuat.'
+  validationError.value = ''
+  const diffDays = Math.max(
+    1,
+    Math.abs(Math.round((new Date(dateTo.value) - new Date(dateFrom.value)) / 86400000)) + 1,
+  )
+  const orders = diffDays * 18 + 12
+  const revenue = `Rp${(orders * 155000).toLocaleString('id-ID')}`
+  reportData.value = { from: dateFrom.value, to: dateTo.value, revenue, orders }
 }
 
 function handleExport(event) {
@@ -66,15 +73,17 @@ function handleExport(event) {
     handleFlagClick('export-btn', 'Tombol Ekspor Laporan', event)
     return
   }
-  statusMsg.value = 'Laporan diekspor ke CSV.'
+  exportedCsv.value = true
+  if (exportTimer) clearTimeout(exportTimer)
+  exportTimer = setTimeout(() => {
+    exportedCsv.value = false
+  }, 2400)
 }
 
 function handleChartArea(event) {
   if (props.isFlagMode) {
     handleFlagClick('chart-preview', 'Area Pratinjau Grafik Penjualan', event)
-    return
   }
-  statusMsg.value = 'Grafik penjualan dipilih.'
 }
 </script>
 
@@ -99,12 +108,17 @@ function handleChartArea(event) {
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-fuchsia-50 hover:text-fuchsia-700 transition-colors"
-        :class="flagRingClass('export-btn')"
+        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
+        :class="[
+          exportedCsv && !isFlagMode
+            ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+            : 'border-slate-200 bg-white text-slate-600 hover:bg-fuchsia-50 hover:text-fuchsia-700',
+          flagRingClass('export-btn'),
+        ]"
         @click="handleExport($event)"
       >
         <Download class="h-3.5 w-3.5" />
-        Ekspor
+        {{ exportedCsv && !isFlagMode ? 'CSV Diekspor ✓' : 'Ekspor' }}
       </button>
     </div>
 
@@ -129,7 +143,7 @@ function handleChartArea(event) {
               type="date"
               :disabled="isFlagMode"
               class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-fuchsia-400 focus:outline-none"
-              @change="handleDateInput('Tanggal Mulai', $event)"
+              @change="handleDateInput($event)"
               @click.stop
             />
           </div>
@@ -140,11 +154,14 @@ function handleChartArea(event) {
               type="date"
               :disabled="isFlagMode"
               class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs focus:border-fuchsia-400 focus:outline-none"
-              @change="handleDateInput('Tanggal Akhir', $event)"
+              @change="handleDateInput($event)"
               @click.stop
             />
           </div>
         </div>
+        <p v-if="validationError && !isFlagMode" class="mt-2.5 text-[11px] font-medium text-rose-600">
+          {{ validationError }}
+        </p>
         <button
           type="button"
           class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-fuchsia-600 py-2 text-xs font-bold text-white hover:bg-fuchsia-700 transition-colors"
@@ -180,10 +197,6 @@ function handleChartArea(event) {
           <p class="mt-2 text-xs">Pilih rentang tanggal dan klik "Tampilkan Laporan"</p>
         </div>
       </div>
-
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>

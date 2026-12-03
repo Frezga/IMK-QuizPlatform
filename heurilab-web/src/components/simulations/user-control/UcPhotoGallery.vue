@@ -31,9 +31,10 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 });
 
 const albumDeleted = ref(false);
-const statusMsg = ref("");
+const downloadReady = ref(false);
 const likedPhotos = ref(new Set());
 const restoredForFlag = ref(false);
+let dlTimer = null;
 
 const photoColors = [
   "bg-rose-200",
@@ -48,9 +49,10 @@ const photoColors = [
 
 function resetSimulation() {
   albumDeleted.value = false;
-  statusMsg.value = "";
+  downloadReady.value = false;
   likedPhotos.value = new Set();
   restoredForFlag.value = false;
+  if (dlTimer) clearTimeout(dlTimer);
 }
 watch(() => props.resetTrigger, resetSimulation);
 
@@ -78,7 +80,6 @@ function handleLike(idx, event) {
     likedPhotos.value.add(idx);
   }
   likedPhotos.value = new Set(likedPhotos.value);
-  statusMsg.value = `Foto ${idx + 1} ${likedPhotos.value.has(idx) ? "disukai" : "batal disukai"}.`;
 }
 
 function handleDownloadAll(event) {
@@ -86,7 +87,11 @@ function handleDownloadAll(event) {
     handleFlagClick("download-all-btn", 'Tombol "Unduh Semua"', event);
     return;
   }
-  statusMsg.value = "Mempersiapkan 48 foto untuk diunduh sebagai arsip ZIP...";
+  downloadReady.value = true;
+  if (dlTimer) clearTimeout(dlTimer);
+  dlTimer = setTimeout(() => {
+    downloadReady.value = false;
+  }, 2600);
 }
 
 /* CACAT UTAMA: hapus album permanen tanpa Undo */
@@ -96,7 +101,7 @@ function handleDeleteAlbum(event) {
     return;
   }
   albumDeleted.value = true;
-  statusMsg.value = "";
+  downloadReady.value = false;
 }
 </script>
 
@@ -215,12 +220,17 @@ function handleDeleteAlbum(event) {
           <!-- Decoy: Unduh -->
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-            :class="flagRingClass('download-all-btn')"
+            class="inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors"
+            :class="[
+              downloadReady && !isFlagMode
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+              flagRingClass('download-all-btn'),
+            ]"
             @click="handleDownloadAll($event)"
           >
             <Download class="h-3.5 w-3.5" />
-            Unduh Semua
+            {{ downloadReady && !isFlagMode ? '✓ Siap Diunduh (ZIP)' : 'Unduh Semua' }}
           </button>
 
           <!-- TARGET CACAT UTAMA: hapus permanen tanpa undo -->
@@ -235,13 +245,6 @@ function handleDeleteAlbum(event) {
           </button>
         </div>
       </template>
-
-      <p
-        v-if="statusMsg && !isFlagMode"
-        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
-      >
-        {{ statusMsg }}
-      </p>
     </div>
   </SimBrowserChrome>
 </template>
