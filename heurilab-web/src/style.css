@@ -4,30 +4,29 @@
   --font-sans:
     "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
-  --color-hl-bg: #f7f7f4;
+  --color-hl-bg: #fff9ee;
   --color-hl-surface: #ffffff;
-  --color-hl-ink: #20211f;
-  --color-hl-muted: #777873;
-  --color-hl-border: #e5e5e0;
-  --color-hl-accent: #526b58;
-  --color-hl-accent-hover: #3f5444;
-  --color-hl-olive: #a3a58a;
-  --color-hl-beige: #eae6da;
-  --color-hl-danger: #b93829;
+  --color-hl-ink: #1e1b2e;
+  --color-hl-muted: #656178;
+  --color-hl-border: #1e1b2e;
+  --color-hl-accent: #7c5cff;
+  --color-hl-accent-hover: #6747e8;
+  --color-hl-yellow: #ffd43b;
+  --color-hl-coral: #ff6b6b;
+  --color-hl-mint: #20d49b;
+  --color-hl-danger: #e11d48;
 }
 
 @layer base {
   :root {
-    --hl-bg: #f7f7f4;
+    --hl-bg: #fff9ee;
     --hl-surface: #ffffff;
-    --hl-ink: #20211f;
-    --hl-muted: #777873;
-    --hl-border: #e5e5e0;
-    --hl-accent: #526b58;
-    --hl-accent-hover: #3f5444;
-    --hl-olive: #a3a58a;
-    --hl-beige: #eae6da;
-    --hl-danger: #b93829;
+    --hl-ink: #1e1b2e;
+    --hl-muted: #656178;
+    --hl-border: #e9dfce;
+    --hl-accent: #7c5cff;
+    --hl-accent-hover: #6747e8;
+    --hl-danger: #e11d48;
   }
 
   html {

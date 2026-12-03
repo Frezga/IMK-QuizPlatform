@@ -88,7 +88,7 @@ async function handleSubmit() {
         :animate="{ opacity: 1 }"
         :exit="{ opacity: 0 }"
         :transition="{ duration: 0.16 }"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#20211F]/35 p-4"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B2E]/45 p-4 backdrop-blur-[1px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="guest-login-title"
@@ -100,24 +100,27 @@ async function handleSubmit() {
           :animate="{ opacity: 1, scale: 1, y: 0 }"
           :exit="{ opacity: 0, scale: 0.98, y: 6 }"
           :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
-          class="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-6 shadow-sm"
+          class="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border-2 border-[#1E1B2E] bg-white p-6 shadow-[6px_6px_0_#7C5CFF]"
         >
           <button
             type="button"
-            class="absolute right-4 top-4 rounded-md border border-[#E5E5E0] p-1.5 text-[#777873] transition-colors hover:border-[#20211F] hover:text-[#20211F]"
+            class="absolute right-4 top-4 rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:bg-[#FFD43B]"
             aria-label="Tutup modal masuk"
             @click="closeGuestModal"
           >
-            <X class="h-4 w-4" :stroke-width="1.75" />
+            <X class="h-4 w-4" :stroke-width="2" />
           </button>
 
           <div
-            class="mb-3 flex items-center gap-2 pr-8 text-xs font-medium text-[#526B58]"
-          ></div>
+            class="mb-3 flex items-center gap-2 pr-8 text-xs font-bold text-[#7C5CFF]"
+          >
+            <ShieldCheck class="h-4 w-4" :stroke-width="2.2" />
+            <span>Akun Pembelajaran</span>
+          </div>
 
           <h2
             id="guest-login-title"
-            class="text-xl font-bold tracking-tight text-[#20211F]"
+            class="text-xl font-extrabold tracking-tight text-[#1E1B2E]"
           >
             {{
               activeTab === "register"
@@ -125,7 +128,7 @@ async function handleSubmit() {
                 : "Masuk ke Akun Anda"
             }}
           </h2>
-          <p class="mt-1.5 text-sm leading-relaxed text-[#777873]">
+          <p class="mt-1.5 text-sm leading-relaxed text-[#656178]">
             {{
               activeTab === "register"
                 ? "Daftarkan username unik dan PIN 4–6 angka untuk menyimpan progres, XP, serta peringkat kelas."
@@ -135,18 +138,18 @@ async function handleSubmit() {
 
           <!-- Tab Daftar Baru / Masuk Akun -->
           <div
-            class="mt-5 grid grid-cols-2 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-1"
+            class="mt-5 grid grid-cols-2 rounded-full border-2 border-[#1E1B2E] bg-[#FFF9EE] p-1"
             role="tablist"
           >
             <button
               type="button"
               role="tab"
               :aria-selected="activeTab === 'register'"
-              class="rounded py-1.5 text-xs font-semibold transition-colors"
+              class="rounded-full py-1.5 text-xs font-extrabold transition-all"
               :class="
                 activeTab === 'register'
-                  ? 'bg-[#FFFFFF] text-[#20211F] shadow-2xs border border-[#E5E5E0]'
-                  : 'text-[#777873] hover:text-[#20211F]'
+                  ? 'bg-[#7C5CFF] text-white'
+                  : 'text-[#656178] hover:text-[#1E1B2E]'
               "
               @click="switchTab('register')"
             >
@@ -156,11 +159,11 @@ async function handleSubmit() {
               type="button"
               role="tab"
               :aria-selected="activeTab === 'login'"
-              class="rounded py-1.5 text-xs font-semibold transition-colors"
+              class="rounded-full py-1.5 text-xs font-extrabold transition-all"
               :class="
                 activeTab === 'login'
-                  ? 'bg-[#FFFFFF] text-[#20211F] shadow-2xs border border-[#E5E5E0]'
-                  : 'text-[#777873] hover:text-[#20211F]'
+                  ? 'bg-[#7C5CFF] text-white'
+                  : 'text-[#656178] hover:text-[#1E1B2E]'
               "
               @click="switchTab('login')"
             >
@@ -191,7 +194,7 @@ async function handleSubmit() {
                 autocomplete="username"
                 autofocus
                 placeholder="Contoh: Andi"
-                class="w-full rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#20211F] placeholder:text-[#A3A58A] focus:border-[#526B58] focus:outline-none"
+                class="w-full rounded-xl border-2 border-[#E6DEC9] bg-white px-3.5 py-2.5 text-sm font-medium text-[#1E1B2E] placeholder:text-[#A59EB6] focus:border-[#7C5CFF] focus:outline-none"
               />
 
               <p v-if="wasSanitized" class="mt-1.5 text-xs text-[#777873]">
@@ -230,7 +233,7 @@ async function handleSubmit() {
                   maxlength="6"
                   autocomplete="off"
                   placeholder="Masukkan 4–6 digit angka"
-                  class="w-full rounded-md border border-[#E5E5E0] bg-[#FFFFFF] py-2.5 pl-3.5 pr-10 text-sm tracking-widest text-[#20211F] tabular-nums placeholder:tracking-normal placeholder:text-[#A3A58A] focus:border-[#526B58] focus:outline-none"
+                  class="w-full rounded-xl border-2 border-[#E6DEC9] bg-white py-2.5 pl-3.5 pr-10 text-sm font-bold tracking-widest text-[#1E1B2E] tabular-nums placeholder:font-normal placeholder:tracking-normal placeholder:text-[#A59EB6] focus:border-[#7C5CFF] focus:outline-none"
                   @input="handlePinInput"
                 />
                 <button
@@ -252,15 +255,11 @@ async function handleSubmit() {
               {{ errorMessage }}
             </p>
 
-            <div
-              class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-3 text-xs leading-relaxed text-[#777873]"
-            ></div>
-
-            <div class="space-y-2 pt-1">
+            <div class="space-y-2.5 pt-2">
               <button
                 type="submit"
                 :disabled="isSubmitting || !cleanedPreview || !isPinValid"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF6B6B] px-4 py-2.5 text-sm font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#8E89A0] disabled:shadow-none"
               >
                 <span>
                   {{
@@ -271,12 +270,12 @@ async function handleSubmit() {
                         : "Masuk & Lanjutkan"
                   }}
                 </span>
-                <ArrowRight class="h-4 w-4" :stroke-width="1.75" />
+                <ArrowRight class="h-4 w-4" :stroke-width="2" />
               </button>
 
               <button
                 type="button"
-                class="inline-flex w-full items-center justify-center rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#777873] transition-colors hover:border-[#20211F] hover:text-[#20211F]"
+                class="inline-flex w-full items-center justify-center rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2.5 text-sm font-bold text-[#1E1B2E] transition-colors hover:bg-[#FFF9EE]"
                 @click="closeGuestModal"
               >
                 Lewati &amp; Coba Tanpa Masuk

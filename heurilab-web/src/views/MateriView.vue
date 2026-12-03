@@ -1,102 +1,131 @@
 <script setup>
-import { computed, ref } from "vue";
-import { useRouter } from "vue-router";
-import { Check, ArrowRight, BookOpenCheck } from "lucide-vue-next";
-import { HEURISTICS_DATA, getMissionsByTopic } from "@/data/missionsData";
-import { useGameSession } from "@/composables/useGameSession";
-import TheoryDetailModal from "@/components/common/TheoryDetailModal.vue";
-import ProgressBar from "@/components/ui/ProgressBar.vue";
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  Check,
+  ArrowRight,
+  BookOpenCheck,
+  BarChart3,
+  Globe,
+  RotateCcw,
+  Equal,
+  ShieldAlert,
+  Eye,
+  Gauge,
+  Sparkles,
+  LifeBuoy,
+  HelpCircle,
+} from 'lucide-vue-next'
+import { HEURISTICS_DATA, getMissionsByTopic } from '@/data/missionsData'
+import { useGameSession } from '@/composables/useGameSession'
+import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
+import ProgressBar from '@/components/ui/ProgressBar.vue'
 
-const router = useRouter();
-const { completedCount, heuristicMasteryMap } = useGameSession();
+const router = useRouter()
+const { completedCount, heuristicMasteryMap } = useGameSession()
 
-const theoryModalOpen = ref(false);
-const selectedHeuristicNumber = ref("01");
-const activeFilter = ref("all"); // 'all' | 'pending' | 'done'
+const theoryModalOpen = ref(false)
+const selectedHeuristicNumber = ref('01')
+const activeFilter = ref('all') // 'all' | 'pending' | 'done'
 
-function isHeuristicDone(missionCode) {
-  return (heuristicMasteryMap.value[missionCode] ?? 0) === 100;
+const CARD_PALETTES = {
+  '01': { bg: 'bg-[#32B5F6]', iconColor: 'text-[#0284C7]', icon: BarChart3 },
+  '02': { bg: 'bg-[#FFC83D]', iconColor: 'text-[#B45309]', icon: Globe },
+  '03': { bg: 'bg-[#FF7BC3]', iconColor: 'text-[#BE185D]', icon: RotateCcw },
+  '04': { bg: 'bg-[#20D49B]', iconColor: 'text-[#047857]', icon: Equal },
+  '05': { bg: 'bg-[#9B82FF]', iconColor: 'text-[#6D28D9]', icon: ShieldAlert },
+  '06': { bg: 'bg-[#FF9D6E]', iconColor: 'text-[#C2410C]', icon: Eye },
+  '07': { bg: 'bg-[#84DC44]', iconColor: 'text-[#3F6212]', icon: Gauge },
+  '08': { bg: 'bg-[#FF6B6B]', iconColor: 'text-[#BE123C]', icon: Sparkles },
+  '09': { bg: 'bg-[#4EBDF7]', iconColor: 'text-[#0369A1]', icon: LifeBuoy },
+  '10': { bg: 'bg-[#FFD55A]', iconColor: 'text-[#B45309]', icon: HelpCircle },
 }
 
-const masteryPercent = computed(() =>
-  Math.round((completedCount.value / 10) * 100),
-);
+function getCardTheme(number) {
+  return CARD_PALETTES[number] || CARD_PALETTES['01']
+}
+
+function isHeuristicDone(missionCode) {
+  return (heuristicMasteryMap.value[missionCode] ?? 0) === 100
+}
+
+const masteryPercent = computed(() => Math.round((completedCount.value / 10) * 100))
 
 const filteredHeuristics = computed(() => {
-  if (activeFilter.value === "done") {
-    return HEURISTICS_DATA.filter((h) => isHeuristicDone(h.missionCode));
+  if (activeFilter.value === 'done') {
+    return HEURISTICS_DATA.filter((h) => isHeuristicDone(h.missionCode))
   }
-  if (activeFilter.value === "pending") {
-    return HEURISTICS_DATA.filter((h) => !isHeuristicDone(h.missionCode));
+  if (activeFilter.value === 'pending') {
+    return HEURISTICS_DATA.filter((h) => !isHeuristicDone(h.missionCode))
   }
-  return HEURISTICS_DATA;
-});
+  return HEURISTICS_DATA
+})
 
 function getTopicProgress(item) {
-  const missions = getMissionsByTopic(item.number);
-  const total = missions.length;
-  const pct = heuristicMasteryMap.value[item.missionCode] ?? 0;
-  const done = Math.round((pct / 100) * total);
-  return { done, total, pct };
+  const missions = getMissionsByTopic(item.number)
+  const total = missions.length
+  const pct = heuristicMasteryMap.value[item.missionCode] ?? 0
+  const done = Math.round((pct / 100) * total)
+  return { done, total, pct }
 }
 
 function openTheoryModal(heuristicNumber) {
-  selectedHeuristicNumber.value = heuristicNumber;
-  theoryModalOpen.value = true;
+  selectedHeuristicNumber.value = heuristicNumber
+  theoryModalOpen.value = true
 }
 
 function handleStartMissionFromTheory(missionCode) {
-  theoryModalOpen.value = false;
-  router.push({ path: "/arena", query: { mission: missionCode } });
+  theoryModalOpen.value = false
+  router.push({ path: '/arena', query: { mission: missionCode } })
 }
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-7">
-    <!-- Compact Knowledge Library Header -->
-    <div
-      class="flex flex-col gap-4 border-b border-[#E5E5E0] pb-4 lg:flex-row lg:items-center lg:justify-between"
-    >
+  <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <!-- Header & Overall Mastery -->
+    <div class="flex flex-col gap-4 pb-5 lg:flex-row lg:items-center lg:justify-between">
       <div class="max-w-2xl">
-        <h1
-          class="text-xl font-bold tracking-tight text-[#20211F] sm:text-2xl"
-        >
-          Materi 10 Usability Heuristics
+        <h1 class="text-2xl font-extrabold tracking-tight text-[#1E1B2E] sm:text-3xl">
+          Materi 10
+          <span class="inline-block rounded-xl bg-[#FFD43B] px-3 py-0.5 text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]">
+            Heuristics
+          </span>
         </h1>
-        <p class="mt-1 text-xs leading-relaxed text-[#777873] sm:text-sm">
-          Pilih salah satu prinsip di bawah untuk membaca ringkasan teori dan langsung mencoba simulasinya.
+        <p class="mt-2 text-xs leading-relaxed text-[#656178] sm:text-sm">
+          Pilih satu prinsip untuk membaca ringkasan teori dan mencoba simulasinya.
         </p>
       </div>
 
-      <!-- Compact Mastery Strip -->
-      <div
-        class="w-full rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] px-4 py-3 lg:w-68"
-      >
+      <!-- Penguasaan Materi Card -->
+      <div class="w-full rounded-2xl border-2 border-[#1E1B2E] bg-white px-4 py-3 shadow-[4px_4px_0_#20D49B] lg:w-72">
         <div class="flex items-center justify-between text-xs">
-          <span class="font-semibold text-[#20211F]">Penguasaan Materi</span>
-          <span class="font-bold text-[#526B58] tabular-nums">
-            {{ completedCount }}/10 ({{ masteryPercent }}%)
+          <span class="font-bold text-[#1E1B2E]">Penguasaan materi</span>
+          <span class="font-extrabold text-[#1E1B2E] tabular-nums">
+            {{ completedCount }}/10
           </span>
         </div>
-        <ProgressBar class="mt-2" :value="masteryPercent" />
+        <ProgressBar
+          class="mt-2"
+          height-class="h-2.5"
+          track-class="bg-[#E6FAF3]"
+          fill-class="bg-[#20D49B]"
+          :value="masteryPercent"
+        />
       </div>
     </div>
 
-    <!-- Filter Bar -->
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-      <div
-        class="inline-flex rounded-md border border-[#E5E5E0] bg-[#FFFFFF] p-0.5"
-        role="tablist"
-      >
+    <!-- Filter Pills Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" role="tablist">
         <button
           type="button"
           role="tab"
           :aria-selected="activeFilter === 'all'"
-          class="rounded px-3 py-1 text-xs font-semibold transition-colors"
+          class="rounded-full px-4 py-1.5 text-xs font-bold transition-all"
           :class="
             activeFilter === 'all'
-              ? 'bg-[#20211F] text-white'
-              : 'text-[#777873] hover:text-[#20211F]'
+              ? 'bg-[#1E1B2E] text-white shadow-[2px_2px_0_#7C5CFF]'
+              : 'border border-[#DDD3C0] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
           "
           @click="activeFilter = 'all'"
         >
@@ -106,25 +135,25 @@ function handleStartMissionFromTheory(missionCode) {
           type="button"
           role="tab"
           :aria-selected="activeFilter === 'pending'"
-          class="rounded px-3 py-1 text-xs font-semibold transition-colors"
+          class="rounded-full px-4 py-1.5 text-xs font-bold transition-all"
           :class="
             activeFilter === 'pending'
-              ? 'bg-[#20211F] text-white'
-              : 'text-[#777873] hover:text-[#20211F]'
+              ? 'bg-[#1E1B2E] text-white shadow-[2px_2px_0_#FFD43B]'
+              : 'border border-[#DDD3C0] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
           "
           @click="activeFilter = 'pending'"
         >
-          Belum Selesai ({{ 10 - completedCount }})
+          Belum selesai ({{ 10 - completedCount }})
         </button>
         <button
           type="button"
           role="tab"
           :aria-selected="activeFilter === 'done'"
-          class="rounded px-3 py-1 text-xs font-semibold transition-colors"
+          class="rounded-full px-4 py-1.5 text-xs font-bold transition-all"
           :class="
             activeFilter === 'done'
-              ? 'bg-[#526B58] text-white'
-              : 'text-[#777873] hover:text-[#20211F]'
+              ? 'bg-[#20D49B] text-[#1E1B2E] border-2 border-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]'
+              : 'border border-[#DDD3C0] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
           "
           @click="activeFilter = 'done'"
         >
@@ -132,116 +161,103 @@ function handleStartMissionFromTheory(missionCode) {
         </button>
       </div>
 
-      <span class="text-xs text-[#777873]">
-        10 Prinsip Jakob Nielsen · Klik kartu untuk mulai
+      <span class="text-xs font-medium text-[#656178]">
+        10 prinsip Jakob Nielsen · klik kartu untuk mulai
       </span>
     </div>
 
     <!-- Empty Filter State -->
     <div
       v-if="filteredHeuristics.length === 0"
-      class="mt-6 rounded-lg border border-dashed border-[#E5E5E0] bg-[#FFFFFF] px-6 py-10 text-center"
+      class="mt-6 rounded-3xl border-2 border-dashed border-[#1E1B2E]/30 bg-white px-6 py-12 text-center"
     >
-      <BookOpenCheck
-        class="mx-auto h-6 w-6 text-[#526B58]"
-        :stroke-width="1.75"
-      />
-      <p class="mt-3 text-sm font-semibold text-[#20211F]">
+      <BookOpenCheck class="mx-auto h-7 w-7 text-[#7C5CFF]" :stroke-width="2" />
+      <p class="mt-3 text-sm font-bold text-[#1E1B2E]">
         {{
-          activeFilter === "pending"
-            ? "Seluruh 10 prinsip heuristik sudah Anda kuasai."
-            : "Belum ada materi yang diselesaikan."
+          activeFilter === 'pending'
+            ? 'Seluruh 10 prinsip heuristik sudah Anda kuasai.'
+            : 'Belum ada materi yang diselesaikan.'
         }}
       </p>
       <button
         type="button"
-        class="mt-3 text-xs font-semibold text-[#526B58] underline underline-offset-4"
+        class="mt-3 rounded-full bg-[#1E1B2E] px-4 py-1.5 text-xs font-bold text-white"
         @click="activeFilter = 'all'"
       >
         Tampilkan semua materi
       </button>
     </div>
 
-    <!-- Symmetrical 5x2 Matrix Grid (All 10 cards visible without scrolling) -->
+    <!-- Symmetrical 5x2 Colorful Bento Cards -->
     <div
       v-else
-      class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+      class="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5"
     >
       <button
         v-for="item in filteredHeuristics"
         :key="item.number"
         type="button"
         :title="item.title"
-        class="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border bg-[#FFFFFF] p-4 text-left transition-all hover:-translate-y-0.5"
-        :class="
-          isHeuristicDone(item.missionCode)
-            ? 'border-[#526B58]/45 hover:border-[#526B58]'
-            : 'border-[#E5E5E0] hover:border-[#20211F]'
-        "
+        class="group relative flex h-full min-h-[245px] flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#1E1B2E] p-4 text-left shadow-[4px_4px_0_#1E1B2E] transition-transform hover:-translate-y-1"
+        :class="getCardTheme(item.number).bg"
         @click="openTheoryModal(item.number)"
       >
         <div>
-          <!-- Top Row: Index + Status -->
+          <!-- Top Row: Icon + Status Pill -->
           <div class="flex items-center justify-between gap-2">
             <span
-              class="flex h-7 w-7 items-center justify-center rounded text-[11px] font-bold tabular-nums transition-colors"
-              :class="
-                isHeuristicDone(item.missionCode)
-                  ? 'bg-[#526B58] text-white'
-                  : 'bg-[#EAE6DA] text-[#20211F] group-hover:bg-[#20211F] group-hover:text-white'
-              "
+              class="flex h-8 w-8 items-center justify-center rounded-xl bg-white shadow-xs"
+              :class="getCardTheme(item.number).iconColor"
             >
-              {{ item.number }}
+              <component :is="getCardTheme(item.number).icon" class="h-4 w-4" :stroke-width="2.2" />
             </span>
 
             <span
               v-if="isHeuristicDone(item.missionCode)"
-              class="inline-flex items-center gap-1 rounded bg-[#EDF3EE] px-1.5 py-0.5 text-[10px] font-semibold text-[#526B58]"
+              class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#047857]"
             >
-              <Check class="h-2.5 w-2.5" :stroke-width="2.5" />
+              <Check class="h-3 w-3" :stroke-width="2.5" />
               Selesai
             </span>
             <span
               v-else
-              class="text-[11px] font-medium text-[#777873] tabular-nums"
+              class="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-extrabold text-[#1E1B2E] tabular-nums"
             >
-              {{ getTopicProgress(item).done }}/{{ getTopicProgress(item).total }} Soal
+              {{ getTopicProgress(item).done }}/{{ getTopicProgress(item).total }} soal
             </span>
           </div>
 
+          <!-- Big Translucent Number -->
+          <p class="mt-3 text-2xl font-extrabold leading-none tracking-tight text-[#1E1B2E]/35 tabular-nums">
+            {{ item.number }}
+          </p>
+
           <!-- Title & Summary -->
-          <h2
-            class="mt-3 line-clamp-2 min-h-[2.35rem] text-[13px] font-bold leading-snug text-[#20211F]"
-          >
+          <h2 class="mt-1.5 line-clamp-2 min-h-[2.35rem] text-[13px] font-extrabold leading-snug text-[#1E1B2E]">
             {{ item.title }}
           </h2>
-          <p class="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-[#777873]">
+          <p class="mt-1.5 line-clamp-3 text-[11px] font-medium leading-relaxed text-[#1E1B2E]/80">
             {{ item.shortSummary }}
           </p>
         </div>
 
-        <!-- Bottom Action & Progress Strip -->
+        <!-- Bottom Bar -->
         <div class="mt-4">
-          <div class="flex items-center justify-between border-t border-[#F0F0EC] pt-2.5 text-[11px]">
-            <span class="font-medium text-[#777873] tabular-nums">
-              {{ getTopicProgress(item).pct }}%
-            </span>
-            <span
-              class="inline-flex items-center gap-1 font-semibold text-[#20211F] transition-colors group-hover:text-[#526B58]"
-            >
-              <span>Mulai</span>
-              <ArrowRight
-                class="h-3 w-3 transition-transform group-hover:translate-x-0.5"
-                :stroke-width="2"
-              />
-            </span>
-          </div>
-
-          <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#F0F0EC]">
+          <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/55">
             <div
-              class="h-full rounded-full bg-[#526B58] transition-all duration-300"
+              class="h-full rounded-full bg-[#1E1B2E] transition-all duration-300"
               :style="{ width: `${getTopicProgress(item).pct}%` }"
             />
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-[#1E1B2E] tabular-nums">
+              {{ getTopicProgress(item).pct }}%
+            </span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#1E1B2E] px-3 py-1 text-[11px] font-bold text-white transition-transform group-hover:translate-x-0.5">
+              <span>Mulai</span>
+              <ArrowRight class="h-3 w-3" :stroke-width="2.2" />
+            </span>
           </div>
         </div>
       </button>

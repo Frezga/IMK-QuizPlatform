@@ -1,12 +1,23 @@
 <script setup>
-import { computed } from "vue";
-import { useRouter } from "vue-router";
-import { ArrowRight, BookOpen, Heart, Trophy, Check } from "lucide-vue-next";
-import { HEURISTICS_DATA } from "@/data/missionsData";
-import { useGameSession } from "@/composables/useGameSession";
-import ProgressBar from "@/components/ui/ProgressBar.vue";
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  ArrowRight,
+  BookOpen,
+  Heart,
+  Trophy,
+  Check,
+  Sparkles,
+  Play,
+  Zap,
+  MousePointerClick,
+  Star,
+} from 'lucide-vue-next'
+import { HEURISTICS_DATA, MISSIONS_DATA } from '@/data/missionsData'
+import { useGameSession } from '@/composables/useGameSession'
+import ProgressBar from '@/components/ui/ProgressBar.vue'
 
-const router = useRouter();
+const router = useRouter()
 const {
   currentUser,
   completedCount,
@@ -14,171 +25,181 @@ const {
   userBadges,
   totalScore,
   recommendedNextHeuristic,
-} = useGameSession();
+} = useGameSession()
 
-const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1);
-const xpIntoLevel = computed(() => totalScore.value % 200);
-const levelProgressPercent = computed(() =>
-  Math.round((xpIntoLevel.value / 200) * 100),
-);
-const masteryPercent = computed(() =>
-  Math.round((completedCount.value / 10) * 100),
-);
+const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1)
+const xpIntoLevel = computed(() => totalScore.value % 200)
+const levelProgressPercent = computed(() => Math.round((xpIntoLevel.value / 200) * 100))
+const masteryPercent = computed(() => Math.round((completedCount.value / 10) * 100))
+const totalMissionsCount = computed(() => MISSIONS_DATA.length)
+
+const PATH_PASTEL_TINTS = [
+  'bg-[#DDF3FF] text-[#0369A1]',
+  'bg-[#D8F8EC] text-[#047857]',
+  'bg-[#FCE7F3] text-[#BE185D]',
+  'bg-[#FFE8EC] text-[#BE123C]',
+  'bg-[#FEF3C7] text-[#B45309]',
+  'bg-[#E0E7FF] text-[#4338CA]',
+  'bg-[#D8F8EC] text-[#047857]',
+  'bg-[#FCE7F3] text-[#BE185D]',
+  'bg-[#FFE8EC] text-[#BE123C]',
+  'bg-[#FEF3C7] text-[#B45309]',
+]
 
 function launchMission(missionCode) {
-  router.push({ path: "/arena", query: { mission: missionCode } });
+  router.push({ path: '/arena', query: { mission: missionCode } })
 }
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-    <!-- Hero Section: Asymmetric Swiss Editorial Grid -->
-    <section
-      class="grid items-start gap-8 border-b border-[#E5E5E0] pb-10 lg:grid-cols-12 lg:gap-10"
-    >
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <!-- Hero Section -->
+    <section class="grid items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-10">
       <div class="lg:col-span-7">
-        <p
-          class="text-xs font-semibold uppercase tracking-[0.14em] text-[#526B58]"
-        >
-          LABORATORIUM USABILITY HEURISTICS
-        </p>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FCE7F3] px-3.5 py-1.5 text-xs font-bold text-[#BE185D]">
+          <Sparkles class="h-3.5 w-3.5" :stroke-width="2.2" />
+          <span>Laboratorium Usability Heuristics</span>
+        </span>
 
-        <h1
-          class="mt-3 text-3xl font-bold tracking-tight text-[#20211F] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.14]"
-        >
-          Kuasai 10 Usability Heuristics Lewat Simulasi Kasus
+        <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#1E1B2E] sm:text-4xl lg:text-[2.85rem] lg:leading-[1.16]">
+          Kuasai 10 Heuristik
+          <span class="block sm:inline">
+            lewat
+            <span class="inline-block rounded-2xl bg-[#7C5CFF] px-3.5 py-0.5 text-white shadow-[3px_3px_0_#1E1B2E]">
+              simulasi
+            </span>
+          </span>
+          <span class="mt-1.5 inline-block rounded-2xl bg-[#FFD43B] px-3.5 py-0.5 text-[#1E1B2E] shadow-[3px_3px_0_#1E1B2E]">
+            kasus nyata
+          </span>
         </h1>
 
-        <p
-          class="mt-4 max-w-xl text-sm leading-relaxed text-[#777873] sm:text-base"
-        >
-          Pilih materi prinsip usability Jakob Nielsen, uji prototipe antarmuka
-          secara langsung, dan tandai elemen yang melanggar kaidah desain.
+        <p class="mt-5 max-w-xl text-sm leading-relaxed text-[#656178] sm:text-base">
+          Pilih prinsip Jakob Nielsen, uji prototipe antarmuka secara langsung, lalu tandai elemen yang melanggar kaidah desain. Seru, singkat, dan langsung terukur!
         </p>
 
-        <div class="mt-7 flex flex-wrap items-center gap-3">
+        <div class="mt-7 flex flex-wrap items-center gap-3.5">
           <RouterLink
             to="/materi"
-            class="inline-flex items-center gap-2 rounded-md bg-[#526B58] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444]"
+            class="inline-flex items-center gap-2 rounded-full bg-[#FF6B6B] px-6 py-3 text-sm font-bold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
           >
-            <BookOpen class="h-4 w-4" :stroke-width="1.75" />
-            <span>Jelajahi Materi 10 Heuristik</span>
-            <ArrowRight class="h-4 w-4" :stroke-width="1.75" />
+            <BookOpen class="h-4 w-4" :stroke-width="2" />
+            <span>Jelajahi Materi</span>
+            <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
           </RouterLink>
 
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#20211F] transition-colors hover:border-[#526B58] hover:text-[#526B58]"
+            class="inline-flex items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-5 py-2.5 text-sm font-bold text-[#1E1B2E] shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
             @click="launchMission(recommendedNextHeuristic.missionCode)"
           >
-            <span
-              >Langsung ke Arena (#{{ recommendedNextHeuristic.number }})</span
-            >
+            <Play class="h-3.5 w-3.5 fill-[#20D49B] text-[#20D49B]" />
+            <span>Langsung ke Arena #{{ recommendedNextHeuristic.number }}</span>
           </button>
+        </div>
+
+        <!-- Ringkasan Pill Statistik -->
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-[#DDF3FF] px-3 py-1 text-xs font-bold text-[#0369A1]">
+            10 prinsip
+          </span>
+          <span class="rounded-full bg-[#D8F8EC] px-3 py-1 text-xs font-bold text-[#047857]">
+            {{ totalMissionsCount }} kasus simulasi
+          </span>
+          <span class="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#B45309]">
+            6 lencana
+          </span>
         </div>
       </div>
 
-      <!-- Panel Telemetry Belajar (Level, XP, Lives, Learning Path 01-10) -->
+      <!-- Panel Telemetry Belajar -->
       <div class="lg:col-span-5">
-        <div class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-5">
-          <div
-            class="flex items-center justify-between border-b border-[#E5E5E0] pb-3.5"
-          >
+        <div class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-6 shadow-[6px_6px_0_#7C5CFF]">
+          <div class="flex items-start justify-between gap-3">
             <div>
-              <p
-                class="text-[11px] font-semibold uppercase tracking-wider text-[#777873]"
-              >
-                STATUS PEMBELAJAR
+              <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#656178]">
+                STATUS PEMBELAJARAN
               </p>
-              <p class="mt-0.5 text-sm font-bold text-[#20211F]">
-                {{
-                  currentUser
-                    ? currentUser.name
-                    : "Mode Eksplorasi (Tanpa Akun)"
-                }}
+              <p class="mt-1 text-base font-extrabold text-[#1E1B2E]">
+                {{ currentUser ? currentUser.name : 'Mode Eksplorasi' }}
+              </p>
+              <p class="text-xs text-[#656178]">
+                {{ currentUser ? 'Progres tersinkron otomatis' : 'Tanpa akun' }}
               </p>
             </div>
-            <span
-              class="rounded bg-[#EAE6DA] px-2.5 py-1 text-xs font-bold text-[#20211F] tabular-nums"
-            >
+            <span class="inline-flex items-center gap-1 rounded-full bg-[#FFD43B] px-3 py-1 text-xs font-extrabold text-[#1E1B2E] tabular-nums shadow-[2px_2px_0_#1E1B2E]">
+              <Zap class="h-3.5 w-3.5 fill-current" />
               Level {{ currentLevel }}
             </span>
           </div>
 
           <!-- XP & Level Progress -->
-          <div class="mt-4">
+          <div class="mt-5">
             <div class="flex items-baseline justify-between text-xs">
-              <span class="font-semibold text-[#20211F] tabular-nums">
+              <span class="font-extrabold text-[#1E1B2E] tabular-nums">
                 {{ totalScore }} XP
               </span>
-              <span class="text-[#777873] tabular-nums">
-                {{ xpIntoLevel }}/200 XP ke Level {{ currentLevel + 1 }}
+              <span class="font-medium text-[#656178] tabular-nums">
+                {{ xpIntoLevel }}/200 ke Level {{ currentLevel + 1 }}
               </span>
             </div>
-            <ProgressBar class="mt-2" :value="levelProgressPercent" />
+            <ProgressBar class="mt-2" height-class="h-2.5" :value="levelProgressPercent" />
           </div>
 
-          <!-- Ringkasan Angka (Mastery, Badges, Lives) -->
-          <div
-            class="mt-4 grid grid-cols-3 divide-x divide-[#E5E5E0] rounded-md border border-[#E5E5E0] bg-[#F7F7F4] py-2.5 text-center"
-          >
-            <div class="px-2">
-              <p class="text-[11px] text-[#777873]">Materi</p>
-              <p class="mt-0.5 text-sm font-bold text-[#20211F] tabular-nums">
+          <!-- 3 Pastel Metric Boxes -->
+          <div class="mt-5 grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-2xl bg-[#DDF3FF] px-2 py-3">
+              <p class="text-[11px] font-bold text-[#0369A1]">Materi</p>
+              <p class="mt-0.5 text-base font-extrabold text-[#1E1B2E] tabular-nums">
                 {{ completedCount }}/10
               </p>
             </div>
-            <div class="px-2">
-              <p class="text-[11px] text-[#777873]">Badges</p>
-              <p class="mt-0.5 text-sm font-bold text-[#20211F] tabular-nums">
+            <div class="rounded-2xl bg-[#D8F8EC] px-2 py-3">
+              <p class="text-[11px] font-bold text-[#047857]">Badges</p>
+              <p class="mt-0.5 text-base font-extrabold text-[#1E1B2E] tabular-nums">
                 {{ userBadges.length }}/6
               </p>
             </div>
-            <div class="px-2">
-              <p class="text-[11px] text-[#777873]">Nyawa / Misi</p>
-              <div
-                class="mt-1 flex items-center justify-center gap-0.5"
-                aria-label="3 nyawa per misi"
-              >
+            <div class="rounded-2xl bg-[#FFE6E6] px-2 py-3">
+              <p class="text-[11px] font-bold text-[#BE123C]">Nyawa</p>
+              <div class="mt-1.5 flex items-center justify-center gap-1" aria-label="3 nyawa per misi">
                 <Heart
                   v-for="n in 3"
                   :key="n"
-                  class="h-3.5 w-3.5 fill-[#B93829] text-[#B93829]"
-                  :stroke-width="1.75"
+                  class="h-3.5 w-3.5 fill-[#FB7185] text-[#FB7185]"
+                  :stroke-width="2"
                 />
               </div>
             </div>
           </div>
 
-          <!-- Learning Path 10 Heuristics Matrix -->
-          <div class="mt-4 border-t border-[#E5E5E0] pt-4">
+          <!-- Jalur Belajar Matrix 01-10 -->
+          <div class="mt-5 border-t border-[#F0EAE0] pt-4">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-[#20211F]"
-                >Jalur Belajar (01–10)</span
-              >
-              <span class="font-medium text-[#526B58] tabular-nums"
-                >{{ masteryPercent }}% Selesai</span
-              >
+              <span class="font-bold text-[#1E1B2E]">Jalur belajar</span>
+              <span class="font-bold text-[#656178] tabular-nums">{{ masteryPercent }}% selesai</span>
             </div>
 
-            <div class="mt-2.5 grid grid-cols-5 gap-1.5">
+            <div class="mt-3 grid grid-cols-5 gap-2">
               <button
-                v-for="item in HEURISTICS_DATA"
+                v-for="(item, idx) in HEURISTICS_DATA"
                 :key="item.number"
                 type="button"
                 :title="`#${item.number} · ${item.title}`"
-                class="flex items-center justify-center gap-1 rounded border py-1.5 text-xs font-semibold tabular-nums transition-colors"
+                class="flex items-center justify-center gap-1 rounded-full py-1.5 text-xs font-extrabold tabular-nums transition-transform hover:-translate-y-0.5"
                 :class="
                   (heuristicMasteryMap[item.missionCode] ?? 0) === 100
-                    ? 'border-[#526B58] bg-[#526B58] text-white'
-                    : 'border-[#E5E5E0] bg-[#F7F7F4] text-[#777873] hover:border-[#526B58] hover:text-[#20211F]'
+                    ? 'bg-[#20D49B] text-[#1E1B2E] border-2 border-[#1E1B2E]'
+                    : item.number === recommendedNextHeuristic.number
+                      ? 'bg-[#FFD43B] text-[#1E1B2E] border-2 border-[#1E1B2E]'
+                      : PATH_PASTEL_TINTS[idx % PATH_PASTEL_TINTS.length]
                 "
                 @click="launchMission(item.missionCode)"
               >
                 <Check
                   v-if="(heuristicMasteryMap[item.missionCode] ?? 0) === 100"
                   class="h-3 w-3"
-                  :stroke-width="2.25"
+                  :stroke-width="2.5"
                 />
                 <span>{{ item.number }}</span>
               </button>
@@ -188,109 +209,97 @@ function launchMission(missionCode) {
       </div>
     </section>
 
-    <!-- Editorial Lower Section: Alur Metode + Rekomendasi -->
-    <section class="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
-      <!-- Alur Metode Inspeksi (Editorial List, bukan card bertumpuk) -->
-      <div class="lg:col-span-7">
-        <div class="flex items-baseline justify-between">
-          <h2 class="text-base font-bold tracking-tight text-[#20211F]">
-            Alur Belajarmu
-          </h2>
-          <span class="text-xs font-medium text-[#777873]"
-            >3 Tahap Evaluasi</span
-          >
-        </div>
-
-        <ol class="mt-4 divide-y divide-[#E5E5E0] border-y border-[#E5E5E0]">
-          <li class="flex items-start gap-4 py-4">
-            <span class="mt-0.5 text-xs font-bold text-[#526B58] tabular-nums"
-              >01</span
-            >
-            <div>
-              <p class="text-sm font-semibold text-[#20211F]">
-                Pilih &amp; baca ringkasan teori
-              </p>
-              <p class="mt-1 text-xs leading-relaxed text-[#777873]">
-                Buka halaman Materi 10 Heuristik untuk memahami prinsip dasar
-                serta indikator cacat antarmuka.
-              </p>
-            </div>
-          </li>
-
-          <li class="flex items-start gap-4 py-4">
-            <span class="mt-0.5 text-xs font-bold text-[#526B58] tabular-nums"
-              >02</span
-            >
-            <div>
-              <p class="text-sm font-semibold text-[#20211F]">
-                Coba interaksi &amp; tandai pelanggaran
-              </p>
-              <p class="mt-1 text-xs leading-relaxed text-[#777873]">
-                Jalankan prototipe secara langsung di Arena, lalu aktifkan Mode
-                Tandai untuk memilih elemen yang bermasalah.
-              </p>
-            </div>
-          </li>
-
-          <li class="flex items-start gap-4 py-4">
-            <span class="mt-0.5 text-xs font-bold text-[#526B58] tabular-nums"
-              >03</span
-            >
-            <div>
-              <p class="text-sm font-semibold text-[#20211F]">
-                Lihat evaluasi &amp; rekomendasi desain
-              </p>
-              <p class="mt-1 text-xs leading-relaxed text-[#777873]">
-                Dapatkan konfirmasi teori, saran perbaikan UX yang konkret,
-                tambahan XP, dan lencana pencapaian.
-              </p>
-            </div>
-          </li>
-        </ol>
+    <!-- Alur Belajarmu: 4 Colorful Cards -->
+    <section class="pt-2">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-extrabold tracking-tight text-[#1E1B2E] sm:text-2xl">
+          Alur belajarmu
+        </h2>
+        <span class="rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1 text-xs font-bold text-[#1E1B2E]">
+          3 tahap evaluasi
+        </span>
       </div>
 
-      <!-- Rekomendasi Latihan Berikutnya -->
-      <div class="lg:col-span-5">
-        <div
-          class="flex h-full flex-col justify-between rounded-lg border border-[#E5E5E0] bg-[#EAE6DA]/55 p-6"
-        >
+      <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Langkah 01 -->
+        <div class="flex flex-col rounded-3xl bg-[#32B5F6] p-5 text-white shadow-[4px_4px_0_#1E1B2E]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#32B5F6]">
+            <BookOpen class="h-5 w-5" :stroke-width="2.2" />
+          </span>
+          <p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-white/85">
+            LANGKAH 01
+          </p>
+          <h3 class="mt-1 text-base font-extrabold leading-snug">
+            Baca ringkasan teori
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-white/90">
+            Pahami prinsip dasar serta indikator cacat antarmuka pada halaman Materi.
+          </p>
+        </div>
+
+        <!-- Langkah 02 -->
+        <div class="flex flex-col rounded-3xl bg-[#20D49B] p-5 text-white shadow-[4px_4px_0_#1E1B2E]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#0F9D73]">
+            <MousePointerClick class="h-5 w-5" :stroke-width="2.2" />
+          </span>
+          <p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-white/85">
+            LANGKAH 02
+          </p>
+          <h3 class="mt-1 text-base font-extrabold leading-snug">
+            Coba &amp; tandai pelanggaran
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-white/90">
+            Jalankan prototipe di Arena, aktifkan Mode Tandai untuk memilih elemen bermasalah.
+          </p>
+        </div>
+
+        <!-- Langkah 03 -->
+        <div class="flex flex-col rounded-3xl bg-[#FF7BC3] p-5 text-white shadow-[4px_4px_0_#1E1B2E]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#DB2777]">
+            <Trophy class="h-5 w-5" :stroke-width="2.2" />
+          </span>
+          <p class="mt-5 text-[10px] font-extrabold uppercase tracking-widest text-white/85">
+            LANGKAH 03
+          </p>
+          <h3 class="mt-1 text-base font-extrabold leading-snug">
+            Konfirmasi &amp; raih XP
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-white/90">
+            Kirim jawabanmu, dapatkan umpan balik perbaikan desain, XP, dan lencana.
+          </p>
+        </div>
+
+        <!-- Rekomendasi Misi Berikutnya -->
+        <div class="flex flex-col justify-between rounded-3xl bg-[#7C5CFF] p-5 text-white shadow-[4px_4px_0_#1E1B2E]">
           <div>
-            <p
-              class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]"
-            >
-              REKOMENDASI MISI BERIKUTNYA
+            <p class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest text-[#FFD43B]">
+              <Star class="h-3 w-3 fill-current" />
+              <span>MISI BERIKUTNYA</span>
             </p>
-            <h2 class="mt-2 text-lg font-bold tracking-tight text-[#20211F]">
-              #{{ recommendedNextHeuristic.number }} ·
-              {{ recommendedNextHeuristic.title }}
-            </h2>
-            <p class="mt-2 text-sm leading-relaxed text-[#777873]">
+            <h3 class="mt-2 text-base font-extrabold leading-snug">
+              #{{ recommendedNextHeuristic.number }} {{ recommendedNextHeuristic.title }}
+            </h3>
+            <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-white/85">
               {{ recommendedNextHeuristic.shortSummary }}
             </p>
           </div>
 
-          <div
-            class="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E5E5E0] pt-4"
+          <button
+            type="button"
+            class="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#FFD43B] px-4 py-2.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+            @click="launchMission(recommendedNextHeuristic.missionCode)"
           >
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md bg-[#20211F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3A3B38]"
-              @click="launchMission(recommendedNextHeuristic.missionCode)"
-            >
-              <span>Mulai Simulasi</span>
-              <ArrowRight class="h-3.5 w-3.5" :stroke-width="1.75" />
-            </button>
-
-            <RouterLink
-              to="/leaderboard"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#20211F] transition-colors hover:text-[#526B58]"
-            >
-              <Trophy class="h-3.5 w-3.5" :stroke-width="1.75" />
-              <span>Papan Peringkat</span>
-            </RouterLink>
-          </div>
+            <span>Mulai misi</span>
+            <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.25" />
+          </button>
         </div>
       </div>
     </section>
+
+    <!-- Minimal Footer -->
+    <footer class="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-[#EDE3D2] pt-5 text-xs text-[#656178]">
+      <span>© HeuriLab Usability Studio</span>
+      <span>10 Heuristik Jakob Nielsen</span>
+    </footer>
   </div>
 </template>

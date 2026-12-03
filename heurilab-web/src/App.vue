@@ -18,7 +18,7 @@ onMounted(() => {
 
 <template>
   <MotionConfig reduced-motion="user">
-    <div class="min-h-screen bg-[#F7F7F4] text-[#20211F]">
+    <div class="min-h-screen bg-[#FFF9EE] text-[#1E1B2E]">
       <Navbar v-if="showTopNavbar" />
       <main>
         <RouterView v-slot="{ Component, route: currentRoute }">

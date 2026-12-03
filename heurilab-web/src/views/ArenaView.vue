@@ -4,14 +4,19 @@ import { useRoute, useRouter } from 'vue-router'
 import { AnimatePresence, Motion } from 'motion-v'
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
+  CheckCircle2,
+  Circle,
   Clock,
   Crosshair,
   Flag,
   Heart,
   HelpCircle,
+  Lightbulb,
   MousePointerClick,
   RotateCcw,
+  Star,
   X,
 } from 'lucide-vue-next'
 import { MISSIONS_DATA, getMissionsByTopic } from '@/data/missionsData'
@@ -136,6 +141,29 @@ const currentStageStep = computed(() => {
   if (!selectedElementId.value || !selectedReasonId.value) return 2
   return 3
 })
+
+const missionChecklistSteps = computed(() => [
+  {
+    id: 'explore',
+    label: 'Coba interaksi di simulasi',
+    done: isFlagMode.value || Boolean(selectedElementId.value),
+  },
+  {
+    id: 'flag-mode',
+    label: 'Aktifkan Mode Tandai elemen',
+    done: isFlagMode.value,
+  },
+  {
+    id: 'pick-element',
+    label: 'Tandai elemen yang bermasalah',
+    done: Boolean(selectedElementId.value),
+  },
+  {
+    id: 'pick-reason',
+    label: 'Pilih alasan & konfirmasi',
+    done: Boolean(selectedReasonId.value),
+  },
+])
 
 function startTimer() {
   stopTimer()
@@ -335,28 +363,29 @@ function handleMissionSelectChange(event) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F7F7F4] pb-14">
+  <div class="min-h-screen bg-[#FFF9EE] pb-14">
     <!-- HUD Bar Atas -->
-    <header class="sticky top-0 z-30 border-b border-[#E5E5E0] bg-[#FFFFFF]">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+    <header class="sticky top-0 z-30 border-b border-[#EDE3D2] bg-[#FFF9EE]/95 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
+        <div class="flex flex-wrap items-center gap-2">
           <RouterLink
             to="/materi"
-            class="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#20211F] transition-colors hover:border-[#20211F]"
+            class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-transform hover:-translate-y-0.5"
           >
-            <ArrowLeft class="h-3.5 w-3.5" :stroke-width="1.75" />
+            <ArrowLeft class="h-3.5 w-3.5" :stroke-width="2.2" />
             <span>Materi</span>
           </RouterLink>
 
-          <div class="flex items-center gap-2">
-            <span class="rounded bg-[#526B58] px-2.5 py-1 text-xs font-semibold text-white tabular-nums">
+          <div class="flex items-center gap-1.5">
+            <span class="rounded-full bg-[#7C5CFF] px-3.5 py-1.5 text-xs font-extrabold text-white tabular-nums">
               Soal {{ currentMissionIndex + 1 }}/{{ topicMissions.length }}
             </span>
 
             <select
+              v-if="topicMissions.length > 1"
               :value="currentMissionIndex"
               aria-label="Pilih soal dalam materi ini"
-              class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-2.5 py-1 text-xs font-medium text-[#20211F] focus:border-[#526B58] focus:outline-none"
+              class="rounded-full border-2 border-[#1E1B2E] bg-white px-3 py-1 text-xs font-bold text-[#1E1B2E] focus:outline-none"
               @change="handleMissionSelectChange"
             >
               <option
@@ -369,290 +398,351 @@ function handleMissionSelectChange(event) {
             </select>
           </div>
 
-          <!-- Penanda Tipe Soal: Interaktif vs Statis -->
           <span
-            class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium"
+            class="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold"
             :class="
               activeMission.quizType === 'interactive'
-                ? 'border-[#526B58]/35 bg-[#EDF3EE] text-[#526B58]'
-                : 'border-[#E5E5E0] bg-[#F7F7F4] text-[#777873]'
+                ? 'bg-[#DDF3FF] text-[#0369A1]'
+                : 'bg-[#F0EAE0] text-[#656178]'
             "
           >
-            {{ activeMission.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Studi Kasus Statis' }}
+            {{ activeMission.quizType === 'interactive' ? 'Simulasi interaktif' : 'Studi kasus statis' }}
           </span>
 
           <!-- Lencana Kategori Misteri (TIDAK membocorkan nama heuristik) -->
-          <span class="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#EAE6DA]/70 px-2.5 py-1 text-xs font-medium text-[#20211F]">
-            <HelpCircle class="h-3.5 w-3.5 text-[#777873]" :stroke-width="1.75" />
-            <span>Kategori: ??? (Tebak Prinsip)</span>
+          <span class="hidden items-center gap-1 text-xs font-semibold text-[#656178] md:inline-flex">
+            <HelpCircle class="h-3.5 w-3.5" :stroke-width="2" />
+            <span>Kategori: ??? (tebak prinsip)</span>
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="flex flex-wrap items-center gap-2">
           <!-- Skor XP -->
-          <span class="hidden rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-2.5 py-1.5 text-xs font-semibold text-[#526B58] tabular-nums sm:inline-flex">
-            {{ totalScore }} XP
+          <span class="hidden items-center gap-1 rounded-full bg-[#FFE678] px-3.5 py-1.5 text-xs font-extrabold text-[#1E1B2E] tabular-nums sm:inline-flex">
+            <Star class="h-3.5 w-3.5 fill-current" />
+            <span>{{ totalScore }} XP</span>
           </span>
 
-          <!-- Indikator Nyawa (3 Ikon Hati) -->
+          <!-- Indikator Nyawa -->
           <div
-            class="flex items-center gap-1 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-2.5 py-1.5"
+            class="flex items-center gap-1 rounded-full bg-[#FFE5E5] px-3 py-1.5"
             aria-label="Sisa nyawa"
           >
             <Heart
               v-for="n in 3"
               :key="n"
               class="h-3.5 w-3.5 transition-colors"
-              :class="n <= livesLeft ? 'fill-[#B93829] text-[#B93829]' : 'text-[#E5E5E0]'"
-              :stroke-width="1.75"
+              :class="n <= livesLeft ? 'fill-[#FB7185] text-[#FB7185]' : 'text-[#FECDD3]'"
+              :stroke-width="2"
             />
           </div>
 
           <!-- Timer Berjalan -->
-          <div class="flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-2.5 py-1.5 text-xs font-medium text-[#20211F] tabular-nums">
-            <Clock class="h-3.5 w-3.5 text-[#777873]" :stroke-width="1.75" />
+          <div class="flex items-center gap-1.5 rounded-full bg-[#D8F8EC] px-3.5 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums">
+            <Clock class="h-3.5 w-3.5" :stroke-width="2.2" />
             <span>{{ formattedTime }}</span>
           </div>
 
-          <!-- Tombol Lihat Ringkasan Teori (Mode Referensi Netral 01-10) -->
+          <!-- Tombol Lihat Ringkasan Teori -->
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#20211F] transition-colors hover:border-[#526B58] hover:text-[#526B58]"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[#1E1B2E] px-4 py-1.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"
             @click="theoryModalOpen = true"
           >
-            <BookOpen class="h-3.5 w-3.5" :stroke-width="1.75" />
-            <span>Ringkasan Teori</span>
+            <BookOpen class="h-3.5 w-3.5" :stroke-width="2" />
+            <span>Teori</span>
           </button>
         </div>
       </div>
     </header>
 
-    <div class="mx-auto mt-6 max-w-5xl space-y-5 px-4 sm:px-6">
-      <!-- Kotak Instruksi & Progress Tahapan -->
-      <section class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
-            MISI ANDA · Kasus #{{ currentMissionIndex + 1 }}: {{ activeMission.title }}
-          </span>
-          <span
-            v-if="completedHeuristicCodes.includes(activeMission.missionCode)"
-            class="rounded bg-[#EDF3EE] px-2 py-0.5 text-[11px] font-semibold text-[#526B58]"
-          >
-            Sudah Diselesaikan
-          </span>
-        </div>
-        <p class="mt-2 text-sm leading-relaxed text-[#20211F]">
-          {{ activeMission.instruction }}
-        </p>
-
-        <!-- Stepper Tahapan Simulasi -->
-        <div class="mt-4 flex flex-wrap items-center gap-4 border-t border-[#E5E5E0] pt-3.5 text-xs">
-          <div class="flex items-center gap-1.5">
+    <!-- Layout 2 Kolom: Kiri (Instruksi + Simulasi), Kanan (Langkah Misi Sticky/Ngelock) -->
+    <div class="mx-auto mt-6 grid max-w-6xl items-start gap-6 px-4 sm:px-6 lg:grid-cols-12">
+      <!-- Kolom Kiri -->
+      <div class="space-y-5 lg:col-span-8">
+        <!-- Kartu Instruksi & Stepper -->
+        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FFD43B]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]">
+              MISI ANDA · KASUS #{{ currentMissionIndex + 1 }}: {{ activeMission.title }}
+            </span>
             <span
-              class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
-              :class="currentStageStep >= 1 ? 'bg-[#526B58] text-white' : 'bg-[#F7F7F4] text-[#777873]'"
+              v-if="completedHeuristicCodes.includes(activeMission.missionCode)"
+              class="rounded-full bg-[#D8F8EC] px-2.5 py-0.5 text-[11px] font-extrabold text-[#047857]"
             >
-              1
-            </span>
-            <span :class="currentStageStep === 1 ? 'font-semibold text-[#20211F]' : 'text-[#777873]'">
-              Coba Interaksi
+              Sudah Diselesaikan
             </span>
           </div>
-          <span class="text-[#E5E5E0]" aria-hidden="true">—</span>
-          <div class="flex items-center gap-1.5">
-            <span
-              class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
-              :class="currentStageStep >= 2 ? 'bg-[#526B58] text-white' : 'bg-[#EAE6DA] text-[#777873]'"
-            >
-              2
-            </span>
-            <span :class="currentStageStep === 2 ? 'font-semibold text-[#20211F]' : 'text-[#777873]'">
-              Tandai Elemen &amp; Alasan
-            </span>
-          </div>
-          <span class="text-[#E5E5E0]" aria-hidden="true">—</span>
-          <div class="flex items-center gap-1.5">
-            <span
-              class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold tabular-nums"
-              :class="currentStageStep === 3 ? 'bg-[#526B58] text-white' : 'bg-[#EAE6DA] text-[#777873]'"
-            >
-              3
-            </span>
-            <span :class="currentStageStep === 3 ? 'font-semibold text-[#20211F]' : 'text-[#777873]'">
-              Konfirmasi
-            </span>
-          </div>
-        </div>
-      </section>
 
-      <!-- Wadah Simulasi Interaktif (Focal Point) -->
-      <section class="overflow-hidden rounded-lg border border-[#E5E5E0] bg-[#FFFFFF]">
-        <!-- Header Pengalih Mode 2 Tahap + Reset Simulasi -->
-        <div class="flex flex-col gap-3 border-b border-[#E5E5E0] bg-[#F7F7F4] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <!-- Segmented Control 2 Tahap -->
-          <div
-            class="inline-flex rounded-md border border-[#E5E5E0] bg-[#FFFFFF] p-1"
-            role="tablist"
-            aria-label="Mode Simulasi"
-          >
-            <button
-              type="button"
-              role="tab"
-              :aria-selected="!isFlagMode"
-              class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors"
-              :class="
-                !isFlagMode
-                  ? 'bg-[#20211F] text-white'
-                  : 'text-[#777873] hover:text-[#20211F]'
-              "
-              @click="switchMode(false)"
-            >
-              <MousePointerClick class="h-3.5 w-3.5" :stroke-width="1.75" />
-              <span>1. Mode Coba Interaksi</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              :aria-selected="isFlagMode"
-              class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition-colors"
-              :class="
-                isFlagMode
-                  ? 'bg-[#526B58] text-white'
-                  : 'text-[#777873] hover:text-[#20211F]'
-              "
-              @click="switchMode(true)"
-            >
-              <Crosshair class="h-3.5 w-3.5" :stroke-width="1.75" />
-              <span>2. Mode Tandai Elemen</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            class="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#20211F] transition-colors hover:border-[#20211F]"
-            @click="resetMissionWorkspace({ keepTimer: true })"
-          >
-            <RotateCcw class="h-3.5 w-3.5" :stroke-width="1.75" />
-            <span>Reset Simulasi</span>
-          </button>
-        </div>
-
-        <!-- Banner Bantuan Mode 2 -->
-        <AnimatePresence>
-          <Motion
-            v-if="isFlagMode"
-            as="div"
-            :initial="{ opacity: 0, y: -4 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :exit="{ opacity: 0, y: -4 }"
-            :transition="{ duration: 0.16 }"
-            class="border-b border-[#526B58]/20 bg-[#526B58] px-4 py-2.5 text-xs font-medium text-white sm:px-6"
-          >
-            Mode Tandai Aktif: Klik elemen antarmuka yang bermasalah di bawah ini.
-          </Motion>
-        </AnimatePresence>
-
-        <!-- Area Kanvas Simulasi + Quick-Tag Popover -->
-        <div class="relative bg-[#F7F7F4] p-4 sm:p-6">
-          <!-- Komponen Simulasi Khusus (EpCartCheckout / RrIconNav) -->
-          <component
-            :is="activeSimComponent"
-            v-if="activeSimComponent"
-            :is-flag-mode="isFlagMode"
-            :reset-trigger="resetTrigger"
-            :selected-element-id="selectedElementId"
-            @flag-element="handleElementFlagged"
-          />
-
-          <!-- Ringkasan Blueprint Simulasi Statis -->
-          <div
-            v-else-if="activeMission.blueprint"
-            class="rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] p-4 sm:p-6"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E5E0] pb-4">
-              <div>
-                <h3 class="text-sm font-bold text-[#20211F]">
-                  {{ activeMission.blueprint.panelTitle }}
-                </h3>
-                <p class="mt-0.5 text-xs text-[#777873]">
-                  {{ activeMission.blueprint.panelSubtitle }}
-                </p>
-              </div>
-              <button
-                type="button"
-                class="rounded-md bg-[#20211F] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3A3B38] disabled:opacity-45"
-                :disabled="isFlagMode"
-                @click="blueprintActionTriggered = true"
-              >
-                {{ activeMission.blueprint.actionLabel }}
-              </button>
-            </div>
-
-            <div
-              v-if="blueprintActionTriggered && !isFlagMode"
-              class="mt-4 rounded-md border border-[#E5E5E0] bg-[#EAE6DA]/55 px-4 py-3 text-xs leading-relaxed text-[#20211F]"
-            >
-              <strong>Hasil Uji Interaksi:</strong> {{ activeMission.blueprint.actionFeedback }}
-            </div>
-
-            <div class="mt-4 space-y-2.5">
-              <button
-                v-for="el in activeMission.blueprint.elements"
-                :key="el.id"
-                type="button"
-                class="flex w-full items-center justify-between gap-3 rounded-md border border-[#E5E5E0] bg-[#F7F7F4] px-4 py-3.5 text-left transition-all"
-                :class="blueprintRingClass(el.id)"
-                @click="handleBlueprintElementClick(el)"
-              >
-                <span class="text-sm font-medium text-[#20211F]">{{ el.label }}</span>
-                <span class="shrink-0 rounded border border-[#E5E5E0] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#777873]">
-                  {{ el.tag }}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer CTA Utama -->
-        <div class="flex flex-col gap-3 border-t border-[#E5E5E0] bg-[#FFFFFF] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p class="text-xs text-[#777873]">
-            <template v-if="!isFlagMode">
-              Tahap 1 aktif: Cobalah berinteraksi dengan komponen simulasi terlebih dahulu.
-            </template>
-            <template v-else-if="!selectedElementId">
-              Tahap 2 aktif: Klik salah satu elemen di dalam simulasi untuk menandainya.
-            </template>
-            <template v-else-if="!selectedReasonId">
-              Elemen <strong>{{ selectedElementLabel }}</strong> ditandai. Klik elemen untuk memilih alasan.
-            </template>
-            <template v-else>
-              Siap dikonfirmasi: Elemen dan alasan pelanggaran sudah dipilih.
-            </template>
+          <p class="mt-2.5 text-sm leading-relaxed text-[#1E1B2E]">
+            {{ activeMission.instruction }}
           </p>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              v-if="isFlagMode && selectedElementId && !popoverVisible"
-              type="button"
-              class="inline-flex items-center justify-center rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-semibold text-[#20211F] transition-colors hover:border-[#20211F]"
-              @click="popoverVisible = true"
-            >
-              Pilih Alasan Pelanggaran
-            </button>
+          <!-- Stepper Tahapan Simulasi -->
+          <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-dashed border-[#E2D9C8] pt-3.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
+                :class="currentStageStep >= 1 ? 'bg-[#7C5CFF] text-white' : 'bg-[#DDF3FF] text-[#0369A1]'"
+              >
+                1
+              </span>
+              <span :class="currentStageStep === 1 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+                Coba interaksi
+              </span>
+            </div>
+
+            <span class="text-[#D4CBB8]" aria-hidden="true">----</span>
+
+            <div class="flex items-center gap-2">
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
+                :class="currentStageStep >= 2 ? 'bg-[#7C5CFF] text-white' : 'bg-[#DDF3FF] text-[#0369A1]'"
+              >
+                2
+              </span>
+              <span :class="currentStageStep === 2 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+                Tandai elemen &amp; alasan
+              </span>
+            </div>
+
+            <span class="text-[#D4CBB8]" aria-hidden="true">----</span>
+
+            <div class="flex items-center gap-2">
+              <span
+                class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
+                :class="currentStageStep === 3 ? 'bg-[#20D49B] text-[#1E1B2E]' : 'bg-[#D8F8EC] text-[#047857]'"
+              >
+                3
+              </span>
+              <span :class="currentStageStep === 3 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+                Konfirmasi
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wadah Simulasi Interaktif -->
+        <section class="overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[5px_5px_0_#FF7BC3]">
+          <!-- Header Pengalih Mode 2 Tahap + Reset -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] bg-white px-4 py-3.5 sm:px-5">
+            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Mode Simulasi">
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="!isFlagMode"
+                class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-all"
+                :class="
+                  !isFlagMode
+                    ? 'bg-[#20D49B] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]'
+                    : 'bg-[#FFF9EE] text-[#656178] hover:text-[#1E1B2E]'
+                "
+                @click="switchMode(false)"
+              >
+                <MousePointerClick class="h-3.5 w-3.5" :stroke-width="2" />
+                <span>Coba interaksi</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                :aria-selected="isFlagMode"
+                class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-all"
+                :class="
+                  isFlagMode
+                    ? 'bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]'
+                    : 'bg-[#FFF9EE] text-[#656178] hover:text-[#1E1B2E]'
+                "
+                @click="switchMode(true)"
+              >
+                <Crosshair class="h-3.5 w-3.5" :stroke-width="2" />
+                <span>Tandai elemen</span>
+              </button>
+            </div>
 
             <button
               type="button"
-              :disabled="!canConfirmViolation"
-              class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
-              @click="handleConfirmViolation"
+              class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#FFF9EE]"
+              @click="resetMissionWorkspace({ keepTimer: true })"
             >
-              <Flag class="h-4 w-4" :stroke-width="1.75" />
-              <span>Tandai &amp; Konfirmasi Pelanggaran</span>
+              <RotateCcw class="h-3.5 w-3.5" :stroke-width="2" />
+              <span>Reset</span>
             </button>
           </div>
+
+          <!-- Banner Bantuan Mode 2 -->
+          <AnimatePresence>
+            <Motion
+              v-if="isFlagMode"
+              as="div"
+              :initial="{ opacity: 0, y: -4 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :exit="{ opacity: 0, y: -4 }"
+              :transition="{ duration: 0.16 }"
+              class="bg-[#7C5CFF] px-5 py-2.5 text-xs font-bold text-white"
+            >
+              Mode Tandai Aktif: Klik elemen antarmuka yang menurutmu bermasalah di bawah ini.
+            </Motion>
+          </AnimatePresence>
+
+          <!-- Area Kanvas Simulasi dengan bingkai gradien pastel lembut -->
+          <div class="bg-gradient-to-br from-[#EFE9FF] via-[#FFF8EE] to-[#FFE9F5] p-4 sm:p-5">
+            <component
+              :is="activeSimComponent"
+              v-if="activeSimComponent"
+              :is-flag-mode="isFlagMode"
+              :reset-trigger="resetTrigger"
+              :selected-element-id="selectedElementId"
+              @flag-element="handleElementFlagged"
+            />
+
+            <!-- Fallback Blueprint Simulasi Statis (bila ada misi bertipe blueprint) -->
+            <div
+              v-else-if="activeMission.blueprint"
+              class="rounded-2xl border-2 border-[#1E1B2E] bg-white p-4 sm:p-6"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] pb-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#1E1B2E]">
+                    {{ activeMission.blueprint.panelTitle }}
+                  </h3>
+                  <p class="mt-0.5 text-xs text-[#656178]">
+                    {{ activeMission.blueprint.panelSubtitle }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="rounded-full bg-[#1E1B2E] px-4 py-2 text-xs font-bold text-white disabled:opacity-45"
+                  :disabled="isFlagMode"
+                  @click="blueprintActionTriggered = true"
+                >
+                  {{ activeMission.blueprint.actionLabel }}
+                </button>
+              </div>
+
+              <div
+                v-if="blueprintActionTriggered && !isFlagMode"
+                class="mt-4 rounded-xl border border-[#FDE68A] bg-[#FEF3C7] px-4 py-3 text-xs leading-relaxed text-[#1E1B2E]"
+              >
+                <strong>Hasil Uji Interaksi:</strong> {{ activeMission.blueprint.actionFeedback }}
+              </div>
+
+              <div class="mt-4 space-y-2.5">
+                <button
+                  v-for="el in activeMission.blueprint.elements"
+                  :key="el.id"
+                  type="button"
+                  class="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E5DEC9] bg-[#FFF9EE] px-4 py-3.5 text-left transition-all"
+                  :class="blueprintRingClass(el.id)"
+                  @click="handleBlueprintElementClick(el)"
+                >
+                  <span class="text-sm font-semibold text-[#1E1B2E]">{{ el.label }}</span>
+                  <span class="shrink-0 rounded-full border border-[#E5DEC9] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#656178]">
+                    {{ el.tag }}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Kolom Kanan: Card "Langkah misi" Sticky / Ngelock saat halaman di-scroll -->
+      <aside class="lg:sticky lg:top-20 lg:col-span-4">
+        <div class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FF7BC3]">
+          <h2 class="text-base font-extrabold text-[#1E1B2E]">
+            Langkah misi
+          </h2>
+
+          <!-- Daftar Checklist Tahapan -->
+          <ul class="mt-4 space-y-2.5">
+            <li
+              v-for="step in missionChecklistSteps"
+              :key="step.id"
+              class="flex items-center gap-2.5 text-xs"
+            >
+              <CheckCircle2
+                v-if="step.done"
+                class="h-4 w-4 shrink-0 fill-[#20D49B] text-white"
+                :stroke-width="2.2"
+              />
+              <Circle
+                v-else
+                class="h-4 w-4 shrink-0 text-[#D4CBB8]"
+                :stroke-width="2"
+              />
+              <span :class="step.done ? 'font-bold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+                {{ step.label }}
+              </span>
+            </li>
+          </ul>
+
+          <!-- Kotak Panduan Status Aktif (Non-spoiler, tidak mengubah XP) -->
+          <div class="mt-4 rounded-2xl border border-[#FCD34D] bg-[#FEF3C7]/85 p-3.5 text-xs">
+            <p class="flex items-center gap-1.5 font-extrabold text-[#92400E]">
+              <Lightbulb class="h-3.5 w-3.5 shrink-0" :stroke-width="2.2" />
+              <span>Status tahap</span>
+            </p>
+            <p class="mt-1 leading-relaxed text-[#78350F]">
+              <template v-if="!isFlagMode">
+                Eksplorasi komponen di sebelah kiri, lalu klik tab <strong>Tandai elemen</strong> untuk memilih komponen bermasalah.
+              </template>
+              <template v-else-if="!selectedElementId">
+                Mode Tandai aktif. Klik salah satu elemen pada simulasi di sebelah kiri.
+              </template>
+              <template v-else-if="!selectedReasonId">
+                Elemen sudah dipilih. Tentukan alasan masalahnya pada pop-up pilihan.
+              </template>
+              <template v-else>
+                Elemen dan alasan siap dikirim untuk evaluasi.
+              </template>
+            </p>
+          </div>
+
+          <!-- Ringkasan Elemen Ditandai -->
+          <div class="mt-4">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#656178]">
+              ELEMEN DITANDAI
+            </p>
+            <div
+              class="mt-1.5 rounded-2xl border border-dashed px-3.5 py-3 text-center text-xs"
+              :class="
+                selectedElementId
+                  ? 'border-[#7C5CFF] bg-[#F5F2FF] font-bold text-[#1E1B2E]'
+                  : 'border-[#D9D1C3] bg-[#FAF7F2] text-[#8E89A0]'
+              "
+            >
+              <p v-if="selectedElementId">{{ selectedElementLabel }}</p>
+              <p v-else>Belum ada. Beralih ke Mode Tandai.</p>
+
+              <button
+                v-if="isFlagMode && selectedElementId && !popoverVisible"
+                type="button"
+                class="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#7C5CFF] shadow-xs ring-1 ring-[#7C5CFF]/30 hover:bg-[#7C5CFF] hover:text-white"
+                @click="popoverVisible = true"
+              >
+                <span>Pilih Alasan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CTA Konfirmasi -->
+          <button
+            type="button"
+            :disabled="!canConfirmViolation"
+            class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-extrabold transition-all"
+            :class="
+              canConfirmViolation
+                ? 'bg-[#FF6B6B] text-white shadow-[3px_3px_0_#1E1B2E] hover:-translate-y-0.5'
+                : 'cursor-not-allowed bg-[#F8B4B4] text-white/90'
+            "
+            @click="handleConfirmViolation"
+          >
+            <span>{{ canConfirmViolation ? 'Konfirmasi & Kirim' : 'Lanjut ke konfirmasi' }}</span>
+            <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.2" />
+          </button>
         </div>
-      </section>
+      </aside>
     </div>
 
     <!-- Modal Pop-Up Pilihan Masalah Elemen (Terpusat agar tidak perlu scroll ke bawah) -->
@@ -665,7 +755,7 @@ function handleMissionSelectChange(event) {
           :animate="{ opacity: 1 }"
           :exit="{ opacity: 0 }"
           :transition="{ duration: 0.16 }"
-          class="fixed inset-0 z-50 flex items-center justify-center bg-[#20211F]/40 p-4"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B2E]/45 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="flag-modal-title"
@@ -677,29 +767,29 @@ function handleMissionSelectChange(event) {
             :animate="{ opacity: 1, scale: 1, y: 0 }"
             :exit="{ opacity: 0, scale: 0.98, y: 6 }"
             :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
-            class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] shadow-lg"
+            class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[6px_6px_0_#7C5CFF]"
           >
-            <div class="flex items-start justify-between gap-3 border-b border-[#E5E5E0] px-5 py-4">
+            <div class="flex items-start justify-between gap-3 border-b border-[#EDE3D2] px-5 py-4">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]">
                   Elemen Ditandai
                 </p>
-                <h2 id="flag-modal-title" class="mt-0.5 text-sm font-bold text-[#20211F]">
+                <h2 id="flag-modal-title" class="mt-0.5 text-sm font-extrabold text-[#1E1B2E]">
                   {{ selectedElementLabel }}
                 </h2>
               </div>
               <button
                 type="button"
-                class="rounded-md border border-[#E5E5E0] p-1 text-[#777873] transition-colors hover:border-[#20211F] hover:text-[#20211F]"
+                class="rounded-full border border-[#1E1B2E] p-1 text-[#1E1B2E] transition-colors hover:bg-[#FFD43B]"
                 aria-label="Tutup pop-up pilihan masalah"
                 @click="clearSelectionPopover"
               >
-                <X class="h-4 w-4" :stroke-width="1.75" />
+                <X class="h-4 w-4" :stroke-width="2" />
               </button>
             </div>
 
             <div class="overflow-y-auto px-5 py-4">
-              <p class="text-xs font-semibold text-[#20211F]">
+              <p class="text-xs font-extrabold text-[#1E1B2E]">
                 Pilih masalah pada elemen ini:
               </p>
 
@@ -707,11 +797,11 @@ function handleMissionSelectChange(event) {
                 <label
                   v-for="option in activeMission.reasonOptions"
                   :key="option.id"
-                  class="flex cursor-pointer items-start gap-2.5 rounded-md border p-3.5 text-xs leading-relaxed transition-colors"
+                  class="flex cursor-pointer items-start gap-2.5 rounded-2xl border-2 p-3.5 text-xs leading-relaxed transition-all"
                   :class="
                     selectedReasonId === option.id
-                      ? 'border-[#526B58] bg-[#EDF3EE]/70 font-medium text-[#20211F]'
-                      : 'border-[#E5E5E0] bg-[#FFFFFF] text-[#777873] hover:border-[#A3A58A] hover:text-[#20211F]'
+                      ? 'border-[#1E1B2E] bg-[#F3EFFF] font-bold text-[#1E1B2E] shadow-[2px_2px_0_#7C5CFF]'
+                      : 'border-[#E6DEC9] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
                   "
                 >
                   <input
@@ -719,17 +809,17 @@ function handleMissionSelectChange(event) {
                     type="radio"
                     name="violation-reason"
                     :value="option.id"
-                    class="mt-0.5 accent-[#526B58]"
+                    class="mt-0.5 accent-[#7C5CFF]"
                   />
                   <span>{{ option.label }}</span>
                 </label>
               </div>
             </div>
 
-            <div class="flex flex-col-reverse gap-2 border-t border-[#E5E5E0] bg-[#F7F7F4] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col-reverse gap-2 border-t border-[#EDE3D2] bg-[#FFF9EE] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
-                class="rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#20211F] transition-colors hover:border-[#20211F]"
+                class="rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
                 @click="clearSelectionPopover"
               >
                 Pilih Elemen Lain
@@ -738,10 +828,15 @@ function handleMissionSelectChange(event) {
               <button
                 type="button"
                 :disabled="!canConfirmViolation"
-                class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5444] disabled:cursor-not-allowed disabled:bg-[#E5E5E0] disabled:text-[#777873]"
+                class="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-extrabold transition-all"
+                :class="
+                  canConfirmViolation
+                    ? 'bg-[#FF6B6B] text-white shadow-[2px_2px_0_#1E1B2E] hover:-translate-y-0.5'
+                    : 'cursor-not-allowed bg-[#E5E0D5] text-[#8E89A0]'
+                "
                 @click="handleConfirmViolation"
               >
-                <Flag class="h-3.5 w-3.5" :stroke-width="1.75" />
+                <Flag class="h-3.5 w-3.5" :stroke-width="2" />
                 <span>Tandai &amp; Konfirmasi Pelanggaran</span>
               </button>
             </div>

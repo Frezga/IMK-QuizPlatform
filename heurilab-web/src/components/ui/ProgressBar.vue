@@ -13,11 +13,11 @@ const props = defineProps({
   },
   trackClass: {
     type: String,
-    default: 'bg-[#E5E5E0]',
+    default: 'bg-[#EDE6D8]',
   },
   fillClass: {
     type: String,
-    default: 'bg-[#526B58]',
+    default: 'bg-[#7C5CFF]',
   },
 })
 

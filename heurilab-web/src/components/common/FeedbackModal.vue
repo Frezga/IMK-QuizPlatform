@@ -66,7 +66,7 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
         :animate="{ opacity: 1 }"
         :exit="{ opacity: 0 }"
         :transition="{ duration: 0.16 }"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#20211F]/35 p-4"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B2E]/45 p-4 backdrop-blur-[1px]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-modal-title"
@@ -77,14 +77,14 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
           :animate="{ opacity: 1, scale: 1, y: 0 }"
           :exit="{ opacity: 0, scale: 0.98, y: 6 }"
           :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
-          class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-[#E5E5E0] bg-[#FFFFFF] shadow-sm"
+          class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[6px_6px_0_#20D49B]"
         >
           <!-- Kondisi 1: Jawaban Benar -->
           <template v-if="isCorrect">
-            <div class="border-b border-[#526B58]/20 bg-[#EDF3EE] px-6 py-4">
+            <div class="border-b border-[#EDE3D2] bg-[#D8F8EC] px-6 py-4">
               <div class="flex items-center gap-2.5">
-                <CheckCircle2 class="h-5 w-5 shrink-0 text-[#526B58]" :stroke-width="2" />
-                <h2 id="feedback-modal-title" class="text-lg font-bold text-[#20211F]">
+                <CheckCircle2 class="h-5 w-5 shrink-0 text-[#047857]" :stroke-width="2.2" />
+                <h2 id="feedback-modal-title" class="text-lg font-extrabold text-[#1E1B2E]">
                   {{
                     alreadyCompletedBefore
                       ? 'Jawaban Tepat (Misi Sudah Terselesaikan)'
@@ -92,64 +92,64 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
                   }}
                 </h2>
               </div>
-              <p class="mt-1 text-xs text-[#3F5444]">
-                Diselesaikan dalam <span class="font-semibold tabular-nums">{{ attempts }}</span> kali percobaan.
+              <p class="mt-1 text-xs font-semibold text-[#065F46]">
+                Diselesaikan dalam <span class="font-extrabold tabular-nums">{{ attempts }}</span> kali percobaan.
               </p>
             </div>
 
             <div class="space-y-4 px-6 py-5">
               <!-- Bagian 1: Heuristik yang Dilanggar -->
-              <div class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#777873]">
+              <div class="rounded-2xl border-2 border-[#EDE3D2] bg-[#FFF9EE] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]">
                   HEURISTIK YANG DILANGGAR
                 </p>
-                <h3 class="mt-1 text-base font-bold text-[#20211F]">
+                <h3 class="mt-1 text-base font-extrabold text-[#1E1B2E]">
                   #{{ heuristicNumber }} · {{ heuristicTitle }}
                 </h3>
-                <p class="mt-2 text-sm leading-relaxed text-[#20211F]">
+                <p class="mt-2 text-sm leading-relaxed text-[#1E1B2E]">
                   {{ violatedTheory }}
                 </p>
               </div>
 
               <!-- Bagian 2: Rekomendasi Perbaikan Desain -->
-              <div class="rounded-md border border-[#E5E5E0] bg-[#FFFFFF] p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#526B58]">
+              <div class="rounded-2xl border-2 border-[#A7F3D0] bg-[#ECFDF5] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#047857]">
                   REKOMENDASI PERBAIKAN DESAIN
                 </p>
-                <p class="mt-2 text-sm leading-relaxed text-[#20211F]">
+                <p class="mt-2 text-sm leading-relaxed text-[#1E1B2E]">
                   {{ designRecommendation }}
                 </p>
               </div>
             </div>
 
-            <div class="flex flex-col-reverse gap-2.5 border-t border-[#E5E5E0] bg-[#F7F7F4] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col-reverse gap-2.5 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-md border border-[#E5E5E0] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#20211F] transition-colors hover:border-[#20211F]"
+                class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
                 @click="emit('go-leaderboard')"
               >
-                <BarChart3 class="h-4 w-4" :stroke-width="1.75" />
+                <BarChart3 class="h-4 w-4" :stroke-width="2" />
                 <span>Lihat Progres</span>
               </button>
 
               <button
                 type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-md bg-[#526B58] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444]"
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#20D49B] px-5 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
                 @click="emit('next-mission')"
               >
                 <span>{{ hasNextMission ? 'Lanjut ke Soal Berikutnya' : 'Selesai & Kembali ke Materi' }}</span>
-                <ArrowRight class="h-4 w-4" :stroke-width="1.75" />
+                <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
               </button>
             </div>
           </template>
 
           <!-- Kondisi 2: Jawaban Kurang Tepat -->
           <template v-else>
-            <div class="border-b border-[#B93829]/20 bg-[#FDF2F0] px-6 py-4">
+            <div class="border-b border-[#EDE3D2] bg-[#FFE5E5] px-6 py-4">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
-                  <XCircle class="h-5 w-5 shrink-0 text-[#B93829]" :stroke-width="2" />
-                  <h2 id="feedback-modal-title" class="text-lg font-bold text-[#20211F]">
+                  <XCircle class="h-5 w-5 shrink-0 text-[#E11D48]" :stroke-width="2.2" />
+                  <h2 id="feedback-modal-title" class="text-lg font-extrabold text-[#1E1B2E]">
                     Evaluasi Belum Tepat
                   </h2>
                 </div>
@@ -158,49 +158,49 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
                     v-for="n in 3"
                     :key="n"
                     class="h-4 w-4"
-                    :class="n <= livesLeft ? 'fill-[#B93829] text-[#B93829]' : 'text-[#E5E5E0]'"
-                    :stroke-width="1.75"
+                    :class="n <= livesLeft ? 'fill-[#FB7185] text-[#FB7185]' : 'text-[#FECDD3]'"
+                    :stroke-width="2"
                   />
                 </div>
               </div>
-              <p class="mt-1 text-xs text-[#8B261B] tabular-nums">
+              <p class="mt-1 text-xs font-semibold text-[#9F1239] tabular-nums">
                 Nyawa berkurang 1 (sisa {{ livesLeft }} dari 3) · Percobaan ke-{{ attempts }}.
               </p>
             </div>
 
             <div class="space-y-4 px-6 py-5">
-              <div class="rounded-md border border-[#E5E5E0] bg-[#F7F7F4] p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#777873]">
+              <div class="rounded-2xl border border-[#FCD34D] bg-[#FEF3C7] p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#92400E]">
                   PETUNJUK ANALISIS
                 </p>
-                <p class="mt-1.5 text-sm leading-relaxed text-[#20211F]">
+                <p class="mt-1.5 text-sm leading-relaxed text-[#1E1B2E]">
                   {{ hintMessage }}
                 </p>
               </div>
 
-              <p v-if="livesLeft <= 0" class="text-xs leading-relaxed text-[#B93829]">
+              <p v-if="livesLeft <= 0" class="text-xs font-semibold leading-relaxed text-[#BE123C]">
                 Nyawa Anda pada misi ini telah habis. Anda dapat memulihkan nyawa dan mengulang observasi simulasi dari awal.
               </p>
             </div>
 
-            <div class="flex items-center justify-end gap-3 border-t border-[#E5E5E0] bg-[#F7F7F4] px-6 py-4">
+            <div class="flex items-center justify-end gap-3 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4">
               <button
                 v-if="livesLeft > 0"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-md bg-[#20211F] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3A3B38]"
+                class="inline-flex items-center gap-2 rounded-full bg-[#1E1B2E] px-5 py-2.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#7C5CFF] transition-transform hover:-translate-y-0.5"
                 @click="emit('retry')"
               >
-                <RotateCcw class="h-4 w-4" :stroke-width="1.75" />
+                <RotateCcw class="h-4 w-4" :stroke-width="2" />
                 <span>Coba Kembali</span>
               </button>
 
               <button
                 v-else
                 type="button"
-                class="inline-flex items-center gap-2 rounded-md bg-[#526B58] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5444]"
+                class="inline-flex items-center gap-2 rounded-full bg-[#FF6B6B] px-5 py-2.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
                 @click="emit('reset-lives')"
               >
-                <RotateCcw class="h-4 w-4" :stroke-width="1.75" />
+                <RotateCcw class="h-4 w-4" :stroke-width="2" />
                 <span>Pulihkan Nyawa &amp; Ulangi Misi</span>
               </button>
             </div>
