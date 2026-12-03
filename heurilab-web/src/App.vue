@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import { Motion, MotionConfig } from "motion-v";
 import Navbar from "@/components/common/Navbar.vue";
 import GuestLoginModal from "@/components/common/GuestLoginModal.vue";
+import BadgeToast from "@/components/common/BadgeToast.vue";
 import { useGameSession } from "@/composables/useGameSession";
 
 const route = useRoute();
@@ -17,7 +18,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <MotionConfig reduced-motion="user">
+  <MotionConfig reduced-motion="never">
     <div class="min-h-screen bg-[#FFF9EE] text-[#1E1B2E]">
       <Navbar v-if="showTopNavbar" />
       <main>
@@ -34,6 +35,7 @@ onMounted(() => {
         </RouterView>
       </main>
       <GuestLoginModal />
+      <BadgeToast />
     </div>
   </MotionConfig>
 </template>

@@ -6,61 +6,69 @@
  *        sedangkan tombol Simpan sebagai aksi utama justru di kanan dengan gaya abu-abu sekunder —
  *        terbalik dari standar konvensi (destruktif seharusnya di kanan/terpisah, primer di kanan).
  */
-import { ref, watch } from 'vue'
-import { Settings, Bell, Moon, Globe, Shield, User } from 'lucide-vue-next'
-import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
-import { useSimulationFlag } from '@/composables/useSimulationFlag'
+import { ref, watch } from "vue";
+import { Settings, Bell, Moon, Globe, Shield, User } from "lucide-vue-next";
+import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
+import { useSimulationFlag } from "@/composables/useSimulationFlag";
 
 const props = defineProps({
   isFlagMode: { type: Boolean, default: false },
   resetTrigger: { type: Number, default: 0 },
-  selectedElementId: { type: String, default: '' },
-})
+  selectedElementId: { type: String, default: "" },
+});
 
-const emit = defineEmits(['flag-element'])
+const emit = defineEmits(["flag-element"]);
 const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
-  ringColor: 'ring-orange-600',
-  hoverRingColor: 'hover:ring-orange-400',
-  selectedBg: 'bg-orange-50',
-})
+  ringColor: "ring-orange-600",
+  hoverRingColor: "hover:ring-orange-400",
+  selectedBg: "bg-orange-50",
+});
 
-const notifEnabled = ref(true)
-const darkMode = ref(false)
-const language = ref('Bahasa Indonesia')
-const statusMsg = ref('')
+const notifEnabled = ref(true);
+const darkMode = ref(false);
+const language = ref("Bahasa Indonesia");
+const statusMsg = ref("");
 
 function resetSimulation() {
-  notifEnabled.value = true
-  darkMode.value = false
-  language.value = 'Bahasa Indonesia'
-  statusMsg.value = ''
+  notifEnabled.value = true;
+  darkMode.value = false;
+  language.value = "Bahasa Indonesia";
+  statusMsg.value = "";
 }
-watch(() => props.resetTrigger, resetSimulation)
+watch(() => props.resetTrigger, resetSimulation);
 
 function handleToggle(key, event) {
   if (props.isFlagMode) {
-    handleFlagClick('settings-toggles', 'Panel Sakelar Pengaturan', event)
-    return
+    handleFlagClick("settings-toggles", "Panel Sakelar Pengaturan", event);
+    return;
   }
-  if (key === 'notif') notifEnabled.value = !notifEnabled.value
-  if (key === 'dark') darkMode.value = !darkMode.value
-  statusMsg.value = `Preferensi "${key}" diubah.`
+  if (key === "notif") notifEnabled.value = !notifEnabled.value;
+  if (key === "dark") darkMode.value = !darkMode.value;
+  statusMsg.value = `Preferensi "${key}" diubah.`;
 }
 
 function handleDeactivate(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', event)
-    return
+    handleFlagClick(
+      "inconsistent-btn-pair",
+      "Pasangan Tombol Aksi Bagian Bawah",
+      event,
+    );
+    return;
   }
-  statusMsg.value = 'Permintaan penonaktifan akun sedang diproses.'
+  statusMsg.value = "Permintaan penonaktifan akun sedang diproses.";
 }
 
 function handleSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', event)
-    return
+    handleFlagClick(
+      "inconsistent-btn-pair",
+      "Pasangan Tombol Aksi Bagian Bawah",
+      event,
+    );
+    return;
   }
-  statusMsg.value = 'Perubahan pengaturan akun disimpan.'
+  statusMsg.value = "Perubahan pengaturan akun disimpan.";
 }
 </script>
 
@@ -73,13 +81,19 @@ function handleSave(event) {
     surface-class="bg-slate-50 text-slate-900"
   >
     <!-- Header -->
-    <div class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3.5">
-      <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 text-white">
+    <div
+      class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3.5"
+    >
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 text-white"
+      >
         <Settings class="h-4 w-4" />
       </span>
       <div>
         <p class="text-sm font-extrabold text-slate-900">Pengaturan Akun</p>
-        <p class="text-[11px] text-slate-500">NovaPulse · Kelola preferensi Anda</p>
+        <p class="text-[11px] text-slate-500">
+          NovaPulse · Kelola preferensi Kamu
+        </p>
       </div>
     </div>
 
@@ -88,9 +102,14 @@ function handleSave(event) {
       <div
         class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-shadow"
         :class="flagRingClass('profile-card')"
-        @click="isFlagMode && handleFlagClick('profile-card', 'Kartu Profil Pengguna', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick('profile-card', 'Kartu Profil Pengguna', $event)
+        "
       >
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+        <div
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-orange-600"
+        >
           <User class="h-5 w-5" />
         </div>
         <div>
@@ -103,12 +122,31 @@ function handleSave(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white transition-shadow"
         :class="flagRingClass('settings-toggles')"
-        @click="isFlagMode && handleFlagClick('settings-toggles', 'Panel Sakelar Pengaturan', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick(
+            'settings-toggles',
+            'Panel Sakelar Pengaturan',
+            $event,
+          )
+        "
       >
         <div
           v-for="item in [
-            { key: 'notif', icon: Bell, label: 'Notifikasi Push', sub: 'Terima pemberitahuan terbaru', val: notifEnabled },
-            { key: 'dark', icon: Moon, label: 'Mode Gelap', sub: 'Tampilan tema gelap', val: darkMode },
+            {
+              key: 'notif',
+              icon: Bell,
+              label: 'Notifikasi Push',
+              sub: 'Terima pemberitahuan terbaru',
+              val: notifEnabled,
+            },
+            {
+              key: 'dark',
+              icon: Moon,
+              label: 'Mode Gelap',
+              sub: 'Tampilan tema gelap',
+              val: darkMode,
+            },
           ]"
           :key="item.key"
           class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0"
@@ -116,14 +154,19 @@ function handleSave(event) {
           <div class="flex items-center gap-2.5">
             <component :is="item.icon" class="h-4 w-4 text-slate-500" />
             <div>
-              <p class="text-xs font-semibold text-slate-800">{{ item.label }}</p>
+              <p class="text-xs font-semibold text-slate-800">
+                {{ item.label }}
+              </p>
               <p class="text-[11px] text-slate-400">{{ item.sub }}</p>
             </div>
           </div>
           <button
             type="button"
             class="relative inline-flex h-5 w-9 items-center rounded-full transition-colors"
-            :class="[item.val ? 'bg-orange-500' : 'bg-slate-200', { 'pointer-events-none': isFlagMode }]"
+            :class="[
+              item.val ? 'bg-orange-500' : 'bg-slate-200',
+              { 'pointer-events-none': isFlagMode },
+            ]"
             @click.stop="handleToggle(item.key, $event)"
           >
             <span
@@ -147,21 +190,38 @@ function handleSave(event) {
       <div
         class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-shadow"
         :class="flagRingClass('security-row')"
-        @click="isFlagMode && handleFlagClick('security-row', 'Baris Pengaturan Keamanan', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick('security-row', 'Baris Pengaturan Keamanan', $event)
+        "
       >
         <Shield class="h-4 w-4 text-slate-500" />
         <div class="flex-1">
-          <p class="text-xs font-semibold text-slate-800">Verifikasi Dua Langkah</p>
-          <p class="text-[11px] text-slate-400">Aktif · Aplikasi Authenticator</p>
+          <p class="text-xs font-semibold text-slate-800">
+            Verifikasi Dua Langkah
+          </p>
+          <p class="text-[11px] text-slate-400">
+            Aktif · Aplikasi Authenticator
+          </p>
         </div>
-        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">Aktif</span>
+        <span
+          class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600"
+          >Aktif</span
+        >
       </div>
 
       <!-- TARGET CACAT UTAMA: Pasangan tombol terbalik -->
       <div
         class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-shadow"
         :class="flagRingClass('inconsistent-btn-pair')"
-        @click="isFlagMode && handleFlagClick('inconsistent-btn-pair', 'Pasangan Tombol Aksi Bagian Bawah', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick(
+            'inconsistent-btn-pair',
+            'Pasangan Tombol Aksi Bagian Bawah',
+            $event,
+          )
+        "
       >
         <!-- CACAT: tombol merah destruktif di KIRI dengan style paling mencolok -->
         <button
@@ -183,7 +243,10 @@ function handleSave(event) {
         </button>
       </div>
 
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
+      <p
+        v-if="statusMsg && !isFlagMode"
+        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
+      >
         {{ statusMsg }}
       </p>
     </div>

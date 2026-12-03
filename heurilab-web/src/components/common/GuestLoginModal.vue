@@ -125,14 +125,14 @@ async function handleSubmit() {
             {{
               activeTab === "register"
                 ? "Buat Akun HeuriLab"
-                : "Masuk ke Akun Anda"
+                : "Masuk ke Akun Kamu"
             }}
           </h2>
           <p class="mt-1.5 text-sm leading-relaxed text-[#656178]">
             {{
               activeTab === "register"
                 ? "Daftarkan username unik dan PIN 4–6 angka untuk menyimpan progres, XP, serta peringkat kelas."
-                : "Masukkan username dan PIN Anda untuk melanjutkan progres dari perangkat mana saja."
+                : "Masukkan username dan PIN Kamu untuk melanjutkan progres dari perangkat mana saja."
             }}
           </p>
 

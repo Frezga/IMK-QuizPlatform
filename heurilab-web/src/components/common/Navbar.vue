@@ -25,12 +25,12 @@ function isActiveRoute(path) {
       <!-- Logo & Brand -->
       <RouterLink
         to="/"
-        class="flex items-center gap-2.5 text-[#1E1B2E] transition-transform hover:-translate-y-0.5"
+        class="flex items-center gap-3 text-[#1E1B2E] transition-transform hover:-translate-y-0.5"
       >
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]">
-          <FlaskConical class="h-4 w-4" :stroke-width="2.2" />
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#1E1B2E] bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]">
+          <FlaskConical class="h-5 w-5" :stroke-width="2.3" />
         </span>
-        <span class="text-base font-extrabold tracking-tight text-[#1E1B2E]">HeuriLab</span>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E1B2E]">HeuriLab</span>
       </RouterLink>
 
       <!-- Navigasi Desktop (Pill Style sesuai Mockup) -->

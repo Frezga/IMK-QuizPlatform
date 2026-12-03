@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { AnimatePresence, Motion } from 'motion-v'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { AnimatePresence, Motion } from "motion-v";
+import gsap from "gsap";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,81 +17,123 @@ import {
   Lightbulb,
   MousePointerClick,
   RotateCcw,
+  Sparkles,
   Star,
   X,
-} from 'lucide-vue-next'
-import { MISSIONS_DATA, getMissionsByTopic } from '@/data/missionsData'
-import { useGameSession } from '@/composables/useGameSession'
-import EpCartCheckout from '@/components/simulations/error-prevention/EpCartCheckout.vue'
-import EpFlightBooking from '@/components/simulations/error-prevention/EpFlightBooking.vue'
-import EpCloudDeploy from '@/components/simulations/error-prevention/EpCloudDeploy.vue'
-import EpBankTransfer from '@/components/simulations/error-prevention/EpBankTransfer.vue'
-import EpEmailComposer from '@/components/simulations/error-prevention/EpEmailComposer.vue'
-import RrIconNav from '@/components/simulations/recognition-recall/RrIconNav.vue'
-import RrPasswordForm from '@/components/simulations/recognition-recall/RrPasswordForm.vue'
-import RrAnalyticsFilter from '@/components/simulations/recognition-recall/RrAnalyticsFilter.vue'
-import RrPhotoStudio from '@/components/simulations/recognition-recall/RrPhotoStudio.vue'
-import RrWizardCheckout from '@/components/simulations/recognition-recall/RrWizardCheckout.vue'
+} from "lucide-vue-next";
+import { MISSIONS_DATA, getMissionsByTopic } from "@/data/missionsData";
+import { getMissionReasonOptions } from "@/data/elementReasonOptions";
+import { useGameSession } from "@/composables/useGameSession";
+import { prefersReducedMotion } from "@/lib/motionUtils";
+import EpCartCheckout from "@/components/simulations/error-prevention/EpCartCheckout.vue";
+import EpFlightBooking from "@/components/simulations/error-prevention/EpFlightBooking.vue";
+import EpCloudDeploy from "@/components/simulations/error-prevention/EpCloudDeploy.vue";
+import EpBankTransfer from "@/components/simulations/error-prevention/EpBankTransfer.vue";
+import EpEmailComposer from "@/components/simulations/error-prevention/EpEmailComposer.vue";
+import RrIconNav from "@/components/simulations/recognition-recall/RrIconNav.vue";
+import RrPasswordForm from "@/components/simulations/recognition-recall/RrPasswordForm.vue";
+import RrAnalyticsFilter from "@/components/simulations/recognition-recall/RrAnalyticsFilter.vue";
+import RrPhotoStudio from "@/components/simulations/recognition-recall/RrPhotoStudio.vue";
+import RrWizardCheckout from "@/components/simulations/recognition-recall/RrWizardCheckout.vue";
 // H1 — Visibility of System Status
-import VsVideoExport from '@/components/simulations/visibility/VsVideoExport.vue'
-import VsCloudSync from '@/components/simulations/visibility/VsCloudSync.vue'
+import VsVideoExport from "@/components/simulations/visibility/VsVideoExport.vue";
+import VsCloudSync from "@/components/simulations/visibility/VsCloudSync.vue";
 // H2 — Match Between System and Real World
-import MwCalendar from '@/components/simulations/match-world/MwCalendar.vue'
-import MwNetworkSettings from '@/components/simulations/match-world/MwNetworkSettings.vue'
+import MwCalendar from "@/components/simulations/match-world/MwCalendar.vue";
+import MwOrderTracker from "@/components/simulations/match-world/MwOrderTracker.vue";
 // H3 — User Control and Freedom
-import UcTextEditor from '@/components/simulations/user-control/UcTextEditor.vue'
-import UcPhotoGallery from '@/components/simulations/user-control/UcPhotoGallery.vue'
+import UcTextEditor from "@/components/simulations/user-control/UcTextEditor.vue";
+import UcPhotoGallery from "@/components/simulations/user-control/UcPhotoGallery.vue";
 // H4 — Consistency and Standards
-import CsDashboard from '@/components/simulations/consistency/CsDashboard.vue'
-import CsAppSettings from '@/components/simulations/consistency/CsAppSettings.vue'
+import CsDashboard from "@/components/simulations/consistency/CsDashboard.vue";
+import CsAppSettings from "@/components/simulations/consistency/CsAppSettings.vue";
 // H7 — Flexibility and Efficiency of Use
-import FeTaskManager from '@/components/simulations/flexibility/FeTaskManager.vue'
-import FeReportSearch from '@/components/simulations/flexibility/FeReportSearch.vue'
+import FeTaskManager from "@/components/simulations/flexibility/FeTaskManager.vue";
+import FeReportSearch from "@/components/simulations/flexibility/FeReportSearch.vue";
 // H8 — Aesthetic and Minimalist Design
-import AmPortfolio from '@/components/simulations/aesthetic/AmPortfolio.vue'
-import AmLoginPage from '@/components/simulations/aesthetic/AmLoginPage.vue'
+import AmPortfolio from "@/components/simulations/aesthetic/AmPortfolio.vue";
+import AmLoginPage from "@/components/simulations/aesthetic/AmLoginPage.vue";
 // H9 — Help Users Recognize, Diagnose, and Recover from Errors
-import ErLoginAuth from '@/components/simulations/error-recovery/ErLoginAuth.vue'
-import ErDeadEnd404 from '@/components/simulations/error-recovery/ErDeadEnd404.vue'
+import ErLoginAuth from "@/components/simulations/error-recovery/ErLoginAuth.vue";
+import ErDeadEnd404 from "@/components/simulations/error-recovery/ErDeadEnd404.vue";
 // H10 — Help and Documentation
-import HdOnboarding from '@/components/simulations/help-docs/HdOnboarding.vue'
-import HdHelpCenter from '@/components/simulations/help-docs/HdHelpCenter.vue'
-import TheoryDetailModal from '@/components/common/TheoryDetailModal.vue'
-import FeedbackModal from '@/components/common/FeedbackModal.vue'
+import HdOnboarding from "@/components/simulations/help-docs/HdOnboarding.vue";
+import HdHelpCenter from "@/components/simulations/help-docs/HdHelpCenter.vue";
+import TheoryDetailModal from "@/components/common/TheoryDetailModal.vue";
+import FeedbackModal from "@/components/common/FeedbackModal.vue";
+import SessionSummaryModal from "@/components/common/SessionSummaryModal.vue";
 
-const route = useRoute()
-const router = useRouter()
-const { completedHeuristicCodes, totalScore, submitMissionCompletion } = useGameSession()
+const route = useRoute();
+const router = useRouter();
+const {
+  completedHeuristicCodes,
+  totalScore,
+  submitMissionCompletion,
+  challengeQueue,
+  currentChallengeIndex,
+  sessionLives,
+  sessionXp,
+  sessionFirstTryCount,
+  newlyUnlockedBadges,
+  startChallengeSession,
+  deductSessionLife,
+  advanceChallengeIndex,
+  finalizeChallengeSession,
+} = useGameSession();
 
-const activeTopicNumber = ref('01')
-const currentMissionIndex = ref(0)
-const isFlagMode = ref(false)
-const resetTrigger = ref(0)
+const activeTopicNumber = ref("01");
+const currentMissionIndex = ref(0);
+const isFlagMode = ref(false);
+const resetTrigger = ref(0);
 
-// State Misi Aktif
-const livesLeft = ref(3)
-const attempts = ref(0)
-const elapsedSeconds = ref(0)
-let timerInterval = null
+// State Misi Aktif (Mode Latihan memakai livesLeft lokal, Mode Tantangan memakai sessionLives global)
+const livesLeft = ref(3);
+const attempts = ref(0);
+const elapsedSeconds = ref(0);
+let timerInterval = null;
+let wrongFeedbackDelayTimer = null;
 
 // State Seleksi Elemen & Quick-Tag Popover
-const selectedElementId = ref('')
-const selectedElementLabel = ref('')
-const selectedReasonId = ref('')
-const popoverVisible = ref(false)
+const selectedElementId = ref("");
+const selectedElementLabel = ref("");
+const selectedReasonId = ref("");
+const popoverVisible = ref(false);
 
 // Blueprint Mode 1 State untuk Misi 3-10
-const blueprintActionTriggered = ref(false)
+const blueprintActionTriggered = ref(false);
 
 // Modal State
-const theoryModalOpen = ref(false)
-const feedbackOpen = ref(false)
+const theoryModalOpen = ref(false);
+const feedbackOpen = ref(false);
+const summaryModalOpen = ref(false);
+const summaryDurationSeconds = ref(0);
 const feedbackData = ref({
   isCorrect: false,
   pointsAwarded: 0,
   alreadyCompletedBefore: false,
-  hintMessage: '',
-})
+  hintMessage: "",
+});
+
+// Animasi Game & Micro-Interactions (GSAP)
+const displayedXp = ref(totalScore.value);
+const xpPillRef = ref(null);
+const floatingXpText = ref("");
+const floatingXpRef = ref(null);
+const confirmFloatingXpText = ref("");
+const confirmFloatingXpRef = ref(null);
+const livesPillRef = ref(null);
+const confirmBoxRef = ref(null);
+const heartRefs = ref([]);
+const modeBarRef = ref(null);
+const showFloatingModeBar = ref(false);
+let modeBarObserver = null;
+let xpCountTween = null;
+
+function setHeartRef(el, idx) {
+  if (el) {
+    heartRefs.value[idx] = el;
+  }
+}
 
 const simulationComponents = {
   EpCartCheckout,
@@ -106,7 +149,7 @@ const simulationComponents = {
   VsVideoExport,
   VsCloudSync,
   MwCalendar,
-  MwNetworkSettings,
+  MwOrderTracker,
   UcTextEditor,
   UcPhotoGallery,
   CsDashboard,
@@ -119,245 +162,515 @@ const simulationComponents = {
   ErDeadEnd404,
   HdOnboarding,
   HdHelpCenter,
+};
+
+const isChallengeMode = computed(() => route.query.mode === "challenge");
+const topicMissions = computed(() =>
+  getMissionsByTopic(activeTopicNumber.value),
+);
+const activeMission = computed(() => {
+  if (isChallengeMode.value) {
+    const currentCode = challengeQueue.value[currentChallengeIndex.value];
+    return (
+      MISSIONS_DATA.find((m) => m.missionCode === currentCode) ||
+      MISSIONS_DATA[0]
+    );
+  }
+  return (
+    topicMissions.value[currentMissionIndex.value] ||
+    topicMissions.value[0] ||
+    MISSIONS_DATA[0]
+  );
+});
+const activeSimComponent = computed(
+  () => simulationComponents[activeMission.value.componentKey] || null,
+);
+const activeReasonOptions = computed(() =>
+  getMissionReasonOptions(activeMission.value, selectedElementId.value),
+);
+const activeLives = computed(() =>
+  isChallengeMode.value ? sessionLives.value : livesLeft.value,
+);
+const displayedQuestionIndex = computed(() =>
+  isChallengeMode.value
+    ? currentChallengeIndex.value + 1
+    : currentMissionIndex.value + 1,
+);
+const displayedQuestionTotal = computed(() =>
+  isChallengeMode.value
+    ? Math.max(1, challengeQueue.value.length)
+    : topicMissions.value.length,
+);
+const hasNextMission = computed(() =>
+  isChallengeMode.value
+    ? currentChallengeIndex.value < challengeQueue.value.length - 1
+    : currentMissionIndex.value < topicMissions.value.length - 1,
+);
+const isLastChallengeQuestion = computed(
+  () =>
+    isChallengeMode.value &&
+    challengeQueue.value.length > 0 &&
+    currentChallengeIndex.value >= challengeQueue.value.length - 1,
+);
+
+// Animasi Count-Up XP & Scale Pop pada HUD atas
+watch(totalScore, (newVal, oldVal) => {
+  if (xpCountTween) {
+    xpCountTween.kill();
+    xpCountTween = null;
+  }
+  if (prefersReducedMotion() || oldVal === undefined) {
+    displayedXp.value = newVal;
+    return;
+  }
+  const tracker = { val: displayedXp.value };
+  xpCountTween = gsap.to(tracker, {
+    val: newVal,
+    duration: 0.48,
+    ease: "power2.out",
+    onUpdate: () => {
+      displayedXp.value = Math.round(tracker.val);
+    },
+  });
+  if (newVal > oldVal && xpPillRef.value) {
+    gsap.fromTo(
+      xpPillRef.value,
+      { scale: 1 },
+      {
+        scale: 1.15,
+        duration: 0.18,
+        ease: "back.out(2)",
+        yoyo: true,
+        repeat: 1,
+        clearProps: "transform",
+      },
+    );
+  }
+});
+
+async function triggerFloatingXp(points) {
+  if (!points || points <= 0) return;
+  const label = `+${points} XP`;
+  floatingXpText.value = label;
+  confirmFloatingXpText.value = label;
+  await nextTick();
+
+  if (prefersReducedMotion()) {
+    setTimeout(() => {
+      floatingXpText.value = "";
+      confirmFloatingXpText.value = "";
+    }, 650);
+    return;
+  }
+
+  if (floatingXpRef.value) {
+    gsap.killTweensOf(floatingXpRef.value);
+    gsap.fromTo(
+      floatingXpRef.value,
+      { opacity: 1, y: 6, scale: 0.85 },
+      {
+        opacity: 0,
+        y: -28,
+        scale: 1.06,
+        duration: 0.6,
+        ease: "power2.out",
+        onComplete: () => {
+          floatingXpText.value = "";
+        },
+      },
+    );
+  }
+
+  if (confirmFloatingXpRef.value) {
+    gsap.killTweensOf(confirmFloatingXpRef.value);
+    gsap.fromTo(
+      confirmFloatingXpRef.value,
+      { opacity: 1, y: 0, scale: 0.85 },
+      {
+        opacity: 0,
+        y: -34,
+        scale: 1.08,
+        duration: 0.6,
+        ease: "power2.out",
+        onComplete: () => {
+          confirmFloatingXpText.value = "";
+        },
+      },
+    );
+  }
 }
 
-const topicMissions = computed(() => getMissionsByTopic(activeTopicNumber.value))
-const activeMission = computed(() => topicMissions.value[currentMissionIndex.value] || topicMissions.value[0] || MISSIONS_DATA[0])
-const activeSimComponent = computed(() => simulationComponents[activeMission.value.componentKey] || null)
-const hasNextMission = computed(() => currentMissionIndex.value < topicMissions.value.length - 1)
+function triggerWrongFeedbackAnimation(prevLivesCount) {
+  if (prefersReducedMotion()) return;
+
+  const targets = [livesPillRef.value, confirmBoxRef.value].filter(Boolean);
+  if (targets.length > 0) {
+    gsap.killTweensOf(targets);
+    gsap
+      .timeline()
+      .to(targets, { x: -7, duration: 0.055, ease: "power1.inOut" })
+      .to(targets, { x: 7, duration: 0.055, ease: "power1.inOut" })
+      .to(targets, { x: -5, duration: 0.055, ease: "power1.inOut" })
+      .to(targets, { x: 5, duration: 0.055, ease: "power1.inOut" })
+      .to(targets, { x: -2, duration: 0.045, ease: "power1.inOut" })
+      .to(targets, { x: 0, duration: 0.045, clearProps: "transform" });
+  }
+
+  const lostIndex = prevLivesCount - 1;
+  const lostHeartEl = lostIndex >= 0 ? heartRefs.value[lostIndex] : null;
+  if (lostHeartEl) {
+    gsap.killTweensOf(lostHeartEl);
+    gsap.fromTo(
+      lostHeartEl,
+      { scale: 1.3 },
+      {
+        scale: 0.72,
+        duration: 0.26,
+        ease: "power2.out",
+        onComplete: () => {
+          gsap.to(lostHeartEl, {
+            scale: 1,
+            duration: 0.14,
+            clearProps: "transform",
+          });
+        },
+      },
+    );
+  }
+}
 
 const formattedTime = computed(() => {
-  const mins = Math.floor(elapsedSeconds.value / 60)
-  const secs = elapsedSeconds.value % 60
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-})
+  const mins = Math.floor(elapsedSeconds.value / 60);
+  const secs = elapsedSeconds.value % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+});
 
 const canConfirmViolation = computed(() => {
-  return isFlagMode.value && Boolean(selectedElementId.value) && Boolean(selectedReasonId.value)
-})
+  return (
+    isFlagMode.value &&
+    Boolean(selectedElementId.value) &&
+    Boolean(selectedReasonId.value)
+  );
+});
 
 const currentStageStep = computed(() => {
-  if (!isFlagMode.value) return 1
-  if (!selectedElementId.value || !selectedReasonId.value) return 2
-  return 3
-})
+  if (!isFlagMode.value) return 1;
+  if (!selectedElementId.value || !selectedReasonId.value) return 2;
+  return 3;
+});
 
 const missionChecklistSteps = computed(() => [
   {
-    id: 'explore',
-    label: 'Coba interaksi di simulasi',
+    id: "explore",
+    label: "Coba interaksi di simulasi",
     done: isFlagMode.value || Boolean(selectedElementId.value),
   },
   {
-    id: 'flag-mode',
-    label: 'Aktifkan Mode Tandai elemen',
+    id: "flag-mode",
+    label: "Aktifkan Mode Tandai elemen",
     done: isFlagMode.value,
   },
   {
-    id: 'pick-element',
-    label: 'Tandai elemen yang bermasalah',
+    id: "pick-element",
+    label: "Tandai elemen yang bermasalah",
     done: Boolean(selectedElementId.value),
   },
   {
-    id: 'pick-reason',
-    label: 'Pilih alasan & konfirmasi',
+    id: "pick-reason",
+    label: "Pilih alasan & konfirmasi",
     done: Boolean(selectedReasonId.value),
   },
-])
+]);
 
 function startTimer() {
-  stopTimer()
+  stopTimer();
   timerInterval = setInterval(() => {
-    elapsedSeconds.value += 1
-  }, 1000)
+    elapsedSeconds.value += 1;
+  }, 1000);
 }
 
 function stopTimer() {
   if (timerInterval) {
-    clearInterval(timerInterval)
-    timerInterval = null
+    clearInterval(timerInterval);
+    timerInterval = null;
   }
 }
 
-function resetMissionWorkspace({ keepTimer = false } = {}) {
-  isFlagMode.value = false
-  selectedElementId.value = ''
-  selectedElementLabel.value = ''
-  selectedReasonId.value = ''
-  popoverVisible.value = false
-  blueprintActionTriggered.value = false
-  resetTrigger.value += 1
+function resetMissionWorkspace({
+  keepTimer = false,
+  keepChallengeLives = false,
+} = {}) {
+  isFlagMode.value = false;
+  selectedElementId.value = "";
+  selectedElementLabel.value = "";
+  selectedReasonId.value = "";
+  popoverVisible.value = false;
+  blueprintActionTriggered.value = false;
+  resetTrigger.value += 1;
   if (!keepTimer) {
-    livesLeft.value = 3
-    attempts.value = 0
-    elapsedSeconds.value = 0
-    startTimer()
+    if (!keepChallengeLives) {
+      livesLeft.value = 3;
+    }
+    attempts.value = 0;
+    elapsedSeconds.value = 0;
+    startTimer();
   }
+}
+
+function initArenaFromRoute() {
+  if (isChallengeMode.value) {
+    if (challengeQueue.value.length === 0) {
+      startChallengeSession();
+    }
+    resetMissionWorkspace({ keepTimer: false, keepChallengeLives: true });
+    return;
+  }
+
+  selectMissionByQuery();
+  resetMissionWorkspace();
 }
 
 function selectMissionByQuery() {
-  const missionQuery = route.query.mission
-  const topicQuery = route.query.topic
+  const missionQuery = route.query.mission;
+  const topicQuery = route.query.topic;
 
-  if (typeof missionQuery === 'string' && missionQuery) {
-    const matched = MISSIONS_DATA.find((m) => m.missionCode === missionQuery)
+  if (typeof missionQuery === "string" && missionQuery) {
+    const matched = MISSIONS_DATA.find((m) => m.missionCode === missionQuery);
     if (matched) {
-      activeTopicNumber.value = matched.heuristicNumber
-      const scoped = getMissionsByTopic(matched.heuristicNumber)
-      const localIdx = scoped.findIndex((m) => m.missionCode === missionQuery)
-      currentMissionIndex.value = localIdx !== -1 ? localIdx : 0
-      return
+      activeTopicNumber.value = matched.heuristicNumber;
+      const scoped = getMissionsByTopic(matched.heuristicNumber);
+      const localIdx = scoped.findIndex((m) => m.missionCode === missionQuery);
+      currentMissionIndex.value = localIdx !== -1 ? localIdx : 0;
+      return;
     }
   }
 
-  if (typeof topicQuery === 'string' && topicQuery) {
-    const padded = topicQuery.padStart(2, '0')
+  if (typeof topicQuery === "string" && topicQuery) {
+    const padded = topicQuery.padStart(2, "0");
     if (getMissionsByTopic(padded).length > 0) {
-      activeTopicNumber.value = padded
-      currentMissionIndex.value = 0
-      return
+      activeTopicNumber.value = padded;
+      currentMissionIndex.value = 0;
+      return;
     }
   }
 
-  activeTopicNumber.value = MISSIONS_DATA[0]?.heuristicNumber || '01'
-  currentMissionIndex.value = 0
+  activeTopicNumber.value = MISSIONS_DATA[0]?.heuristicNumber || "01";
+  currentMissionIndex.value = 0;
 }
 
 watch(
-  () => [route.query.mission, route.query.topic],
+  () => [route.query.mode, route.query.mission, route.query.topic],
   () => {
-    selectMissionByQuery()
-    resetMissionWorkspace()
-  }
-)
+    summaryModalOpen.value = false;
+    feedbackOpen.value = false;
+    initArenaFromRoute();
+  },
+);
 
 onMounted(() => {
-  selectMissionByQuery()
-  resetMissionWorkspace()
-})
+  displayedXp.value = totalScore.value;
+  initArenaFromRoute();
+
+  if (typeof IntersectionObserver !== "undefined" && modeBarRef.value) {
+    modeBarObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        showFloatingModeBar.value =
+          !entry.isIntersecting && entry.boundingClientRect.top < 80;
+      },
+      { threshold: 0.85, rootMargin: "-72px 0px 0px 0px" },
+    );
+    modeBarObserver.observe(modeBarRef.value);
+  }
+});
 
 onUnmounted(() => {
-  stopTimer()
-})
+  stopTimer();
+  if (modeBarObserver) {
+    modeBarObserver.disconnect();
+    modeBarObserver = null;
+  }
+  if (wrongFeedbackDelayTimer) {
+    clearTimeout(wrongFeedbackDelayTimer);
+    wrongFeedbackDelayTimer = null;
+  }
+  if (xpCountTween) {
+    xpCountTween.kill();
+    xpCountTween = null;
+  }
+});
 
 function switchMode(flagMode) {
-  isFlagMode.value = flagMode
+  isFlagMode.value = flagMode;
   if (!flagMode) {
-    selectedElementId.value = ''
-    selectedElementLabel.value = ''
-    selectedReasonId.value = ''
-    popoverVisible.value = false
+    selectedElementId.value = "";
+    selectedElementLabel.value = "";
+    selectedReasonId.value = "";
+    popoverVisible.value = false;
   }
 }
 
 function handleElementFlagged({ elementId, elementLabel }) {
-  if (!isFlagMode.value) return
-  selectedElementId.value = elementId
-  selectedElementLabel.value = elementLabel
-  selectedReasonId.value = ''
-  popoverVisible.value = true
+  if (!isFlagMode.value) return;
+  selectedElementId.value = elementId;
+  selectedElementLabel.value = elementLabel;
+  selectedReasonId.value = "";
+  popoverVisible.value = true;
 }
 
 function handleBlueprintElementClick(el) {
-  if (!isFlagMode.value) return
+  if (!isFlagMode.value) return;
   handleElementFlagged({
     elementId: el.id,
     elementLabel: el.label,
-  })
+  });
 }
 
 function blueprintRingClass(elementId) {
-  if (!isFlagMode.value) return ''
+  if (!isFlagMode.value) return "";
   if (selectedElementId.value === elementId) {
-    return 'ring-2 ring-[#526B58] ring-offset-2 border-[#526B58] bg-[#EDF3EE]/60 cursor-pointer'
+    return "ring-2 ring-[#526B58] ring-offset-2 border-[#526B58] bg-[#EDF3EE]/60 cursor-pointer";
   }
-  return 'hover:ring-2 hover:ring-[#A3A58A] hover:ring-offset-1 cursor-crosshair'
+  return "hover:ring-2 hover:ring-[#A3A58A] hover:ring-offset-1 cursor-crosshair";
 }
 
 function clearSelectionPopover() {
-  popoverVisible.value = false
+  popoverVisible.value = false;
 }
 
 async function handleConfirmViolation() {
-  if (!canConfirmViolation.value) return
-  popoverVisible.value = false
+  if (!canConfirmViolation.value) return;
+  popoverVisible.value = false;
 
-  attempts.value += 1
-  const mission = activeMission.value
-  const isElementCorrect = selectedElementId.value === mission.correctElementId
-  const isReasonCorrect = selectedReasonId.value === mission.correctReasonId
-  const isCorrect = isElementCorrect && isReasonCorrect
+  attempts.value += 1;
+  const mission = activeMission.value;
+  const isElementCorrect = selectedElementId.value === mission.correctElementId;
+  const isReasonCorrect = selectedReasonId.value === mission.correctReasonId;
+  const isCorrect = isElementCorrect && isReasonCorrect;
+  const mode = isChallengeMode.value ? "challenge" : "practice";
 
   if (isCorrect) {
-    stopTimer()
+    stopTimer();
     const result = await submitMissionCompletion({
       heuristicCode: mission.missionCode,
       isCorrect: true,
       attempts: attempts.value,
       timeSpentSeconds: elapsedSeconds.value,
-    })
+      mode,
+      livesRemaining: activeLives.value,
+    });
+
+    if (result.pointsEarned > 0) {
+      triggerFloatingXp(result.pointsEarned);
+    }
 
     feedbackData.value = {
       isCorrect: true,
       pointsAwarded: result.pointsEarned,
       alreadyCompletedBefore: result.alreadyCompleted,
-      hintMessage: '',
-    }
-    feedbackOpen.value = true
+      hintMessage: "",
+    };
+    feedbackOpen.value = true;
   } else {
-    livesLeft.value = Math.max(0, livesLeft.value - 1)
+    const prevLives = activeLives.value;
+    if (isChallengeMode.value) {
+      deductSessionLife();
+    } else {
+      livesLeft.value = Math.max(0, livesLeft.value - 1);
+    }
+
+    triggerWrongFeedbackAnimation(prevLives);
+
     await submitMissionCompletion({
       heuristicCode: mission.missionCode,
       isCorrect: false,
       attempts: attempts.value,
       timeSpentSeconds: elapsedSeconds.value,
-    })
+      mode,
+      livesRemaining: activeLives.value,
+    });
 
     const hintMessage = !isElementCorrect
       ? mission.wrongElementHint
-      : mission.wrongReasonHint
+      : mission.wrongReasonHint;
 
     feedbackData.value = {
       isCorrect: false,
       pointsAwarded: 0,
       alreadyCompletedBefore: false,
       hintMessage,
-    }
-    feedbackOpen.value = true
+    };
+
+    const openDelay = prefersReducedMotion() ? 0 : 240;
+    if (wrongFeedbackDelayTimer) clearTimeout(wrongFeedbackDelayTimer);
+    wrongFeedbackDelayTimer = setTimeout(() => {
+      feedbackOpen.value = true;
+    }, openDelay);
   }
 }
 
 function handleRetryAfterWrong() {
-  feedbackOpen.value = false
-  selectedReasonId.value = ''
+  feedbackOpen.value = false;
+  selectedReasonId.value = "";
 }
 
 function handleResetLivesAndRetry() {
-  feedbackOpen.value = false
-  resetMissionWorkspace()
+  feedbackOpen.value = false;
+  resetMissionWorkspace();
 }
 
-function handleNextMission() {
-  feedbackOpen.value = false
+async function handleNextMission() {
+  feedbackOpen.value = false;
+
+  if (isChallengeMode.value) {
+    if (hasNextMission.value) {
+      advanceChallengeIndex();
+      resetMissionWorkspace({ keepTimer: false, keepChallengeLives: true });
+    } else {
+      const summary = await finalizeChallengeSession();
+      summaryDurationSeconds.value = summary.totalDurationSeconds;
+      summaryModalOpen.value = true;
+    }
+    return;
+  }
+
   if (hasNextMission.value) {
-    const nextMission = topicMissions.value[currentMissionIndex.value + 1]
-    currentMissionIndex.value += 1
-    router.replace({ path: '/arena', query: { mission: nextMission.missionCode } })
-    resetMissionWorkspace()
+    const nextMission = topicMissions.value[currentMissionIndex.value + 1];
+    currentMissionIndex.value += 1;
+    router.replace({
+      path: "/arena",
+      query: { mode: "practice", mission: nextMission.missionCode },
+    });
+    resetMissionWorkspace();
   } else {
-    router.push('/materi')
+    router.push("/materi");
   }
 }
 
+function handlePlayNewChallenge() {
+  summaryModalOpen.value = false;
+  startChallengeSession();
+  resetMissionWorkspace({ keepTimer: false, keepChallengeLives: true });
+}
+
+function handleSummaryGoLeaderboard() {
+  summaryModalOpen.value = false;
+  router.push("/leaderboard");
+}
+
 function handleMissionSelectChange(event) {
-  const nextIdx = Number(event.target.value)
+  const nextIdx = Number(event.target.value);
   if (!Number.isNaN(nextIdx) && topicMissions.value[nextIdx]) {
-    currentMissionIndex.value = nextIdx
+    currentMissionIndex.value = nextIdx;
     router.replace({
-      path: '/arena',
-      query: { mission: topicMissions.value[nextIdx].missionCode },
-    })
-    resetMissionWorkspace()
+      path: "/arena",
+      query: {
+        mode: "practice",
+        mission: topicMissions.value[nextIdx].missionCode,
+      },
+    });
+    resetMissionWorkspace();
   }
 }
 </script>
@@ -365,24 +678,38 @@ function handleMissionSelectChange(event) {
 <template>
   <div class="min-h-screen bg-[#FFF9EE] pb-14">
     <!-- HUD Bar Atas -->
-    <header class="sticky top-0 z-30 border-b border-[#EDE3D2] bg-[#FFF9EE]/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
+    <header
+      class="sticky top-0 z-30 border-b border-[#EDE3D2] bg-[#FFF9EE]/95 backdrop-blur-sm"
+    >
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6"
+      >
         <div class="flex flex-wrap items-center gap-2">
           <RouterLink
-            to="/materi"
+            :to="isChallengeMode ? '/' : '/materi'"
             class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-transform hover:-translate-y-0.5"
           >
             <ArrowLeft class="h-3.5 w-3.5" :stroke-width="2.2" />
-            <span>Materi</span>
+            <span>{{ isChallengeMode ? "Beranda" : "Materi" }}</span>
           </RouterLink>
 
           <div class="flex items-center gap-1.5">
-            <span class="rounded-full bg-[#7C5CFF] px-3.5 py-1.5 text-xs font-extrabold text-white tabular-nums">
-              Soal {{ currentMissionIndex + 1 }}/{{ topicMissions.length }}
+            <span
+              class="rounded-full border-2 border-[#1E1B2E] bg-[#7C5CFF] px-3.5 py-1 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] tabular-nums"
+            >
+              Soal {{ displayedQuestionIndex }}/{{ displayedQuestionTotal }}
+            </span>
+
+            <span
+              v-if="isChallengeMode"
+              class="inline-flex items-center gap-1 rounded-full border-2 border-[#1E1B2E] bg-[#FFD43B] px-3 py-1 text-xs font-extrabold text-[#1E1B2E]"
+            >
+              <Sparkles class="h-3 w-3" :stroke-width="2.3" />
+              <span>Mode Tantangan</span>
             </span>
 
             <select
-              v-if="topicMissions.length > 1"
+              v-else-if="topicMissions.length > 1"
               :value="currentMissionIndex"
               aria-label="Pilih soal dalam materi ini"
               class="rounded-full border-2 border-[#1E1B2E] bg-white px-3 py-1 text-xs font-bold text-[#1E1B2E] focus:outline-none"
@@ -393,12 +720,18 @@ function handleMissionSelectChange(event) {
                 :key="m.missionCode"
                 :value="idx"
               >
-                Soal #{{ idx + 1 }}{{ completedHeuristicCodes.includes(m.missionCode) ? ' (Selesai)' : '' }}
+                Soal #{{ idx + 1
+                }}{{
+                  completedHeuristicCodes.includes(m.missionCode)
+                    ? " (Selesai)"
+                    : ""
+                }}
               </option>
             </select>
           </div>
 
           <span
+            v-if="!isChallengeMode"
             class="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold"
             :class="
               activeMission.quizType === 'interactive'
@@ -406,39 +739,83 @@ function handleMissionSelectChange(event) {
                 : 'bg-[#F0EAE0] text-[#656178]'
             "
           >
-            {{ activeMission.quizType === 'interactive' ? 'Simulasi interaktif' : 'Studi kasus statis' }}
+            {{
+              activeMission.quizType === "interactive"
+                ? "Simulasi interaktif"
+                : "Studi kasus statis"
+            }}
           </span>
 
           <!-- Lencana Kategori Misteri (TIDAK membocorkan nama heuristik) -->
-          <span class="hidden items-center gap-1 text-xs font-semibold text-[#656178] md:inline-flex">
+          <span
+            class="hidden items-center gap-1 text-xs font-semibold text-[#656178] md:inline-flex"
+          >
             <HelpCircle class="h-3.5 w-3.5" :stroke-width="2" />
-            <span>Kategori: ??? (tebak prinsip)</span>
+            <span>Kategori: ??? (Tebak Prinsip)</span>
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Skor XP -->
-          <span class="hidden items-center gap-1 rounded-full bg-[#FFE678] px-3.5 py-1.5 text-xs font-extrabold text-[#1E1B2E] tabular-nums sm:inline-flex">
-            <Star class="h-3.5 w-3.5 fill-current" />
-            <span>{{ totalScore }} XP</span>
-          </span>
+          <!-- Skor XP dengan animasi Count-Up & Floating Score -->
+          <div class="relative inline-flex items-center">
+            <span
+              ref="xpPillRef"
+              class="inline-flex items-center gap-1 rounded-full border-2 border-[#1E1B2E] bg-[#FFE678] px-3.5 py-1 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] tabular-nums"
+            >
+              <Star class="h-3.5 w-3.5 fill-current" />
+              <span>{{ displayedXp }} XP</span>
+            </span>
 
-          <!-- Indikator Nyawa -->
+            <span
+              v-if="floatingXpText"
+              ref="floatingXpRef"
+              class="pointer-events-none absolute -top-2 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#1E1B2E] bg-[#20D49B] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]"
+            >
+              {{ floatingXpText }}
+            </span>
+          </div>
+
+          <!-- Indikator Nyawa (Soft-Life di Mode Tantangan + Shake GSAP saat salah) -->
           <div
-            class="flex items-center gap-1 rounded-full bg-[#FFE5E5] px-3 py-1.5"
+            ref="livesPillRef"
+            class="flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] px-3 py-1 transition-colors"
+            :class="
+              isChallengeMode && activeLives === 0
+                ? 'bg-[#F3F0FF]'
+                : 'bg-[#FFE5E5]'
+            "
             aria-label="Sisa nyawa"
           >
-            <Heart
-              v-for="n in 3"
-              :key="n"
-              class="h-3.5 w-3.5 transition-colors"
-              :class="n <= livesLeft ? 'fill-[#FB7185] text-[#FB7185]' : 'text-[#FECDD3]'"
-              :stroke-width="2"
-            />
+            <span class="flex items-center gap-1">
+              <span
+                v-for="n in 3"
+                :key="n"
+                :ref="(el) => setHeartRef(el, n - 1)"
+                class="inline-flex"
+              >
+                <Heart
+                  class="h-3.5 w-3.5 transition-colors"
+                  :class="
+                    n <= activeLives
+                      ? 'fill-[#FB7185] text-[#FB7185]'
+                      : 'text-[#E5B8C0] opacity-55'
+                  "
+                  :stroke-width="2"
+                />
+              </span>
+            </span>
+            <span
+              v-if="isChallengeMode && activeLives === 0"
+              class="rounded-full bg-[#EAE6FD] px-2 py-0.5 text-[10px] font-extrabold text-[#5B3DF5]"
+            >
+              Mode Tanpa Bonus
+            </span>
           </div>
 
           <!-- Timer Berjalan -->
-          <div class="flex items-center gap-1.5 rounded-full bg-[#D8F8EC] px-3.5 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums">
+          <div
+            class="flex items-center gap-1.5 rounded-full bg-[#D8F8EC] px-3.5 py-1.5 text-xs font-extrabold text-[#047857] tabular-nums"
+          >
             <Clock class="h-3.5 w-3.5" :stroke-width="2.2" />
             <span>{{ formattedTime }}</span>
           </div>
@@ -446,7 +823,7 @@ function handleMissionSelectChange(event) {
           <!-- Tombol Lihat Ringkasan Teori -->
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full bg-[#1E1B2E] px-4 py-1.5 text-xs font-bold text-white transition-transform hover:-translate-y-0.5"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#EAE6FD] px-4 py-1 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#7C5CFF] transition-transform hover:-translate-y-0.5 hover:bg-[#FFD43B]"
             @click="theoryModalOpen = true"
           >
             <BookOpen class="h-3.5 w-3.5" :stroke-width="2" />
@@ -457,14 +834,21 @@ function handleMissionSelectChange(event) {
     </header>
 
     <!-- Layout 2 Kolom: Kiri (Instruksi + Simulasi), Kanan (Langkah Misi Sticky/Ngelock) -->
-    <div class="mx-auto mt-6 grid max-w-6xl items-start gap-6 px-4 sm:px-6 lg:grid-cols-12">
+    <div
+      class="mx-auto mt-6 grid max-w-6xl items-start gap-6 px-4 sm:px-6 lg:grid-cols-12"
+    >
       <!-- Kolom Kiri -->
       <div class="space-y-5 lg:col-span-8">
         <!-- Kartu Instruksi & Stepper -->
-        <section class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FFD43B]">
+        <section
+          class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FFD43B]"
+        >
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]">
-              MISI ANDA · KASUS #{{ currentMissionIndex + 1 }}: {{ activeMission.title }}
+            <span
+              class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]"
+            >
+              MISI Kamu · KASUS #{{ displayedQuestionIndex }}:
+              {{ activeMission.title }}
             </span>
             <span
               v-if="completedHeuristicCodes.includes(activeMission.missionCode)"
@@ -479,15 +863,27 @@ function handleMissionSelectChange(event) {
           </p>
 
           <!-- Stepper Tahapan Simulasi -->
-          <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-dashed border-[#E2D9C8] pt-3.5 text-xs">
+          <div
+            class="mt-4 flex flex-wrap items-center gap-3 border-t border-dashed border-[#E2D9C8] pt-3.5 text-xs"
+          >
             <div class="flex items-center gap-2">
               <span
                 class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
-                :class="currentStageStep >= 1 ? 'bg-[#7C5CFF] text-white' : 'bg-[#DDF3FF] text-[#0369A1]'"
+                :class="
+                  currentStageStep >= 1
+                    ? 'bg-[#7C5CFF] text-white'
+                    : 'bg-[#DDF3FF] text-[#0369A1]'
+                "
               >
                 1
               </span>
-              <span :class="currentStageStep === 1 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+              <span
+                :class="
+                  currentStageStep === 1
+                    ? 'font-extrabold text-[#1E1B2E]'
+                    : 'font-medium text-[#656178]'
+                "
+              >
                 Coba interaksi
               </span>
             </div>
@@ -497,11 +893,21 @@ function handleMissionSelectChange(event) {
             <div class="flex items-center gap-2">
               <span
                 class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
-                :class="currentStageStep >= 2 ? 'bg-[#7C5CFF] text-white' : 'bg-[#DDF3FF] text-[#0369A1]'"
+                :class="
+                  currentStageStep >= 2
+                    ? 'bg-[#7C5CFF] text-white'
+                    : 'bg-[#DDF3FF] text-[#0369A1]'
+                "
               >
                 2
               </span>
-              <span :class="currentStageStep === 2 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+              <span
+                :class="
+                  currentStageStep === 2
+                    ? 'font-extrabold text-[#1E1B2E]'
+                    : 'font-medium text-[#656178]'
+                "
+              >
                 Tandai elemen &amp; alasan
               </span>
             </div>
@@ -511,11 +917,21 @@ function handleMissionSelectChange(event) {
             <div class="flex items-center gap-2">
               <span
                 class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums"
-                :class="currentStageStep === 3 ? 'bg-[#20D49B] text-[#1E1B2E]' : 'bg-[#D8F8EC] text-[#047857]'"
+                :class="
+                  currentStageStep === 3
+                    ? 'bg-[#20D49B] text-[#1E1B2E]'
+                    : 'bg-[#D8F8EC] text-[#047857]'
+                "
               >
                 3
               </span>
-              <span :class="currentStageStep === 3 ? 'font-extrabold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+              <span
+                :class="
+                  currentStageStep === 3
+                    ? 'font-extrabold text-[#1E1B2E]'
+                    : 'font-medium text-[#656178]'
+                "
+              >
                 Konfirmasi
               </span>
             </div>
@@ -523,10 +939,19 @@ function handleMissionSelectChange(event) {
         </section>
 
         <!-- Wadah Simulasi Interaktif -->
-        <section class="overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[5px_5px_0_#FF7BC3]">
+        <section
+          class="overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[5px_5px_0_#FF7BC3]"
+        >
           <!-- Header Pengalih Mode 2 Tahap + Reset -->
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] bg-white px-4 py-3.5 sm:px-5">
-            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Mode Simulasi">
+          <div
+            ref="modeBarRef"
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] bg-white px-4 py-3.5 sm:px-5"
+          >
+            <div
+              class="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Mode Simulasi"
+            >
               <button
                 type="button"
                 role="tab"
@@ -581,12 +1006,15 @@ function handleMissionSelectChange(event) {
               :transition="{ duration: 0.16 }"
               class="bg-[#7C5CFF] px-5 py-2.5 text-xs font-bold text-white"
             >
-              Mode Tandai Aktif: Klik elemen antarmuka yang menurutmu bermasalah di bawah ini.
+              Mode Tandai Aktif: Klik elemen antarmuka yang menurutmu bermasalah
+              di bawah ini.
             </Motion>
           </AnimatePresence>
 
           <!-- Area Kanvas Simulasi dengan bingkai gradien pastel lembut -->
-          <div class="bg-gradient-to-br from-[#EFE9FF] via-[#FFF8EE] to-[#FFE9F5] p-4 sm:p-5">
+          <div
+            class="bg-gradient-to-br from-[#EFE9FF] via-[#FFF8EE] to-[#FFE9F5] p-4 sm:p-5"
+          >
             <component
               :is="activeSimComponent"
               v-if="activeSimComponent"
@@ -601,7 +1029,9 @@ function handleMissionSelectChange(event) {
               v-else-if="activeMission.blueprint"
               class="rounded-2xl border-2 border-[#1E1B2E] bg-white p-4 sm:p-6"
             >
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] pb-4">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE3D2] pb-4"
+              >
                 <div>
                   <h3 class="text-sm font-extrabold text-[#1E1B2E]">
                     {{ activeMission.blueprint.panelTitle }}
@@ -624,7 +1054,8 @@ function handleMissionSelectChange(event) {
                 v-if="blueprintActionTriggered && !isFlagMode"
                 class="mt-4 rounded-xl border border-[#FDE68A] bg-[#FEF3C7] px-4 py-3 text-xs leading-relaxed text-[#1E1B2E]"
               >
-                <strong>Hasil Uji Interaksi:</strong> {{ activeMission.blueprint.actionFeedback }}
+                <strong>Hasil Uji Interaksi:</strong>
+                {{ activeMission.blueprint.actionFeedback }}
               </div>
 
               <div class="mt-4 space-y-2.5">
@@ -636,8 +1067,12 @@ function handleMissionSelectChange(event) {
                   :class="blueprintRingClass(el.id)"
                   @click="handleBlueprintElementClick(el)"
                 >
-                  <span class="text-sm font-semibold text-[#1E1B2E]">{{ el.label }}</span>
-                  <span class="shrink-0 rounded-full border border-[#E5DEC9] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#656178]">
+                  <span class="text-sm font-semibold text-[#1E1B2E]">{{
+                    el.label
+                  }}</span>
+                  <span
+                    class="shrink-0 rounded-full border border-[#E5DEC9] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#656178]"
+                  >
                     {{ el.tag }}
                   </span>
                 </button>
@@ -649,10 +1084,10 @@ function handleMissionSelectChange(event) {
 
       <!-- Kolom Kanan: Card "Langkah misi" Sticky / Ngelock saat halaman di-scroll -->
       <aside class="lg:sticky lg:top-20 lg:col-span-4">
-        <div class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FF7BC3]">
-          <h2 class="text-base font-extrabold text-[#1E1B2E]">
-            Langkah misi
-          </h2>
+        <div
+          class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#FF7BC3]"
+        >
+          <h2 class="text-base font-extrabold text-[#1E1B2E]">Langkah misi</h2>
 
           <!-- Daftar Checklist Tahapan -->
           <ul class="mt-4 space-y-2.5">
@@ -671,27 +1106,39 @@ function handleMissionSelectChange(event) {
                 class="h-4 w-4 shrink-0 text-[#D4CBB8]"
                 :stroke-width="2"
               />
-              <span :class="step.done ? 'font-bold text-[#1E1B2E]' : 'font-medium text-[#656178]'">
+              <span
+                :class="
+                  step.done
+                    ? 'font-bold text-[#1E1B2E]'
+                    : 'font-medium text-[#656178]'
+                "
+              >
                 {{ step.label }}
               </span>
             </li>
           </ul>
 
           <!-- Kotak Panduan Status Aktif (Non-spoiler, tidak mengubah XP) -->
-          <div class="mt-4 rounded-2xl border border-[#FCD34D] bg-[#FEF3C7]/85 p-3.5 text-xs">
+          <div
+            class="mt-4 rounded-2xl border border-[#FCD34D] bg-[#FEF3C7]/85 p-3.5 text-xs"
+          >
             <p class="flex items-center gap-1.5 font-extrabold text-[#92400E]">
               <Lightbulb class="h-3.5 w-3.5 shrink-0" :stroke-width="2.2" />
               <span>Status tahap</span>
             </p>
             <p class="mt-1 leading-relaxed text-[#78350F]">
               <template v-if="!isFlagMode">
-                Eksplorasi komponen di sebelah kiri, lalu klik tab <strong>Tandai elemen</strong> untuk memilih komponen bermasalah.
+                Eksplorasi komponen di sebelah kiri, lalu klik tab
+                <strong>Tandai elemen</strong> untuk memilih komponen
+                bermasalah.
               </template>
               <template v-else-if="!selectedElementId">
-                Mode Tandai aktif. Klik salah satu elemen pada simulasi di sebelah kiri.
+                Mode Tandai aktif. Klik salah satu elemen pada simulasi di
+                sebelah kiri.
               </template>
               <template v-else-if="!selectedReasonId">
-                Elemen sudah dipilih. Tentukan alasan masalahnya pada pop-up pilihan.
+                Elemen sudah dipilih. Tentukan alasan masalahnya pada pop-up
+                pilihan.
               </template>
               <template v-else>
                 Elemen dan alasan siap dikirim untuk evaluasi.
@@ -701,7 +1148,9 @@ function handleMissionSelectChange(event) {
 
           <!-- Ringkasan Elemen Ditandai -->
           <div class="mt-4">
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#656178]">
+            <p
+              class="text-[11px] font-extrabold uppercase tracking-wider text-[#656178]"
+            >
               ELEMEN DITANDAI
             </p>
             <div
@@ -726,21 +1175,35 @@ function handleMissionSelectChange(event) {
             </div>
           </div>
 
-          <!-- CTA Konfirmasi -->
-          <button
-            type="button"
-            :disabled="!canConfirmViolation"
-            class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-extrabold transition-all"
-            :class="
-              canConfirmViolation
-                ? 'bg-[#FF6B6B] text-white shadow-[3px_3px_0_#1E1B2E] hover:-translate-y-0.5'
-                : 'cursor-not-allowed bg-[#F8B4B4] text-white/90'
-            "
-            @click="handleConfirmViolation"
-          >
-            <span>{{ canConfirmViolation ? 'Konfirmasi & Kirim' : 'Lanjut ke konfirmasi' }}</span>
-            <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.2" />
-          </button>
+          <!-- CTA Konfirmasi (ref untuk shake saat salah + floating XP saat benar) -->
+          <div ref="confirmBoxRef" class="relative mt-4">
+            <span
+              v-if="confirmFloatingXpText"
+              ref="confirmFloatingXpRef"
+              class="pointer-events-none absolute -top-3 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#1E1B2E] bg-[#20D49B] px-3 py-0.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]"
+            >
+              {{ confirmFloatingXpText }}
+            </span>
+
+            <button
+              type="button"
+              :disabled="!canConfirmViolation"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-xs font-extrabold transition-all"
+              :class="
+                canConfirmViolation
+                  ? 'border-[#1E1B2E] bg-[#FF6B6B] text-white shadow-[3px_3px_0_#1E1B2E] hover:-translate-y-0.5'
+                  : 'cursor-not-allowed border-transparent bg-[#F8B4B4] text-white/90'
+              "
+              @click="handleConfirmViolation"
+            >
+              <span>{{
+                canConfirmViolation
+                  ? "Konfirmasi & Kirim"
+                  : "Lanjut ke konfirmasi"
+              }}</span>
+              <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.2" />
+            </button>
+          </div>
         </div>
       </aside>
     </div>
@@ -769,12 +1232,19 @@ function handleMissionSelectChange(event) {
             :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
             class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[6px_6px_0_#7C5CFF]"
           >
-            <div class="flex items-start justify-between gap-3 border-b border-[#EDE3D2] px-5 py-4">
+            <div
+              class="flex items-start justify-between gap-3 border-b border-[#EDE3D2] px-5 py-4"
+            >
               <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]">
+                <p
+                  class="text-[11px] font-extrabold uppercase tracking-wider text-[#7C5CFF]"
+                >
                   Elemen Ditandai
                 </p>
-                <h2 id="flag-modal-title" class="mt-0.5 text-sm font-extrabold text-[#1E1B2E]">
+                <h2
+                  id="flag-modal-title"
+                  class="mt-0.5 text-sm font-extrabold text-[#1E1B2E]"
+                >
                   {{ selectedElementLabel }}
                 </h2>
               </div>
@@ -795,13 +1265,13 @@ function handleMissionSelectChange(event) {
 
               <div class="mt-3 space-y-2.5">
                 <label
-                  v-for="option in activeMission.reasonOptions"
+                  v-for="option in activeReasonOptions"
                   :key="option.id"
                   class="flex cursor-pointer items-start gap-2.5 rounded-2xl border-2 p-3.5 text-xs leading-relaxed transition-all"
                   :class="
                     selectedReasonId === option.id
                       ? 'border-[#1E1B2E] bg-[#F3EFFF] font-bold text-[#1E1B2E] shadow-[2px_2px_0_#7C5CFF]'
-                      : 'border-[#E6DEC9] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
+                      : 'border-[#E6DEC9] bg-white font-semibold text-[#3D3852] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
                   "
                 >
                   <input
@@ -816,7 +1286,9 @@ function handleMissionSelectChange(event) {
               </div>
             </div>
 
-            <div class="flex flex-col-reverse gap-2 border-t border-[#EDE3D2] bg-[#FFF9EE] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              class="flex flex-col-reverse gap-2 border-t border-[#EDE3D2] bg-[#FFF9EE] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
               <button
                 type="button"
                 class="rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
@@ -860,17 +1332,107 @@ function handleMissionSelectChange(event) {
       :points-awarded="feedbackData.pointsAwarded"
       :already-completed-before="feedbackData.alreadyCompletedBefore"
       :attempts="attempts"
-      :lives-left="livesLeft"
+      :lives-left="activeLives"
       :hint-message="feedbackData.hintMessage"
       :heuristic-number="activeMission.heuristicNumber"
       :heuristic-title="activeMission.heuristicTitle"
       :violated-theory="activeMission.violatedTheory"
       :design-recommendation="activeMission.designRecommendation"
       :has-next-mission="hasNextMission"
+      :is-challenge-mode="isChallengeMode"
+      :is-last-challenge-question="isLastChallengeQuestion"
       @retry="handleRetryAfterWrong"
       @reset-lives="handleResetLivesAndRetry"
-      @go-leaderboard="() => { feedbackOpen = false; router.push('/leaderboard') }"
+      @go-leaderboard="
+        () => {
+          feedbackOpen = false;
+          router.push('/leaderboard');
+        }
+      "
       @next-mission="handleNextMission"
     />
+
+    <!-- Modal Ringkasan Akhir Sesi Tantangan (10/10 Selesai) -->
+    <SessionSummaryModal
+      :is-open="summaryModalOpen"
+      :session-xp="sessionXp"
+      :total-duration-seconds="summaryDurationSeconds"
+      :first-try-count="sessionFirstTryCount"
+      :total-questions="challengeQueue.length || 10"
+      :lives-left="sessionLives"
+      :unlocked-badge-ids="newlyUnlockedBadges"
+      @go-leaderboard="handleSummaryGoLeaderboard"
+      @play-again="handlePlayNewChallenge"
+    />
+
+    <!-- Floating Pengalih Mode saat bar atas ter-scroll keluar layar -->
+    <Teleport to="body">
+      <AnimatePresence>
+        <Motion
+          v-if="
+            showFloatingModeBar &&
+            !feedbackOpen &&
+            !summaryModalOpen &&
+            !theoryModalOpen &&
+            !(isFlagMode && popoverVisible)
+          "
+          as="div"
+          :initial="{ opacity: 0, y: 16 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :exit="{ opacity: 0, y: 16 }"
+          :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
+          class="fixed bottom-5 left-1/2 z-40 -translate-x-1/2"
+        >
+          <div
+            class="flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white/95 p-1.5 shadow-[4px_4px_0_#1E1B2E] backdrop-blur-sm"
+            role="tablist"
+            aria-label="Mode Simulasi Mengambang"
+          >
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!isFlagMode"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-all"
+              :class="
+                !isFlagMode
+                  ? 'border-[#1E1B2E] bg-[#20D49B] text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E]'
+                  : 'border-transparent bg-transparent text-[#656178] hover:bg-[#D8F8EC] hover:text-[#1E1B2E]'
+              "
+              @click="switchMode(false)"
+            >
+              <MousePointerClick class="h-3.5 w-3.5" :stroke-width="2" />
+              <span>Coba interaksi</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="isFlagMode"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-3.5 py-1.5 text-xs font-extrabold transition-all"
+              :class="
+                isFlagMode
+                  ? 'border-[#1E1B2E] bg-[#7C5CFF] text-white shadow-[2px_2px_0_#1E1B2E]'
+                  : 'border-transparent bg-transparent text-[#656178] hover:bg-[#EAE6FD] hover:text-[#1E1B2E]'
+              "
+              @click="switchMode(true)"
+            >
+              <Crosshair class="h-3.5 w-3.5" :stroke-width="2" />
+              <span>Tandai elemen</span>
+            </button>
+
+            <span class="mx-0.5 h-5 w-px bg-[#E2D9C8]" aria-hidden="true" />
+
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border-2 border-transparent px-3 py-1.5 text-xs font-bold text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
+              @click="resetMissionWorkspace({ keepTimer: true })"
+            >
+              <RotateCcw class="h-3.5 w-3.5" :stroke-width="2" />
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </Motion>
+      </AnimatePresence>
+    </Teleport>
   </div>
 </template>

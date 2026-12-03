@@ -5,97 +5,112 @@
  * Cacat: Pusat bantuan tidak memiliki kolom pencarian dan tidak terstruktur —
  *        pengguna harus scroll dan membaca seluruh artikel untuk menemukan jawaban.
  */
-import { computed, ref, watch } from 'vue'
-import { LifeBuoy, ChevronDown, ChevronRight, MessageCircle, BookOpen } from 'lucide-vue-next'
-import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
-import { useSimulationFlag } from '@/composables/useSimulationFlag'
+import { computed, ref, watch } from "vue";
+import {
+  LifeBuoy,
+  ChevronDown,
+  ChevronRight,
+  MessageCircle,
+  BookOpen,
+} from "lucide-vue-next";
+import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
+import { useSimulationFlag } from "@/composables/useSimulationFlag";
 
 const props = defineProps({
   isFlagMode: { type: Boolean, default: false },
   resetTrigger: { type: Number, default: 0 },
-  selectedElementId: { type: String, default: '' },
-})
+  selectedElementId: { type: String, default: "" },
+});
 
-const emit = defineEmits(['flag-element'])
+const emit = defineEmits(["flag-element"]);
 const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
-  ringColor: 'ring-sky-600',
-  hoverRingColor: 'hover:ring-sky-400',
-  selectedBg: 'bg-sky-50',
-})
+  ringColor: "ring-sky-600",
+  hoverRingColor: "hover:ring-sky-400",
+  selectedBg: "bg-sky-50",
+});
 
-const expandedId = ref(null)
-const selectedCategory = ref('Semua')
-const statusMsg = ref('')
+const expandedId = ref(null);
+const selectedCategory = ref("Semua");
+const statusMsg = ref("");
 
-const categories = ['Semua', 'Memulai & Akun', 'Integrasi & Tim', 'Laporan']
+const categories = ["Semua", "Memulai & Akun", "Integrasi & Tim", "Laporan"];
 
 const articles = [
   {
     id: 1,
-    category: 'Memulai & Akun',
-    title: 'Cara menggunakan FlowDesk untuk pertama kali',
-    content: 'Selamat datang di FlowDesk. Aplikasi ini dirancang untuk membantu tim Anda berkolaborasi...',
+    category: "Memulai & Akun",
+    title: "Cara menggunakan FlowDesk untuk pertama kali",
+    content:
+      "Selamat datang di FlowDesk. Aplikasi ini dirancang untuk membantu tim Kamu berkolaborasi...",
   },
   {
     id: 2,
-    category: 'Memulai & Akun',
-    title: 'Pengaturan notifikasi dan preferensi akun',
-    content: 'Anda dapat mengatur preferensi notifikasi melalui menu Pengaturan > Notifikasi...',
+    category: "Memulai & Akun",
+    title: "Pengaturan notifikasi dan preferensi akun",
+    content:
+      "Kamu dapat mengatur preferensi notifikasi melalui menu Pengaturan > Notifikasi...",
   },
   {
     id: 3,
-    category: 'Integrasi & Tim',
-    title: 'Integrasi dengan aplikasi pihak ketiga',
-    content: 'FlowDesk mendukung integrasi dengan Slack, Google Workspace, dan Zapier...',
+    category: "Integrasi & Tim",
+    title: "Integrasi dengan aplikasi pihak ketiga",
+    content:
+      "FlowDesk mendukung integrasi dengan Slack, Google Workspace, dan Zapier...",
   },
   {
     id: 4,
-    category: 'Integrasi & Tim',
-    title: 'Mengelola anggota tim dan izin akses',
-    content: 'Admin workspace dapat mengundang anggota baru melalui menu Tim...',
+    category: "Integrasi & Tim",
+    title: "Mengelola anggota tim dan izin akses",
+    content:
+      "Admin workspace dapat mengundang anggota baru melalui menu Tim...",
   },
   {
     id: 5,
-    category: 'Laporan',
-    title: 'Cara mengekspor data dan laporan',
-    content: 'Data dapat diekspor ke format CSV, PDF, dan Excel melalui menu Laporan...',
+    category: "Laporan",
+    title: "Cara mengekspor data dan laporan",
+    content:
+      "Data dapat diekspor ke format CSV, PDF, dan Excel melalui menu Laporan...",
   },
-]
+];
 
 const visibleArticles = computed(() => {
-  if (selectedCategory.value === 'Semua') return articles
-  return articles.filter((a) => a.category === selectedCategory.value)
-})
+  if (selectedCategory.value === "Semua") return articles;
+  return articles.filter((a) => a.category === selectedCategory.value);
+});
 
 function resetSimulation() {
-  expandedId.value = null
-  selectedCategory.value = 'Semua'
-  statusMsg.value = ''
+  expandedId.value = null;
+  selectedCategory.value = "Semua";
+  statusMsg.value = "";
 }
-watch(() => props.resetTrigger, resetSimulation)
+watch(() => props.resetTrigger, resetSimulation);
 
 function handleArticleExpand(id, event) {
   if (props.isFlagMode) {
-    handleFlagClick('unstructured-article-list', 'Daftar Artikel Bantuan', event)
-    return
+    handleFlagClick(
+      "unstructured-article-list",
+      "Daftar Artikel Bantuan",
+      event,
+    );
+    return;
   }
-  event.stopPropagation()
-  expandedId.value = expandedId.value === id ? null : id
-  statusMsg.value = ''
+  event.stopPropagation();
+  expandedId.value = expandedId.value === id ? null : id;
+  statusMsg.value = "";
 }
 
 function handleContactSupport(event) {
   if (props.isFlagMode) {
-    handleFlagClick('contact-support-btn', 'Tombol Hubungi Dukungan', event)
-    return
+    handleFlagClick("contact-support-btn", "Tombol Hubungi Dukungan", event);
+    return;
   }
-  statusMsg.value = 'Membuka formulir hubungi dukungan pelanggan...'
+  statusMsg.value = "Membuka formulir hubungi dukungan pelanggan...";
 }
 
 function handleSearchAreaClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('missing-search-bar', 'Header Pusat Bantuan', event)
-    return
+    handleFlagClick("missing-search-bar", "Header Pusat Bantuan", event);
+    return;
   }
 }
 </script>
@@ -115,12 +130,18 @@ function handleSearchAreaClick(event) {
       @click="handleSearchAreaClick($event)"
     >
       <div class="flex justify-center mb-2">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 text-white">
+        <span
+          class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 text-white"
+        >
           <LifeBuoy class="h-4 w-4" />
         </span>
       </div>
-      <p class="text-sm font-extrabold text-slate-900">Pusat Bantuan FlowDesk</p>
-      <p class="mt-0.5 text-xs text-slate-500">Temukan jawaban atas pertanyaan Anda</p>
+      <p class="text-sm font-extrabold text-slate-900">
+        Pusat Bantuan FlowDesk
+      </p>
+      <p class="mt-0.5 text-xs text-slate-500">
+        Temukan jawaban atas pertanyaan Kamu
+      </p>
     </div>
 
     <div class="p-5 space-y-3">
@@ -128,12 +149,23 @@ function handleSearchAreaClick(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white overflow-hidden transition-shadow"
         :class="flagRingClass('unstructured-article-list')"
-        @click="isFlagMode && handleFlagClick('unstructured-article-list', 'Daftar Artikel Bantuan', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick(
+            'unstructured-article-list',
+            'Daftar Artikel Bantuan',
+            $event,
+          )
+        "
       >
-        <div class="border-b border-slate-100 bg-slate-50 px-4 py-2.5 space-y-2">
+        <div
+          class="border-b border-slate-100 bg-slate-50 px-4 py-2.5 space-y-2"
+        >
           <div class="flex items-center gap-1.5">
             <BookOpen class="h-3.5 w-3.5 text-sky-500" />
-            <p class="text-xs font-bold text-slate-700">Artikel Berdasarkan Kategori ({{ visibleArticles.length }})</p>
+            <p class="text-xs font-bold text-slate-700">
+              Artikel Berdasarkan Kategori ({{ visibleArticles.length }})
+            </p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button
@@ -165,10 +197,14 @@ function handleSearchAreaClick(event) {
               @click.stop="handleArticleExpand(article.id, $event)"
             >
               <div class="min-w-0 flex-1">
-                <span class="inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                <span
+                  class="inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500"
+                >
                   {{ article.category }}
                 </span>
-                <p class="mt-1 text-xs font-semibold text-slate-800">{{ article.title }}</p>
+                <p class="mt-1 text-xs font-semibold text-slate-800">
+                  {{ article.title }}
+                </p>
               </div>
               <component
                 :is="expandedId === article.id ? ChevronDown : ChevronRight"
@@ -196,7 +232,10 @@ function handleSearchAreaClick(event) {
         Hubungi Dukungan Langsung
       </button>
 
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
+      <p
+        v-if="statusMsg && !isFlagMode"
+        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
+      >
         {{ statusMsg }}
       </p>
     </div>

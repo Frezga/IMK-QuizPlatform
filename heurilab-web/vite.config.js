@@ -19,6 +19,9 @@ export default defineConfig({
           if (id.includes('motion-v') || id.includes('framer-motion') || id.includes('motion-dom')) {
             return 'motion-vendor'
           }
+          if (id.includes('gsap') || id.includes('canvas-confetti')) {
+            return 'fx-vendor'
+          }
           if (id.includes('lucide-vue-next')) return 'icons-vendor'
           if (id.includes('vue') || id.includes('@vue')) return 'vue-vendor'
         },
