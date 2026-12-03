@@ -162,6 +162,18 @@ function handleStartNewChallenge() {
             Memuat data peringkat kelas...
           </div>
 
+          <div
+            v-else-if="leaderboardRows.length === 0"
+            class="px-5 py-8 text-center"
+          >
+            <p class="text-xs font-extrabold text-[#1E1B2E]">
+              Belum ada peserta di papan peringkat.
+            </p>
+            <p class="mt-1 text-[11px] text-[#656178]">
+              Masuk akun dan selesaikan misi atau kuis tantangan untuk mulai mencatat XP.
+            </p>
+          </div>
+
           <div v-else class="max-h-[225px] overflow-x-auto overflow-y-auto">
             <table class="w-full border-collapse text-left text-sm">
               <thead class="sticky top-0 z-10">

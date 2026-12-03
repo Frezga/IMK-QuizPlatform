@@ -4,7 +4,6 @@ import {
   BADGES_CATALOG,
   HEURISTICS_DATA,
   MISSIONS_DATA,
-  SAMPLE_LEADERBOARD_USERS,
   getMissionsByTopic,
 } from "@/data/missionsData";
 
@@ -803,17 +802,6 @@ export function useGameSession() {
         badges: normalizeBadges(currentUser.value.badges),
         isSample: false,
       });
-    }
-
-    // Tambahkan data contoh realistis apabila database berisi kurang dari 5 user
-    if (merged.length < 5) {
-      const existingNames = new Set(merged.map((u) => u.name.toLowerCase()));
-      for (const sample of SAMPLE_LEADERBOARD_USERS) {
-        if (merged.length >= 5) break;
-        if (!existingNames.has(sample.name.toLowerCase())) {
-          merged.push({ ...sample });
-        }
-      }
     }
 
     const activeId = currentUser.value?.id;
