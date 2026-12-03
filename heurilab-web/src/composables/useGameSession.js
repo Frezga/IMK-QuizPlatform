@@ -814,8 +814,13 @@ export function useGameSession() {
           Math.round((entry.total_score / maxTotalScore) * 100),
         );
         const isCurrentUser = Boolean(activeId && entry.id === activeId);
+        const currentUserMastery = Math.round(
+          (completedHeuristicCodes.value.length /
+            Math.max(1, MISSIONS_DATA.length)) *
+            100,
+        );
         const masteryPercent = isCurrentUser
-          ? Math.round((completedCount.value / 10) * 100)
+          ? currentUserMastery
           : estimatedMastery;
 
         return {
