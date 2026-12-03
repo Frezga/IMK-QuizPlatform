@@ -5,63 +5,79 @@
  * Cacat: Form login sederhana tertutup dan terganggu oleh widget promo, banner diskon,
  *        dan ticker notifikasi yang tidak relevan saat pengguna hanya ingin masuk.
  */
-import { ref, watch } from 'vue'
-import { Lock, Eye, EyeOff, Bell, Gift, Megaphone, LogIn } from 'lucide-vue-next'
-import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
-import { useSimulationFlag } from '@/composables/useSimulationFlag'
+import { ref, watch } from "vue";
+import {
+  Lock,
+  Eye,
+  EyeOff,
+  Bell,
+  Gift,
+  Megaphone,
+  LogIn,
+} from "lucide-vue-next";
+import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
+import { useSimulationFlag } from "@/composables/useSimulationFlag";
 
 const props = defineProps({
   isFlagMode: { type: Boolean, default: false },
   resetTrigger: { type: Number, default: 0 },
-  selectedElementId: { type: String, default: '' },
-})
+  selectedElementId: { type: String, default: "" },
+});
 
-const emit = defineEmits(['flag-element'])
+const emit = defineEmits(["flag-element"]);
 const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
-  ringColor: 'ring-emerald-600',
-  hoverRingColor: 'hover:ring-emerald-400',
-  selectedBg: 'bg-emerald-50',
-})
+  ringColor: "ring-emerald-600",
+  hoverRingColor: "hover:ring-emerald-400",
+  selectedBg: "bg-emerald-50",
+});
 
-const email = ref('')
-const password = ref('')
-const showPass = ref(false)
-const statusMsg = ref('')
+const email = ref("");
+const password = ref("");
+const showPass = ref(false);
+const statusMsg = ref("");
 
 function resetSimulation() {
-  email.value = ''
-  password.value = ''
-  showPass.value = false
-  statusMsg.value = ''
+  email.value = "";
+  password.value = "";
+  showPass.value = false;
+  statusMsg.value = "";
 }
-watch(() => props.resetTrigger, resetSimulation)
+watch(() => props.resetTrigger, resetSimulation);
 
 function handleLoginClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('login-form', 'Form Login Utama', event)
-    return
+    handleFlagClick("login-form", "Form Login Utama", event);
+    return;
   }
   if (!email.value || !password.value) {
-    statusMsg.value = 'Isi email dan kata sandi untuk melanjutkan.'
-    return
+    statusMsg.value = "Isi email dan kata sandi untuk melanjutkan.";
+    return;
   }
-  statusMsg.value = 'Login berhasil. Mengalihkan ke workspace WorkBridge...'
+  statusMsg.value = "Login berhasil. Mengalihkan ke workspace WorkBridge...";
 }
 
 function handlePromoClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', event)
-    return
+    handleFlagClick(
+      "promo-distraction-block",
+      "Panel Informasi & Penawaran",
+      event,
+    );
+    return;
   }
-  statusMsg.value = 'Membuka halaman detail promo akhir tahun.'
+  statusMsg.value = "Membuka halaman detail promo akhir tahun.";
 }
 
 function handleTickerClick(event) {
   if (props.isFlagMode) {
-    handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', event)
-    return
+    handleFlagClick(
+      "promo-distraction-block",
+      "Panel Informasi & Penawaran",
+      event,
+    );
+    return;
   }
-  statusMsg.value = 'Membuka catatan rilis v3.2.'
+  statusMsg.value = "Membuka catatan rilis v3.2.";
 }
 </script>
 
@@ -77,9 +93,14 @@ function handleTickerClick(event) {
     <div
       class="flex items-center gap-2.5 border-b border-slate-200 bg-white px-5 py-3 transition-shadow"
       :class="flagRingClass('workbridge-header')"
-      @click="isFlagMode && handleFlagClick('workbridge-header', 'Header Merek WorkBridge', $event)"
+      @click="
+        isFlagMode &&
+        handleFlagClick('workbridge-header', 'Header Merek WorkBridge', $event)
+      "
     >
-      <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
+      <span
+        class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white"
+      >
         <Lock class="h-3.5 w-3.5" />
       </span>
       <p class="text-sm font-extrabold text-slate-900">WorkBridge</p>
@@ -90,7 +111,14 @@ function handleTickerClick(event) {
       <div
         class="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3 transition-shadow"
         :class="flagRingClass('promo-distraction-block')"
-        @click="isFlagMode && handleFlagClick('promo-distraction-block', 'Panel Informasi & Penawaran', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick(
+            'promo-distraction-block',
+            'Panel Informasi & Penawaran',
+            $event,
+          )
+        "
       >
         <!-- Banner diskon -->
         <div
@@ -99,7 +127,10 @@ function handleTickerClick(event) {
           @click.stop="handlePromoClick($event)"
         >
           <Gift class="h-4 w-4 shrink-0" />
-          <span class="font-bold">🎉 PROMO AKHIR TAHUN! Diskon 60% untuk paket tahunan hingga 31 Des!</span>
+          <span class="font-bold"
+            >🎉 PROMO AKHIR TAHUN! Diskon 60% untuk paket tahunan hingga 31
+            Des!</span
+          >
         </div>
 
         <!-- Ticker notifikasi -->
@@ -109,13 +140,21 @@ function handleTickerClick(event) {
           @click.stop="handleTickerClick($event)"
         >
           <Bell class="h-3.5 w-3.5 shrink-0" />
-          <span>Update v3.2 tersedia! Fitur baru: AI Meeting Summary, Smart Calendar Sync &amp; lainnya</span>
+          <span
+            >Update v3.2 tersedia! Fitur baru: AI Meeting Summary, Smart
+            Calendar Sync &amp; lainnya</span
+          >
         </div>
 
         <!-- Widget referral -->
-        <div class="flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-3 py-2 text-[11px] text-orange-700">
+        <div
+          class="flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-3 py-2 text-[11px] text-orange-700"
+        >
           <Megaphone class="h-3.5 w-3.5 shrink-0" />
-          <span>Undang 3 teman → dapat 3 bulan GRATIS! Kode referral: <strong>WORK2026</strong></span>
+          <span
+            >Undang 3 teman → dapat 3 bulan GRATIS! Kode referral:
+            <strong>WORK2026</strong></span
+          >
         </div>
       </div>
 
@@ -123,11 +162,16 @@ function handleTickerClick(event) {
       <div
         class="rounded-xl border border-slate-200 bg-white p-4 space-y-3 transition-shadow"
         :class="flagRingClass('login-form')"
-        @click="isFlagMode && handleFlagClick('login-form', 'Form Login Utama', $event)"
+        @click="
+          isFlagMode &&
+          handleFlagClick('login-form', 'Form Login Utama', $event)
+        "
       >
-        <p class="text-xs font-bold text-slate-800">Masuk ke Akun Anda</p>
+        <p class="text-xs font-bold text-slate-800">Masuk ke Akun Kamu</p>
         <div>
-          <label class="mb-1 block text-[11px] font-semibold text-slate-600">Email</label>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-600"
+            >Email</label
+          >
           <input
             v-model="email"
             type="email"
@@ -139,7 +183,9 @@ function handleTickerClick(event) {
           />
         </div>
         <div>
-          <label class="mb-1 block text-[11px] font-semibold text-slate-600">Kata Sandi</label>
+          <label class="mb-1 block text-[11px] font-semibold text-slate-600"
+            >Kata Sandi</label
+          >
           <div class="relative">
             <input
               v-model="password"
@@ -171,7 +217,10 @@ function handleTickerClick(event) {
         </button>
       </div>
 
-      <p v-if="statusMsg && !isFlagMode" class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700">
+      <p
+        v-if="statusMsg && !isFlagMode"
+        class="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-700"
+      >
         {{ statusMsg }}
       </p>
     </div>

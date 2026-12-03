@@ -3,56 +3,69 @@
  * RrPasswordForm.vue — Simulasi Interaktif #2 (Heuristik #06: Recognition Rather than Recall)
  * Gaya Web: Security Onboarding Portal "VaultAuth" (Deep Teal & Mint)
  */
-import { ref, watch } from 'vue'
-import { Shield, Lock, User, Briefcase, Eye, EyeOff, ArrowRight } from 'lucide-vue-next'
-import SimBrowserChrome from '@/components/simulations/SimBrowserChrome.vue'
-import { useSimulationFlag } from '@/composables/useSimulationFlag'
+import { ref, watch } from "vue";
+import {
+  Shield,
+  Lock,
+  User,
+  Briefcase,
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-vue-next";
+import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
+import { useSimulationFlag } from "@/composables/useSimulationFlag";
 
 const props = defineProps({
   isFlagMode: { type: Boolean, default: false },
   resetTrigger: { type: Number, default: 0 },
-  selectedElementId: { type: String, default: '' },
-})
+  selectedElementId: { type: String, default: "" },
+});
 
-const emit = defineEmits(['flag-element'])
+const emit = defineEmits(["flag-element"]);
 const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
-  ringColor: 'ring-teal-600',
-  hoverRingColor: 'hover:ring-teal-400',
-  selectedBg: 'bg-teal-50',
-})
+  ringColor: "ring-teal-600",
+  hoverRingColor: "hover:ring-teal-400",
+  selectedBg: "bg-teal-50",
+});
 
-const fullName = ref('Sinta Maharani')
-const role = ref('Product Designer')
-const password = ref('sinta123')
-const showPass = ref(false)
-const agreedTerms = ref(true)
-const formFeedback = ref('')
+const fullName = ref("Sinta Maharani");
+const role = ref("Product Designer");
+const password = ref("sinta123");
+const showPass = ref(false);
+const agreedTerms = ref(true);
+const formFeedback = ref("");
 
 function resetSimulation() {
-  fullName.value = 'Sinta Maharani'
-  role.value = 'Product Designer'
-  password.value = 'sinta123'
-  showPass.value = false
-  agreedTerms.value = true
-  formFeedback.value = ''
+  fullName.value = "Sinta Maharani";
+  role.value = "Product Designer";
+  password.value = "sinta123";
+  showPass.value = false;
+  agreedTerms.value = true;
+  formFeedback.value = "";
 }
 
-watch(() => props.resetTrigger, resetSimulation)
+watch(() => props.resetTrigger, resetSimulation);
 
 function handleRegister(event) {
   if (props.isFlagMode) {
-    handleFlagClick('register-submit-btn', 'Tombol "Buat Akun VaultAuth"', event)
-    return
+    handleFlagClick(
+      "register-submit-btn",
+      'Tombol "Buat Akun VaultAuth"',
+      event,
+    );
+    return;
   }
 
-  const val = password.value
-  const hasUpper = /[A-Z]/.test(val)
-  const hasSymbol = /[^A-Za-z0-9]/.test(val)
+  const val = password.value;
+  const hasUpper = /[A-Z]/.test(val);
+  const hasSymbol = /[^A-Za-z0-9]/.test(val);
   if (val.length < 10 || !hasUpper || !hasSymbol) {
     formFeedback.value =
-      'Kata sandi ditolak: wajib terdiri dari minimal 10 karakter dengan kombinasi huruf kapital dan simbol.'
+      "Kata sandi ditolak: wajib terdiri dari minimal 10 karakter dengan kombinasi huruf kapital dan simbol.";
   } else {
-    formFeedback.value = 'Akun berhasil dibuat setelah memenuhi seluruh syarat kata sandi.'
+    formFeedback.value =
+      "Akun berhasil dibuat setelah memenuhi seluruh syarat kata sandi.";
   }
 }
 </script>
@@ -67,34 +80,53 @@ function handleRegister(event) {
   >
     <div class="grid lg:grid-cols-12">
       <!-- Panel Kiri Brand Info -->
-      <div class="flex flex-col justify-between bg-gradient-to-br from-teal-800 to-emerald-900 p-5 text-white lg:col-span-5">
+      <div
+        class="flex flex-col justify-between bg-gradient-to-br from-teal-800 to-emerald-900 p-5 text-white lg:col-span-5"
+      >
         <div>
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/15">
+          <span
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/15"
+          >
             <Shield class="h-4 w-4" />
           </span>
           <h3 class="mt-3 text-base font-extrabold">VaultAuth Workspace</h3>
           <p class="mt-1.5 text-xs leading-relaxed text-teal-100">
-            Satu akun keamanan terpusat untuk akses sistem desain, repositori, dan dokumen internal tim.
+            Satu akun keamanan terpusat untuk akses sistem desain, repositori,
+            dan dokumen internal tim.
           </p>
         </div>
 
-        <div class="mt-6 rounded-lg border border-white/15 bg-white/10 p-3 text-[11px] text-teal-100">
-          Enkripsi end-to-end aktif. Lindungi akses tim Anda dengan kredensial VaultAuth.
+        <div
+          class="mt-6 rounded-lg border border-white/15 bg-white/10 p-3 text-[11px] text-teal-100"
+        >
+          Enkripsi end-to-end aktif. Lindungi akses tim Kamu dengan kredensial
+          VaultAuth.
         </div>
       </div>
 
       <!-- Form Registrasi -->
       <div class="bg-white p-5 sm:p-6 lg:col-span-7">
-        <h4 class="text-sm font-extrabold text-slate-900">Buat Akun Anggota Baru</h4>
+        <h4 class="text-sm font-extrabold text-slate-900">
+          Buat Akun Anggota Baru
+        </h4>
 
         <div class="mt-4 space-y-3">
           <!-- Decoy 1: Nama Lengkap -->
           <div
             class="rounded-lg border border-slate-200 bg-slate-50 p-3 transition-shadow"
             :class="flagRingClass('fullname-field-group')"
-            @click="isFlagMode && handleFlagClick('fullname-field-group', 'Kolom Input Nama Lengkap', $event)"
+            @click="
+              isFlagMode &&
+              handleFlagClick(
+                'fullname-field-group',
+                'Kolom Input Nama Lengkap',
+                $event,
+              )
+            "
           >
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            <label
+              class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"
+            >
               <User class="h-3.5 w-3.5 text-teal-600" />
               Nama Lengkap
             </label>
@@ -111,9 +143,18 @@ function handleRegister(event) {
           <div
             class="rounded-lg border border-slate-200 bg-slate-50 p-3 transition-shadow"
             :class="flagRingClass('role-select-group')"
-            @click="isFlagMode && handleFlagClick('role-select-group', 'Dropdown Pilihan Peran Tim', $event)"
+            @click="
+              isFlagMode &&
+              handleFlagClick(
+                'role-select-group',
+                'Dropdown Pilihan Peran Tim',
+                $event,
+              )
+            "
           >
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            <label
+              class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"
+            >
               <Briefcase class="h-3.5 w-3.5 text-teal-600" />
               Divisi / Peran
             </label>
@@ -133,9 +174,18 @@ function handleRegister(event) {
           <div
             class="rounded-lg border border-slate-200 bg-slate-50 p-3 transition-shadow"
             :class="flagRingClass('password-field-group')"
-            @click="isFlagMode && handleFlagClick('password-field-group', 'Kolom Input Kata Sandi', $event)"
+            @click="
+              isFlagMode &&
+              handleFlagClick(
+                'password-field-group',
+                'Kolom Input Kata Sandi',
+                $event,
+              )
+            "
           >
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            <label
+              class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"
+            >
               <Lock class="h-3.5 w-3.5 text-teal-600" />
               Kata Sandi
             </label>
@@ -166,7 +216,14 @@ function handleRegister(event) {
           <label
             class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 transition-shadow"
             :class="flagRingClass('terms-checkbox-row')"
-            @click="isFlagMode && handleFlagClick('terms-checkbox-row', 'Kotak Centang Kebijakan Privasi & Ketentuan', $event)"
+            @click="
+              isFlagMode &&
+              handleFlagClick(
+                'terms-checkbox-row',
+                'Kotak Centang Kebijakan Privasi & Ketentuan',
+                $event,
+              )
+            "
           >
             <input
               v-model="agreedTerms"

@@ -1,39 +1,39 @@
-import { computed, ref } from 'vue'
-import { supabase, isSupabaseConfigured } from '@/lib/supabase'
+import { computed, ref } from "vue";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import {
   BADGES_CATALOG,
   HEURISTICS_DATA,
   MISSIONS_DATA,
   SAMPLE_LEADERBOARD_USERS,
   getMissionsByTopic,
-} from '@/data/missionsData'
+} from "@/data/missionsData";
 
-const USER_ID_STORAGE_KEY = 'heurilab_user_id'
-const FALLBACK_USERS_KEY = 'heurilab_fallback_users'
-const FALLBACK_LOGS_KEY = 'heurilab_fallback_logs'
+const USER_ID_STORAGE_KEY = "heurilab_user_id";
+const FALLBACK_USERS_KEY = "heurilab_fallback_users";
+const FALLBACK_LOGS_KEY = "heurilab_fallback_logs";
 
 // State singleton reaktif global agar konsisten di Navbar, HomeView, ArenaView, & LeaderboardView
-const currentUser = ref(null)
-const missionLogs = ref([])
-const isLoadingSession = ref(true)
-const showGuestLoginModal = ref(false)
-const isFallbackMode = ref(!isSupabaseConfigured)
-const sessionInitialized = ref(false)
-const sessionNotice = ref('')
+const currentUser = ref(null);
+const missionLogs = ref([]);
+const isLoadingSession = ref(true);
+const showGuestLoginModal = ref(false);
+const isFallbackMode = ref(!isSupabaseConfigured);
+const sessionInitialized = ref(false);
+const sessionNotice = ref("");
 
 // State Mode Kuis Tantangan (10 Soal Acak Terstruktur — Gamifikasi Zero-Grind)
-const challengeQueue = ref([])
-const currentChallengeIndex = ref(0)
-const sessionLives = ref(3)
-const sessionXp = ref(0)
-const sessionStartTime = ref(null)
-const sessionFirstTryCount = ref(0)
-const sessionCompletedCount = ref(0)
-const sessionFinished = ref(false)
-const newlyUnlockedBadges = ref([])
-const toastBadgeQueue = ref([])
-const guestBadges = ref([])
-const guestScore = ref(0)
+const challengeQueue = ref([]);
+const currentChallengeIndex = ref(0);
+const sessionLives = ref(3);
+const sessionXp = ref(0);
+const sessionStartTime = ref(null);
+const sessionFirstTryCount = ref(0);
+const sessionCompletedCount = ref(0);
+const sessionFinished = ref(false);
+const newlyUnlockedBadges = ref([]);
+const toastBadgeQueue = ref([]);
+const guestBadges = ref([]);
+const guestScore = ref(0);
 
 /**
  * Sanitasi Nama Panggilan / Alias tamu:
@@ -42,73 +42,76 @@ const guestScore = ref(0)
  * - Trim spasi berlebih dan batasi maksimal 25 karakter
  */
 export function sanitizeAlias(rawInput) {
-  if (typeof rawInput !== 'string') return ''
+  if (typeof rawInput !== "string") return "";
   return rawInput
-    .replace(/<[^>]*>/g, '')
-    .replace(/[<>"'`&/\\]/g, '')
-    .replace(/[\u0000-\u001F\u007F]/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/<[^>]*>/g, "")
+    .replace(/[<>"'`&/\\]/g, "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 25)
+    .slice(0, 25);
 }
 
 export function sanitizePin(rawPin) {
-  if (typeof rawPin !== 'string') return ''
-  return rawPin.replace(/\D/g, '').slice(0, 6)
+  if (typeof rawPin !== "string") return "";
+  return rawPin.replace(/\D/g, "").slice(0, 6);
 }
 
 function generateLocalUuid() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0
-    const v = c === 'x' ? r : (r & 0x3) | 0x8
-    return v.toString(16)
-  })
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 function readLocalJson(key, defaultValue) {
   try {
-    const raw = localStorage.getItem(key)
-    return raw ? JSON.parse(raw) : defaultValue
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : defaultValue;
   } catch {
-    return defaultValue
+    return defaultValue;
   }
 }
 
 function writeLocalJson(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // Abaikan kuota penuh secara aman
   }
 }
 
 function normalizeBadges(rawBadges) {
-  return Array.isArray(rawBadges) ? rawBadges : []
+  return Array.isArray(rawBadges) ? rawBadges : [];
 }
 
 function shuffleArray(list) {
-  const arr = [...list]
+  const arr = [...list];
   for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return arr
+  return arr;
 }
 
 function calculateDynamicXp({ attempts = 1, livesRemaining = 0 }) {
-  const safeAttempts = Math.max(1, Number(attempts) || 1)
-  const baseXp = safeAttempts === 1 ? 100 : safeAttempts === 2 ? 60 : 30
-  const survivalBonus = livesRemaining > 0 ? 20 : 0
-  return baseXp + survivalBonus
+  const safeAttempts = Math.max(1, Number(attempts) || 1);
+  const baseXp = safeAttempts === 1 ? 100 : safeAttempts === 2 ? 60 : 30;
+  const survivalBonus = livesRemaining > 0 ? 20 : 0;
+  return baseXp + survivalBonus;
 }
 
 function enqueueBadgeToasts(badgeIds) {
   for (const id of badgeIds) {
-    const meta = BADGES_CATALOG.find((b) => b.id === id)
-    if (!meta) continue
+    const meta = BADGES_CATALOG.find((b) => b.id === id);
+    if (!meta) continue;
     if (!toastBadgeQueue.value.some((item) => item.id === id)) {
       toastBadgeQueue.value = [
         ...toastBadgeQueue.value,
@@ -120,234 +123,255 @@ function enqueueBadgeToasts(badgeIds) {
           colorBg: meta.colorBg,
           colorAccent: meta.colorAccent,
         },
-      ]
+      ];
     }
   }
 }
 
 function shouldFallbackFromSupabaseError(error) {
-  if (!error) return false
-  const msg = `${error.message || ''} ${error.details || ''}`.toLowerCase()
+  if (!error) return false;
+  const msg = `${error.message || ""} ${error.details || ""}`.toLowerCase();
   return (
-    msg.includes('failed to fetch') ||
-    msg.includes('fetch') ||
-    msg.includes('network') ||
-    msg.includes('invalid api key') ||
-    msg.includes('jwt') ||
-    msg.includes('apikey')
-  )
+    msg.includes("failed to fetch") ||
+    msg.includes("fetch") ||
+    msg.includes("network") ||
+    msg.includes("invalid api key") ||
+    msg.includes("jwt") ||
+    msg.includes("apikey")
+  );
 }
 
 export function useGameSession() {
   const completedHeuristicCodes = computed(() => {
-    const set = new Set()
+    const set = new Set();
     for (const log of missionLogs.value) {
       if (log.is_correct && log.heuristic_code) {
-        set.add(log.heuristic_code)
+        set.add(log.heuristic_code);
       }
     }
-    return Array.from(set)
-  })
+    return Array.from(set);
+  });
 
   const heuristicMasteryMap = computed(() => {
-    const map = {}
+    const map = {};
     for (const h of HEURISTICS_DATA) {
-      const topicMissions = getMissionsByTopic(h.number)
+      const topicMissions = getMissionsByTopic(h.number);
       if (topicMissions.length === 0) {
-        map[h.missionCode] = 0
-        continue
+        map[h.missionCode] = 0;
+        continue;
       }
       const doneInTopic = topicMissions.filter((m) =>
-        completedHeuristicCodes.value.includes(m.missionCode)
-      ).length
-      map[h.missionCode] = Math.round((doneInTopic / topicMissions.length) * 100)
+        completedHeuristicCodes.value.includes(m.missionCode),
+      ).length;
+      map[h.missionCode] = Math.round(
+        (doneInTopic / topicMissions.length) * 100,
+      );
     }
-    return map
-  })
+    return map;
+  });
 
   const completedCount = computed(() => {
-    return HEURISTICS_DATA.filter((h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) === 100).length
-  })
+    return HEURISTICS_DATA.filter(
+      (h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) === 100,
+    ).length;
+  });
 
   const userBadges = computed(() =>
-    currentUser.value ? normalizeBadges(currentUser.value.badges) : guestBadges.value
-  )
+    currentUser.value
+      ? normalizeBadges(currentUser.value.badges)
+      : guestBadges.value,
+  );
   const totalScore = computed(() =>
-    currentUser.value ? (currentUser.value.total_score ?? 0) : guestScore.value
-  )
+    currentUser.value ? (currentUser.value.total_score ?? 0) : guestScore.value,
+  );
 
   const recommendedNextHeuristic = computed(() => {
     const incomplete = HEURISTICS_DATA.filter(
-      (h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) < 100
-    )
+      (h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) < 100,
+    );
     if (incomplete.length === 0) {
-      return HEURISTICS_DATA.find((h) => h.isFocus) || HEURISTICS_DATA[0]
+      return HEURISTICS_DATA.find((h) => h.isFocus) || HEURISTICS_DATA[0];
     }
-    const focusIncomplete = incomplete.find((h) => h.isFocus)
-    return focusIncomplete || incomplete[0]
-  })
+    const focusIncomplete = incomplete.find((h) => h.isFocus);
+    return focusIncomplete || incomplete[0];
+  });
 
   async function initSession(force = false) {
-    if (sessionInitialized.value && !force) return
-    sessionInitialized.value = true
-    isLoadingSession.value = true
-    sessionNotice.value = ''
+    if (sessionInitialized.value && !force) return;
+    sessionInitialized.value = true;
+    isLoadingSession.value = true;
+    sessionNotice.value = "";
 
-    const storedUserId = localStorage.getItem(USER_ID_STORAGE_KEY)
+    const storedUserId = localStorage.getItem(USER_ID_STORAGE_KEY);
 
     if (!storedUserId) {
-      currentUser.value = null
-      missionLogs.value = []
-      showGuestLoginModal.value = true
-      isLoadingSession.value = false
-      return
+      currentUser.value = null;
+      missionLogs.value = [];
+      showGuestLoginModal.value = true;
+      isLoadingSession.value = false;
+      return;
     }
 
     if (supabase && !isFallbackMode.value) {
       try {
         const { data: userRow, error: userError } = await supabase
-          .from('users')
-          .select('id, name, total_score, badges, created_at')
-          .eq('id', storedUserId)
-          .maybeSingle()
+          .from("users")
+          .select("id, name, total_score, badges, created_at")
+          .eq("id", storedUserId)
+          .maybeSingle();
 
         if (userError) {
           if (shouldFallbackFromSupabaseError(userError)) {
-            isFallbackMode.value = true
+            isFallbackMode.value = true;
           } else {
-            throw userError
+            throw userError;
           }
         } else if (!userRow) {
           // Edge-case penting: ID tersimpan di localStorage sudah tidak ada di Supabase
           // (misalnya dihapus manual oleh admin di Supabase Table Editor)
-          localStorage.removeItem(USER_ID_STORAGE_KEY)
-          currentUser.value = null
-          missionLogs.value = []
-          showGuestLoginModal.value = true
-          isLoadingSession.value = false
-          return
+          localStorage.removeItem(USER_ID_STORAGE_KEY);
+          currentUser.value = null;
+          missionLogs.value = [];
+          showGuestLoginModal.value = true;
+          isLoadingSession.value = false;
+          return;
         } else {
           currentUser.value = {
             ...userRow,
             badges: normalizeBadges(userRow.badges),
-          }
+          };
 
           const { data: logsData, error: logsError } = await supabase
-            .from('mission_logs')
-            .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
-            .eq('user_id', storedUserId)
-            .order('created_at', { ascending: false })
+            .from("mission_logs")
+            .select(
+              "id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at",
+            )
+            .eq("user_id", storedUserId)
+            .order("created_at", { ascending: false });
 
           if (!logsError && Array.isArray(logsData)) {
-            missionLogs.value = logsData
+            missionLogs.value = logsData;
           }
 
-          showGuestLoginModal.value = false
-          isLoadingSession.value = false
-          return
+          showGuestLoginModal.value = false;
+          isLoadingSession.value = false;
+          return;
         }
       } catch {
-        isFallbackMode.value = true
+        isFallbackMode.value = true;
       }
     }
 
     // Mode Fallback Aman (localStorage) jika .env belum diisi atau Supabase tidak terjangkau
-    const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
-    const matchedLocal = localUsers.find((u) => u.id === storedUserId)
+    const localUsers = readLocalJson(FALLBACK_USERS_KEY, []);
+    const matchedLocal = localUsers.find((u) => u.id === storedUserId);
 
     if (!matchedLocal) {
-      localStorage.removeItem(USER_ID_STORAGE_KEY)
-      currentUser.value = null
-      missionLogs.value = []
-      showGuestLoginModal.value = true
-      isLoadingSession.value = false
-      return
+      localStorage.removeItem(USER_ID_STORAGE_KEY);
+      currentUser.value = null;
+      missionLogs.value = [];
+      showGuestLoginModal.value = true;
+      isLoadingSession.value = false;
+      return;
     }
 
     currentUser.value = {
       ...matchedLocal,
       badges: normalizeBadges(matchedLocal.badges),
-    }
-    const allLocalLogs = readLocalJson(FALLBACK_LOGS_KEY, [])
-    missionLogs.value = allLocalLogs.filter((l) => l.user_id === storedUserId)
-    showGuestLoginModal.value = false
-    isLoadingSession.value = false
+    };
+    const allLocalLogs = readLocalJson(FALLBACK_LOGS_KEY, []);
+    missionLogs.value = allLocalLogs.filter((l) => l.user_id === storedUserId);
+    showGuestLoginModal.value = false;
+    isLoadingSession.value = false;
   }
 
   async function loadLogsForUser(userId) {
     if (supabase && !isFallbackMode.value) {
       const { data: logsData, error: logsError } = await supabase
-        .from('mission_logs')
-        .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
+        .from("mission_logs")
+        .select(
+          "id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at",
+        )
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
 
       if (!logsError && Array.isArray(logsData)) {
-        missionLogs.value = logsData
-        return
+        missionLogs.value = logsData;
+        return;
       }
     }
-    const allLocalLogs = readLocalJson(FALLBACK_LOGS_KEY, [])
-    missionLogs.value = allLocalLogs.filter((l) => l.user_id === userId)
+    const allLocalLogs = readLocalJson(FALLBACK_LOGS_KEY, []);
+    missionLogs.value = allLocalLogs.filter((l) => l.user_id === userId);
   }
 
   async function registerGuest(rawName, rawPin) {
-    const cleanName = sanitizeAlias(rawName)
-    const cleanPin = sanitizePin(rawPin)
+    const cleanName = sanitizeAlias(rawName);
+    const cleanPin = sanitizePin(rawPin);
 
     if (!cleanName) {
-      return { ok: false, error: 'Nama panggilan wajib diisi (1–25 karakter).' }
+      return {
+        ok: false,
+        error: "Nama panggilan wajib diisi (1–25 karakter).",
+      };
     }
     if (cleanPin.length < 4 || cleanPin.length > 6) {
-      return { ok: false, error: 'PIN keamanan wajib terdiri dari 4–6 angka.' }
+      return { ok: false, error: "PIN keamanan wajib terdiri dari 4–6 angka." };
     }
 
     if (supabase && !isFallbackMode.value) {
       try {
-        const { data, error } = await supabase.rpc('register_user_with_pin', {
+        const { data, error } = await supabase.rpc("register_user_with_pin", {
           p_name: cleanName,
           p_pin: cleanPin,
-        })
+        });
 
         if (error) {
           if (shouldFallbackFromSupabaseError(error)) {
-            isFallbackMode.value = true
-          } else if ((error.message || '').includes('USERNAME_TAKEN') || error.code === '23505') {
+            isFallbackMode.value = true;
+          } else if (
+            (error.message || "").includes("USERNAME_TAKEN") ||
+            error.code === "23505"
+          ) {
             return {
               ok: false,
-              error: 'Username sudah dipakai. Gunakan tab "Masuk Akun" atau pilih nama lain.',
-            }
+              error:
+                'Username sudah dipakai. Gunakan tab "Masuk Akun" atau pilih nama lain.',
+            };
           } else {
-            return { ok: false, error: 'Gagal mendaftarkan akun. Silakan coba lagi.' }
+            return {
+              ok: false,
+              error: "Gagal mendaftarkan akun. Silakan coba lagi.",
+            };
           }
         } else {
-          const userRow = Array.isArray(data) ? data[0] : data
+          const userRow = Array.isArray(data) ? data[0] : data;
           if (userRow) {
-            localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id)
+            localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id);
             currentUser.value = {
               ...userRow,
               badges: normalizeBadges(userRow.badges),
-            }
-            missionLogs.value = []
-            showGuestLoginModal.value = false
-            return { ok: true, user: currentUser.value }
+            };
+            missionLogs.value = [];
+            showGuestLoginModal.value = false;
+            return { ok: true, user: currentUser.value };
           }
         }
       } catch {
-        isFallbackMode.value = true
+        isFallbackMode.value = true;
       }
     }
 
     // Simpan ke fallback localStorage jika Supabase belum aktif
-    const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
+    const localUsers = readLocalJson(FALLBACK_USERS_KEY, []);
     const duplicate = localUsers.some(
-      (u) => u.name.trim().toLowerCase() === cleanName.toLowerCase()
-    )
+      (u) => u.name.trim().toLowerCase() === cleanName.toLowerCase(),
+    );
     if (duplicate) {
       return {
         ok: false,
-        error: 'Username sudah dipakai. Gunakan tab "Masuk Akun" atau pilih nama lain.',
-      }
+        error:
+          'Username sudah dipakai. Gunakan tab "Masuk Akun" atau pilih nama lain.',
+      };
     }
 
     const newUser = {
@@ -357,88 +381,88 @@ export function useGameSession() {
       total_score: 0,
       badges: [],
       created_at: new Date().toISOString(),
-    }
+    };
 
-    localUsers.push(newUser)
-    writeLocalJson(FALLBACK_USERS_KEY, localUsers)
-    localStorage.setItem(USER_ID_STORAGE_KEY, newUser.id)
+    localUsers.push(newUser);
+    writeLocalJson(FALLBACK_USERS_KEY, localUsers);
+    localStorage.setItem(USER_ID_STORAGE_KEY, newUser.id);
 
-    currentUser.value = newUser
-    missionLogs.value = []
-    showGuestLoginModal.value = false
-    return { ok: true, user: newUser }
+    currentUser.value = newUser;
+    missionLogs.value = [];
+    showGuestLoginModal.value = false;
+    return { ok: true, user: newUser };
   }
 
   async function loginWithPin(rawName, rawPin) {
-    const cleanName = sanitizeAlias(rawName)
-    const cleanPin = sanitizePin(rawPin)
+    const cleanName = sanitizeAlias(rawName);
+    const cleanPin = sanitizePin(rawPin);
 
     if (!cleanName) {
-      return { ok: false, error: 'Masukkan username Anda.' }
+      return { ok: false, error: "Masukkan username Kamu." };
     }
     if (cleanPin.length < 4 || cleanPin.length > 6) {
-      return { ok: false, error: 'Masukkan PIN 4–6 angka.' }
+      return { ok: false, error: "Masukkan PIN 4–6 angka." };
     }
 
     if (supabase && !isFallbackMode.value) {
       try {
-        const { data, error } = await supabase.rpc('login_user_with_pin', {
+        const { data, error } = await supabase.rpc("login_user_with_pin", {
           p_name: cleanName,
           p_pin: cleanPin,
-        })
+        });
 
         if (error) {
           if (shouldFallbackFromSupabaseError(error)) {
-            isFallbackMode.value = true
+            isFallbackMode.value = true;
           } else {
-            return { ok: false, error: 'Username atau PIN tidak sesuai.' }
+            return { ok: false, error: "Username atau PIN tidak sesuai." };
           }
         } else {
-          const userRow = Array.isArray(data) ? data[0] : data
+          const userRow = Array.isArray(data) ? data[0] : data;
           if (!userRow) {
-            return { ok: false, error: 'Username atau PIN tidak sesuai.' }
+            return { ok: false, error: "Username atau PIN tidak sesuai." };
           }
 
-          localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id)
+          localStorage.setItem(USER_ID_STORAGE_KEY, userRow.id);
           currentUser.value = {
             ...userRow,
             badges: normalizeBadges(userRow.badges),
-          }
-          await loadLogsForUser(userRow.id)
-          showGuestLoginModal.value = false
-          return { ok: true, user: currentUser.value }
+          };
+          await loadLogsForUser(userRow.id);
+          showGuestLoginModal.value = false;
+          return { ok: true, user: currentUser.value };
         }
       } catch {
-        isFallbackMode.value = true
+        isFallbackMode.value = true;
       }
     }
 
     // Fallback localStorage login
-    const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
+    const localUsers = readLocalJson(FALLBACK_USERS_KEY, []);
     const matched = localUsers.find(
       (u) =>
         u.name.trim().toLowerCase() === cleanName.toLowerCase() &&
-        u.pin === cleanPin
-    )
+        u.pin === cleanPin,
+    );
     if (!matched) {
-      return { ok: false, error: 'Username atau PIN tidak sesuai.' }
+      return { ok: false, error: "Username atau PIN tidak sesuai." };
     }
 
-    localStorage.setItem(USER_ID_STORAGE_KEY, matched.id)
+    localStorage.setItem(USER_ID_STORAGE_KEY, matched.id);
     currentUser.value = {
       ...matched,
       badges: normalizeBadges(matched.badges),
-    }
-    await loadLogsForUser(matched.id)
-    showGuestLoginModal.value = false
-    return { ok: true, user: currentUser.value }
+    };
+    await loadLogsForUser(matched.id);
+    showGuestLoginModal.value = false;
+    return { ok: true, user: currentUser.value };
   }
 
   function logoutSession() {
-    localStorage.removeItem(USER_ID_STORAGE_KEY)
-    currentUser.value = null
-    missionLogs.value = []
-    showGuestLoginModal.value = true
+    localStorage.removeItem(USER_ID_STORAGE_KEY);
+    currentUser.value = null;
+    missionLogs.value = [];
+    showGuestLoginModal.value = true;
   }
 
   /**
@@ -446,46 +470,49 @@ export function useGameSession() {
    * Memilih tepat 1 soal acak dari setiap heuristik #01–#10, lalu mengacak urutannya.
    */
   function startChallengeSession() {
-    const pickedCodes = []
+    const pickedCodes = [];
     for (const h of HEURISTICS_DATA) {
-      const topicMissions = getMissionsByTopic(h.number)
+      const topicMissions = getMissionsByTopic(h.number);
       if (topicMissions.length > 0) {
-        const randomMission = topicMissions[Math.floor(Math.random() * topicMissions.length)]
-        pickedCodes.push(randomMission.missionCode)
+        const randomMission =
+          topicMissions[Math.floor(Math.random() * topicMissions.length)];
+        pickedCodes.push(randomMission.missionCode);
       }
     }
 
-    challengeQueue.value = shuffleArray(pickedCodes)
-    currentChallengeIndex.value = 0
-    sessionLives.value = 3
-    sessionXp.value = 0
-    sessionStartTime.value = Date.now()
-    sessionFirstTryCount.value = 0
-    sessionCompletedCount.value = 0
-    sessionFinished.value = false
-    newlyUnlockedBadges.value = []
+    challengeQueue.value = shuffleArray(pickedCodes);
+    currentChallengeIndex.value = 0;
+    sessionLives.value = 3;
+    sessionXp.value = 0;
+    sessionStartTime.value = Date.now();
+    sessionFirstTryCount.value = 0;
+    sessionCompletedCount.value = 0;
+    sessionFinished.value = false;
+    newlyUnlockedBadges.value = [];
 
-    return challengeQueue.value
+    return challengeQueue.value;
   }
 
   /**
    * B. Mekanika Soft-Life: kurangi nyawa minimal 0 tanpa Game Over / Permadeath.
    */
   function deductSessionLife() {
-    sessionLives.value = Math.max(0, sessionLives.value - 1)
-    return sessionLives.value
+    sessionLives.value = Math.max(0, sessionLives.value - 1);
+    return sessionLives.value;
   }
 
   function advanceChallengeIndex() {
     if (currentChallengeIndex.value < challengeQueue.value.length - 1) {
-      currentChallengeIndex.value += 1
-      return true
+      currentChallengeIndex.value += 1;
+      return true;
     }
-    return false
+    return false;
   }
 
   function dismissToastBadge(badgeId) {
-    toastBadgeQueue.value = toastBadgeQueue.value.filter((item) => item.id !== badgeId)
+    toastBadgeQueue.value = toastBadgeQueue.value.filter(
+      (item) => item.id !== badgeId,
+    );
   }
 
   /**
@@ -493,90 +520,99 @@ export function useGameSession() {
    */
   function evaluateBadges(missionResult = {}) {
     const {
-      heuristicCode = '',
-      heuristicNumber = '',
+      heuristicCode = "",
+      heuristicNumber = "",
       isCorrect = false,
       attempts = 1,
       timeSpentSeconds = 0,
       isChallengeComplete = false,
       remainingLives = sessionLives.value,
-    } = missionResult
+    } = missionResult;
 
     const resolvedHeuristicNumber =
       heuristicNumber ||
-      MISSIONS_DATA.find((m) => m.missionCode === heuristicCode)?.heuristicNumber ||
-      ''
+      MISSIONS_DATA.find((m) => m.missionCode === heuristicCode)
+        ?.heuristicNumber ||
+      "";
 
-    const existingOwned = new Set(userBadges.value)
-    const earnedNow = []
+    const existingOwned = new Set(userBadges.value);
+    const earnedNow = [];
 
     const tryUnlock = (id, condition) => {
       if (condition && !existingOwned.has(id)) {
-        existingOwned.add(id)
-        earnedNow.push(id)
+        existingOwned.add(id);
+        earnedNow.push(id);
       }
-    }
+    };
 
-    tryUnlock('inspektur_pemula', Boolean(isCorrect))
+    tryUnlock("inspektur_pemula", Boolean(isCorrect));
     tryUnlock(
-      'error_preventer',
-      Boolean(isCorrect) && resolvedHeuristicNumber === '05' && attempts === 1
-    )
+      "error_preventer",
+      Boolean(isCorrect) && resolvedHeuristicNumber === "05" && attempts === 1,
+    );
     tryUnlock(
-      'sharp_mind',
-      Boolean(isCorrect) && resolvedHeuristicNumber === '06' && attempts === 1
-    )
-    tryUnlock('mata_elang', Boolean(isCorrect) && Number(timeSpentSeconds) < 30)
-    tryUnlock('ux_inspector', Boolean(isChallengeComplete))
-    tryUnlock('tanpa_celah', Boolean(isChallengeComplete) && remainingLives === 3)
+      "sharp_mind",
+      Boolean(isCorrect) && resolvedHeuristicNumber === "06" && attempts === 1,
+    );
+    tryUnlock(
+      "mata_elang",
+      Boolean(isCorrect) && Number(timeSpentSeconds) < 30,
+    );
+    tryUnlock("ux_inspector", Boolean(isChallengeComplete));
+    tryUnlock(
+      "tanpa_celah",
+      Boolean(isChallengeComplete) && remainingLives === 3,
+    );
 
     if (earnedNow.length > 0) {
-      const mergedSessionNew = Array.from(new Set([...newlyUnlockedBadges.value, ...earnedNow]))
-      newlyUnlockedBadges.value = mergedSessionNew
-      enqueueBadgeToasts(earnedNow)
+      const mergedSessionNew = Array.from(
+        new Set([...newlyUnlockedBadges.value, ...earnedNow]),
+      );
+      newlyUnlockedBadges.value = mergedSessionNew;
+      enqueueBadgeToasts(earnedNow);
     }
 
     return {
       allBadges: Array.from(existingOwned),
       unlockedNow: earnedNow,
-    }
+    };
   }
 
   async function persistUserProgress({ nextScore, nextBadges }) {
     if (!currentUser.value) {
-      guestScore.value = nextScore
-      guestBadges.value = nextBadges
-      return
+      guestScore.value = nextScore;
+      guestBadges.value = nextBadges;
+      return;
     }
 
     if (supabase && !isFallbackMode.value) {
       try {
         const { error } = await supabase
-          .from('users')
+          .from("users")
           .update({
             total_score: nextScore,
             badges: nextBadges,
           })
-          .eq('id', currentUser.value.id)
+          .eq("id", currentUser.value.id);
 
         if (error && shouldFallbackFromSupabaseError(error)) {
-          isFallbackMode.value = true
+          isFallbackMode.value = true;
         }
       } catch {
-        isFallbackMode.value = true
+        isFallbackMode.value = true;
       }
     }
 
     if (isFallbackMode.value) {
-      const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
-      const idx = localUsers.findIndex((u) => u.id === currentUser.value.id)
+      const localUsers = readLocalJson(FALLBACK_USERS_KEY, []);
+      const idx = localUsers.findIndex((u) => u.id === currentUser.value.id);
       if (idx !== -1) {
         localUsers[idx] = {
           ...localUsers[idx],
           total_score: nextScore,
           badges: nextBadges,
-        }
-        writeLocalJson(FALLBACK_USERS_KEY, localUsers)
+        };
+        writeLocalJson(FALLBACK_USERS_KEY, localUsers);
       }
     }
 
@@ -584,7 +620,7 @@ export function useGameSession() {
       ...currentUser.value,
       total_score: nextScore,
       badges: nextBadges,
-    }
+    };
   }
 
   async function submitMissionCompletion({
@@ -592,92 +628,97 @@ export function useGameSession() {
     isCorrect,
     attempts = 1,
     timeSpentSeconds = 0,
-    mode = 'practice',
+    mode = "practice",
     livesRemaining = sessionLives.value,
   }) {
-    const safeAttempts = Math.max(1, Number(attempts) || 1)
-    const safeSeconds = Math.max(0, Math.round(Number(timeSpentSeconds) || 0))
-    const alreadyCompleted = completedHeuristicCodes.value.includes(heuristicCode)
-    const isChallengeMode = mode === 'challenge'
+    const safeAttempts = Math.max(1, Number(attempts) || 1);
+    const safeSeconds = Math.max(0, Math.round(Number(timeSpentSeconds) || 0));
+    const alreadyCompleted =
+      completedHeuristicCodes.value.includes(heuristicCode);
+    const isChallengeMode = mode === "challenge";
 
     const pointsEarned = isCorrect
       ? isChallengeMode || !alreadyCompleted
         ? calculateDynamicXp({ attempts: safeAttempts, livesRemaining })
         : 0
-      : 0
+      : 0;
 
-    const missionMeta = MISSIONS_DATA.find((m) => m.missionCode === heuristicCode)
+    const missionMeta = MISSIONS_DATA.find(
+      (m) => m.missionCode === heuristicCode,
+    );
     const { allBadges: nextBadges, unlockedNow } = isCorrect
       ? evaluateBadges({
           heuristicCode,
-          heuristicNumber: missionMeta?.heuristicNumber || '',
+          heuristicNumber: missionMeta?.heuristicNumber || "",
           isCorrect: true,
           attempts: safeAttempts,
           timeSpentSeconds: safeSeconds,
         })
-      : { allBadges: userBadges.value, unlockedNow: [] }
+      : { allBadges: userBadges.value, unlockedNow: [] };
 
     if (isCorrect && isChallengeMode) {
-      sessionXp.value += pointsEarned
-      sessionCompletedCount.value += 1
+      sessionXp.value += pointsEarned;
+      sessionCompletedCount.value += 1;
       if (safeAttempts === 1) {
-        sessionFirstTryCount.value += 1
+        sessionFirstTryCount.value += 1;
       }
     }
 
-    const nextScore = totalScore.value + pointsEarned
+    const nextScore = totalScore.value + pointsEarned;
 
     const logPayload = {
-      user_id: currentUser.value?.id || 'guest',
+      user_id: currentUser.value?.id || "guest",
       heuristic_code: heuristicCode,
       is_correct: Boolean(isCorrect),
       attempts: safeAttempts,
       time_spent_seconds: safeSeconds,
-    }
+    };
 
     let insertedLog = {
       id: generateLocalUuid(),
       ...logPayload,
       created_at: new Date().toISOString(),
-    }
+    };
 
     if (currentUser.value) {
       if (supabase && !isFallbackMode.value) {
         try {
           const { data: savedLog, error: logError } = await supabase
-            .from('mission_logs')
+            .from("mission_logs")
             .insert(logPayload)
-            .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
-            .single()
+            .select(
+              "id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at",
+            )
+            .single();
 
           if (logError && shouldFallbackFromSupabaseError(logError)) {
-            isFallbackMode.value = true
+            isFallbackMode.value = true;
           } else if (savedLog) {
-            insertedLog = savedLog
+            insertedLog = savedLog;
           }
         } catch {
-          isFallbackMode.value = true
+          isFallbackMode.value = true;
         }
       }
 
       if (isFallbackMode.value) {
-        const localLogs = readLocalJson(FALLBACK_LOGS_KEY, [])
-        localLogs.unshift(insertedLog)
-        writeLocalJson(FALLBACK_LOGS_KEY, localLogs)
+        const localLogs = readLocalJson(FALLBACK_LOGS_KEY, []);
+        localLogs.unshift(insertedLog);
+        writeLocalJson(FALLBACK_LOGS_KEY, localLogs);
       }
     }
 
-    missionLogs.value = [insertedLog, ...missionLogs.value]
+    missionLogs.value = [insertedLog, ...missionLogs.value];
 
     if (isCorrect) {
-      await persistUserProgress({ nextScore, nextBadges })
+      await persistUserProgress({ nextScore, nextBadges });
     }
 
     return {
       pointsEarned,
       alreadyCompleted: !isChallengeMode && alreadyCompleted,
       newlyUnlockedBadges: unlockedNow,
-    }
+    };
   }
 
   /**
@@ -686,56 +727,60 @@ export function useGameSession() {
    */
   async function finalizeChallengeSession() {
     if (sessionFinished.value) {
-      const elapsedMs = sessionStartTime.value ? Date.now() - sessionStartTime.value : 0
+      const elapsedMs = sessionStartTime.value
+        ? Date.now() - sessionStartTime.value
+        : 0;
       return {
         totalDurationSeconds: Math.max(1, Math.round(elapsedMs / 1000)),
         unlockedEndBadges: [],
-      }
+      };
     }
 
-    sessionFinished.value = true
+    sessionFinished.value = true;
     const { allBadges: nextBadges, unlockedNow } = evaluateBadges({
       isChallengeComplete: true,
       remainingLives: sessionLives.value,
-    })
+    });
 
     if (unlockedNow.length > 0) {
       await persistUserProgress({
         nextScore: totalScore.value,
         nextBadges,
-      })
+      });
     }
 
-    const elapsedMs = sessionStartTime.value ? Date.now() - sessionStartTime.value : 0
+    const elapsedMs = sessionStartTime.value
+      ? Date.now() - sessionStartTime.value
+      : 0;
     return {
       totalDurationSeconds: Math.max(1, Math.round(elapsedMs / 1000)),
       unlockedEndBadges: unlockedNow,
-    }
+    };
   }
 
   async function fetchClassLeaderboard() {
-    let dbUsers = []
+    let dbUsers = [];
 
     if (supabase && !isFallbackMode.value) {
       try {
         const { data, error } = await supabase
-          .from('users')
-          .select('id, name, total_score, badges, created_at')
-          .order('total_score', { ascending: false })
-          .limit(50)
+          .from("users")
+          .select("id, name, total_score, badges, created_at")
+          .order("total_score", { ascending: false })
+          .limit(50);
 
         if (!error && Array.isArray(data)) {
-          dbUsers = data
+          dbUsers = data;
         } else if (error && shouldFallbackFromSupabaseError(error)) {
-          isFallbackMode.value = true
+          isFallbackMode.value = true;
         }
       } catch {
-        isFallbackMode.value = true
+        isFallbackMode.value = true;
       }
     }
 
     if (isFallbackMode.value) {
-      dbUsers = readLocalJson(FALLBACK_USERS_KEY, [])
+      dbUsers = readLocalJson(FALLBACK_USERS_KEY, []);
     }
 
     const merged = dbUsers.map((u) => ({
@@ -744,56 +789,62 @@ export function useGameSession() {
       total_score: Number(u.total_score) || 0,
       badges: normalizeBadges(u.badges),
       isSample: false,
-    }))
+    }));
 
     // Pastikan user aktif tampil dengan nilai terkini
-    if (currentUser.value && !merged.some((u) => u.id === currentUser.value.id)) {
+    if (
+      currentUser.value &&
+      !merged.some((u) => u.id === currentUser.value.id)
+    ) {
       merged.push({
         id: currentUser.value.id,
         name: currentUser.value.name,
         total_score: Number(currentUser.value.total_score) || 0,
         badges: normalizeBadges(currentUser.value.badges),
         isSample: false,
-      })
+      });
     }
 
     // Tambahkan data contoh realistis apabila database berisi kurang dari 5 user
     if (merged.length < 5) {
-      const existingNames = new Set(merged.map((u) => u.name.toLowerCase()))
+      const existingNames = new Set(merged.map((u) => u.name.toLowerCase()));
       for (const sample of SAMPLE_LEADERBOARD_USERS) {
-        if (merged.length >= 5) break
+        if (merged.length >= 5) break;
         if (!existingNames.has(sample.name.toLowerCase())) {
-          merged.push({ ...sample })
+          merged.push({ ...sample });
         }
       }
     }
 
-    const activeId = currentUser.value?.id
+    const activeId = currentUser.value?.id;
     return merged
       .sort((a, b) => b.total_score - a.total_score)
       .map((entry, index) => {
-        const maxTotalScore = Math.max(100, MISSIONS_DATA.length * 100)
-        const estimatedMastery = Math.min(100, Math.round((entry.total_score / maxTotalScore) * 100))
-        const isCurrentUser = Boolean(activeId && entry.id === activeId)
+        const maxTotalScore = Math.max(100, MISSIONS_DATA.length * 100);
+        const estimatedMastery = Math.min(
+          100,
+          Math.round((entry.total_score / maxTotalScore) * 100),
+        );
+        const isCurrentUser = Boolean(activeId && entry.id === activeId);
         const masteryPercent = isCurrentUser
           ? Math.round((completedCount.value / 10) * 100)
-          : estimatedMastery
+          : estimatedMastery;
 
         return {
           ...entry,
           rank: index + 1,
           isCurrentUser,
           masteryPercent,
-        }
-      })
+        };
+      });
   }
 
   function openGuestModal() {
-    showGuestLoginModal.value = true
+    showGuestLoginModal.value = true;
   }
 
   function closeGuestModal() {
-    showGuestLoginModal.value = false
+    showGuestLoginModal.value = false;
   }
 
   return {
@@ -836,5 +887,5 @@ export function useGameSession() {
     closeGuestModal,
     sanitizeAlias,
     sanitizePin,
-  }
+  };
 }

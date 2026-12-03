@@ -259,7 +259,7 @@ const emit = defineEmits([
                 v-else-if="livesLeft <= 0"
                 class="text-xs font-semibold leading-relaxed text-[#BE123C]"
               >
-                Nyawa Anda pada misi ini telah habis. Anda dapat memulihkan
+                Nyawa Kamu pada misi ini telah habis. Kamu dapat memulihkan
                 nyawa dan mengulang observasi simulasi dari awal.
               </p>
             </div>
