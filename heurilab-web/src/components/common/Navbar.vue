@@ -8,6 +8,17 @@ import { useGameSession } from '@/composables/useGameSession'
 const route = useRoute()
 const { currentUser, totalScore, userBadges, openGuestModal, logoutSession } = useGameSession()
 const mobileMenuOpen = ref(false)
+const logoutConfirmOpen = ref(false)
+
+function requestLogout() {
+  mobileMenuOpen.value = false
+  logoutConfirmOpen.value = true
+}
+
+function confirmLogout() {
+  logoutConfirmOpen.value = false
+  logoutSession()
+}
 
 const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1)
 
@@ -93,8 +104,8 @@ function isActiveRoute(path) {
             type="button"
             title="Keluar atau ganti akun"
             aria-label="Keluar dari akun"
-            class="ml-0.5 rounded-full p-1 text-[#656178] transition-colors hover:bg-[#FFF0F0] hover:text-[#E11D48]"
-            @click="logoutSession"
+            class="ml-0.5 cursor-pointer rounded-full p-1 text-[#656178] transition-colors hover:bg-[#FFF0F0] hover:text-[#E11D48]"
+            @click="requestLogout"
           >
             <LogOut class="h-3.5 w-3.5" :stroke-width="2" />
           </button>
@@ -175,8 +186,8 @@ function isActiveRoute(path) {
           </div>
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-full border border-[#1E1B2E] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1E1B2E]"
-            @click="() => { mobileMenuOpen = false; logoutSession() }"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#1E1B2E] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
+            @click="requestLogout"
           >
             <LogOut class="h-3 w-3" :stroke-width="2" />
             Keluar
@@ -184,5 +195,80 @@ function isActiveRoute(path) {
         </div>
       </Motion>
     </AnimatePresence>
+
+    <!-- Modal Konfirmasi Log Out -->
+    <Teleport to="body">
+      <AnimatePresence>
+        <Motion
+          v-if="logoutConfirmOpen && currentUser"
+          as="div"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.16 }"
+          class="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B2E]/50 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-confirm-title"
+          @click.self="logoutConfirmOpen = false"
+        >
+          <Motion
+            as="div"
+            :initial="{ opacity: 0, scale: 0.96, y: 10 }"
+            :animate="{ opacity: 1, scale: 1, y: 0 }"
+            :exit="{ opacity: 0, scale: 0.96, y: 8 }"
+            :transition="{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }"
+            class="w-full max-w-md overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[6px_6px_0_#FF6B6B]"
+          >
+            <div class="flex items-center justify-between border-b-2 border-[#1E1B2E] bg-[#FFE5E5] px-5 py-4">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#1E1B2E] bg-[#FF6B6B] text-white">
+                  <LogOut class="h-4 w-4" :stroke-width="2.2" />
+                </span>
+                <h2 id="logout-confirm-title" class="text-base font-extrabold text-[#1E1B2E]">
+                  Keluar dari Akun?
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#1E1B2E] bg-white text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
+                aria-label="Tutup konfirmasi keluar"
+                @click="logoutConfirmOpen = false"
+              >
+                <X class="h-4 w-4" :stroke-width="2" />
+              </button>
+            </div>
+
+            <div class="px-5 py-4">
+              <p class="text-sm leading-relaxed text-[#1E1B2E]">
+                Kamu sedang masuk sebagai <strong>{{ currentUser.name }}</strong>. Yakin ingin keluar dari akun ini?
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-[#656178]">
+                Progres XP, badge, dan riwayat soalmu tetap tersimpan aman dan bisa diakses lagi kapan saja dengan username &amp; PIN.
+              </p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 border-t border-[#EDE3D2] bg-[#FFF9EE] px-5 py-3.5">
+              <button
+                type="button"
+                class="cursor-pointer rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-extrabold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
+                @click="logoutConfirmOpen = false"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#FF6B6B] px-5 py-2 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#FF5252]"
+                @click="confirmLogout"
+              >
+                <LogOut class="h-3.5 w-3.5" :stroke-width="2.2" />
+                <span>Ya, Keluar</span>
+              </button>
+            </div>
+          </Motion>
+        </Motion>
+      </AnimatePresence>
+    </Teleport>
   </header>
 </template>

@@ -259,7 +259,7 @@ async function handleSubmit() {
               <button
                 type="submit"
                 :disabled="isSubmitting || !cleanedPreview || !isPinValid"
-                class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FF6B6B] px-4 py-2.5 text-sm font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:bg-[#E5E0D5] disabled:text-[#8E89A0] disabled:shadow-none"
+                class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#38BDF8] px-4 py-2.5 text-sm font-extrabold text-[#1E1B2E] shadow-[3px_3px_0_#1E1B2E] transition-all hover:-translate-y-0.5 hover:bg-[#58C9FA] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[#E5E0D5] disabled:text-[#8E89A0] disabled:shadow-none disabled:hover:translate-y-0"
               >
                 <span>
                   {{
