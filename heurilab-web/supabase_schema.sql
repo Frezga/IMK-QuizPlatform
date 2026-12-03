@@ -62,7 +62,7 @@ values
   ('H5_02', '#05', 'date-picker-group', 'r_h5_invalid_date'),
   ('H5_03', '#05', 'danger-wipe-btn', 'r_h5_one_click_wipe'),
   ('H5_04', '#05', 'instant-transfer-btn', 'r_h5_no_review_limit'),
-  ('H5_05', '#05', 'send-mail-btn', 'r_h5_missing_attach'),
+  ('H5_05', '#05', 'delete-workspace-btn', 'r_h5_no_confirm_delete'),
   ('H6_01', '#06', 'icon-only-toolbar', 'r_h6_abstract_icons'),
   ('H6_02', '#06', 'password-field-group', 'r_h6_hidden_rules'),
   ('H6_03', '#06', 'command-filter-input', 'r_h6_syntax_recall'),

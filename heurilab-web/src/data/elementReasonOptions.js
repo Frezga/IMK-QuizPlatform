@@ -864,76 +864,76 @@ export const ELEMENT_REASON_OPTIONS = {
     ],
   },
 
-  // ── H5_05: MailBox Pro (EpEmailComposer.vue) ───────────────────
+  // ── H5_05: TaskFlow Pro Workspace Settings (EpWorkspaceDelete.vue) ──
   H5_05: {
-    'send-mail-btn': [
+    'delete-workspace-btn': [
       {
         id: 'r_h5_05_btn_disabled',
-        label: 'Tombol "Kirim Email" terkunci saat lampiran masih kosong namun tidak memberi pesan alasan apa pun.',
+        label: 'Tombol "Hapus Workspace Permanen" terkunci dan tidak merespons saat diklik.',
       },
       {
         id: 'r_h5_05_btn_nolabel',
-        label: 'Tombol pengiriman email hanya berupa ikon pesawat kecil tanpa teks "Kirim Email".',
+        label: 'Tombol penghapusan workspace hanya berupa ikon tempat sampah kecil tanpa label teks.',
       },
       {
-        id: 'r_h5_missing_attach',
-        label: 'Sistem langsung mengirim email ke 45 orang tanpa peringatan lupa lampiran padahal teks menyebut kata "Terlampir" dan tanpa opsi Undo Send.',
-      },
-    ],
-    'recipient-chip-bar': [
-      {
-        id: 'r_h5_05_rec_nocount',
-        label: 'Kolom penerima tidak menunjukkan alamat grup maupun jumlah total penerima (45 penerima).',
-      },
-      {
-        id: 'r_h5_05_rec_nolabel',
-        label: 'Baris alamat tujuan tidak mencantumkan label "Kepada:" di bagian kiri.',
-      },
-      {
-        id: 'r_h5_05_rec_contrast',
-        label: 'Chip alamat penerima berwarna gelap sehingga alamat email tidak dapat dibaca.',
+        id: 'r_h5_no_confirm_delete',
+        label: 'Tombol "Hapus Workspace Permanen" langsung menghapus seluruh workspace beserta 28 proyek dalam 1 klik tanpa dialog konfirmasi maupun verifikasi ketik ulang nama/password.',
       },
     ],
-    'subject-input-bar': [
+    'workspace-info-card': [
       {
-        id: 'r_h5_05_sub_empty',
-        label: 'Judul subjek email dikosongkan dan dikunci sehingga tidak dapat disunting oleh pengguna.',
+        id: 'r_h5_05_ws_locked',
+        label: 'Kolom nama workspace dikunci secara permanen sehingga pemilik tidak bisa mengganti nama tim.',
       },
       {
-        id: 'r_h5_05_sub_nolabel',
-        label: 'Kolom judul email tidak memiliki label "Subjek:" yang menandakan fungsi kolom.',
+        id: 'r_h5_05_ws_nolabel',
+        label: 'Bagian informasi workspace tidak memiliki judul maupun tombol simpan perubahan.',
       },
       {
-        id: 'r_h5_05_sub_send',
-        label: 'Mengedit teks subjek secara otomatis langsung mengirim email ke seluruh staf.',
-      },
-    ],
-    'attachment-dropzone': [
-      {
-        id: 'r_h5_05_att_nocount',
-        label: 'Baris status lampiran tidak menampilkan jumlah berkas yang terlampir maupun batas ukuran maks. 25 MB.',
-      },
-      {
-        id: 'r_h5_05_att_fake',
-        label: 'Baris status lampiran menyatakan sudah ada 1 berkas PDF terlampir padahal sebenarnya kosong.',
-      },
-      {
-        id: 'r_h5_05_att_hidden',
-        label: 'Informasi mengenai lampiran berkas disembunyikan dari layar tulis pesan.',
+        id: 'r_h5_05_ws_delete',
+        label: 'Mengedit nama workspace secara otomatis langsung menghapus seluruh proyek tim.',
       },
     ],
-    'rich-toolbar-bar': [
+    'member-count-card': [
       {
-        id: 'r_h5_05_tb_hidden',
-        label: 'Bilah alat pemformatan teks disembunyikan sepenuhnya dari panel tulis pesan.',
+        id: 'r_h5_05_mem_hidden',
+        label: 'Informasi jumlah anggota dan proyek aktif disembunyikan dari halaman pengaturan.',
       },
       {
-        id: 'r_h5_05_tb_danger',
-        label: 'Ikon Bold, Italic, dan List menggunakan ikon silang/hapus berwarna merah yang membingungkan.',
+        id: 'r_h5_05_mem_contrast',
+        label: 'Teks jumlah anggota berwarna putih pudar di atas latar putih sehingga tidak terbaca.',
       },
       {
-        id: 'r_h5_05_tb_overlap',
-        label: 'Bilah pemformatan teks menimpa tombol "Kirim Email" sehingga tombol kirim tidak terlihat.',
+        id: 'r_h5_05_mem_fake',
+        label: 'Kartu anggota tidak menampilkan status paket workspace yang sedang aktif.',
+      },
+    ],
+    'export-data-btn': [
+      {
+        id: 'r_h5_05_exp_hidden',
+        label: 'Tombol "Ekspor Arsip Proyek" disembunyikan dan tidak dapat digunakan sebelum workspace dihapus.',
+      },
+      {
+        id: 'r_h5_05_exp_danger',
+        label: 'Tombol ekspor data diberi warna merah destruktif sehingga terlihat seperti tombol hapus.',
+      },
+      {
+        id: 'r_h5_05_exp_broken',
+        label: 'Tombol "Ekspor Arsip Proyek" langsung menghapus seluruh data proyek saat ditekan.',
+      },
+    ],
+    'transfer-owner-card': [
+      {
+        id: 'r_h5_05_trf_empty',
+        label: 'Dropdown pengalihan kepemilikan workspace kosong tanpa daftar admin pengganti.',
+      },
+      {
+        id: 'r_h5_05_trf_nolabel',
+        label: 'Bagian transfer kepemilikan tidak memiliki keterangan fungsi apa pun.',
+      },
+      {
+        id: 'r_h5_05_trf_auto',
+        label: 'Memilih admin lain di dropdown langsung menghapus akun pemilik lama.',
       },
     ],
   },

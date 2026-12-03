@@ -33,7 +33,7 @@ import EpCartCheckout from "@/components/simulations/error-prevention/EpCartChec
 import EpFlightBooking from "@/components/simulations/error-prevention/EpFlightBooking.vue";
 import EpCloudDeploy from "@/components/simulations/error-prevention/EpCloudDeploy.vue";
 import EpBankTransfer from "@/components/simulations/error-prevention/EpBankTransfer.vue";
-import EpEmailComposer from "@/components/simulations/error-prevention/EpEmailComposer.vue";
+import EpWorkspaceDelete from "@/components/simulations/error-prevention/EpWorkspaceDelete.vue";
 import RrIconNav from "@/components/simulations/recognition-recall/RrIconNav.vue";
 import RrPasswordForm from "@/components/simulations/recognition-recall/RrPasswordForm.vue";
 import RrAnalyticsFilter from "@/components/simulations/recognition-recall/RrAnalyticsFilter.vue";
@@ -158,7 +158,7 @@ const simulationComponents = {
   EpFlightBooking,
   EpCloudDeploy,
   EpBankTransfer,
-  EpEmailComposer,
+  EpWorkspaceDelete,
   RrIconNav,
   RrPasswordForm,
   RrAnalyticsFilter,
