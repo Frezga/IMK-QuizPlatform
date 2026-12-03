@@ -21,6 +21,20 @@ const isFallbackMode = ref(!isSupabaseConfigured)
 const sessionInitialized = ref(false)
 const sessionNotice = ref('')
 
+// State Mode Kuis Tantangan (10 Soal Acak Terstruktur — Gamifikasi Zero-Grind)
+const challengeQueue = ref([])
+const currentChallengeIndex = ref(0)
+const sessionLives = ref(3)
+const sessionXp = ref(0)
+const sessionStartTime = ref(null)
+const sessionFirstTryCount = ref(0)
+const sessionCompletedCount = ref(0)
+const sessionFinished = ref(false)
+const newlyUnlockedBadges = ref([])
+const toastBadgeQueue = ref([])
+const guestBadges = ref([])
+const guestScore = ref(0)
+
 /**
  * Sanitasi Nama Panggilan / Alias tamu:
  * - Hapus tag HTML/script
@@ -75,13 +89,40 @@ function normalizeBadges(rawBadges) {
   return Array.isArray(rawBadges) ? rawBadges : []
 }
 
-function computeUnlockedBadgeIds(logs, totalScore) {
-  const completedCodes = Array.from(
-    new Set(logs.filter((l) => l.is_correct).map((l) => l.heuristic_code))
-  )
-  return BADGES_CATALOG.filter((badge) =>
-    badge.checkUnlocked({ completedCodes, totalScore, logs })
-  ).map((badge) => badge.id)
+function shuffleArray(list) {
+  const arr = [...list]
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
+function calculateDynamicXp({ attempts = 1, livesRemaining = 0 }) {
+  const safeAttempts = Math.max(1, Number(attempts) || 1)
+  const baseXp = safeAttempts === 1 ? 100 : safeAttempts === 2 ? 60 : 30
+  const survivalBonus = livesRemaining > 0 ? 20 : 0
+  return baseXp + survivalBonus
+}
+
+function enqueueBadgeToasts(badgeIds) {
+  for (const id of badgeIds) {
+    const meta = BADGES_CATALOG.find((b) => b.id === id)
+    if (!meta) continue
+    if (!toastBadgeQueue.value.some((item) => item.id === id)) {
+      toastBadgeQueue.value = [
+        ...toastBadgeQueue.value,
+        {
+          id: meta.id,
+          name: meta.name,
+          description: meta.description,
+          icon: meta.icon,
+          colorBg: meta.colorBg,
+          colorAccent: meta.colorAccent,
+        },
+      ]
+    }
+  }
 }
 
 function shouldFallbackFromSupabaseError(error) {
@@ -128,8 +169,12 @@ export function useGameSession() {
     return HEURISTICS_DATA.filter((h) => (heuristicMasteryMap.value[h.missionCode] ?? 0) === 100).length
   })
 
-  const userBadges = computed(() => normalizeBadges(currentUser.value?.badges))
-  const totalScore = computed(() => currentUser.value?.total_score ?? 0)
+  const userBadges = computed(() =>
+    currentUser.value ? normalizeBadges(currentUser.value.badges) : guestBadges.value
+  )
+  const totalScore = computed(() =>
+    currentUser.value ? (currentUser.value.total_score ?? 0) : guestScore.value
+  )
 
   const recommendedNextHeuristic = computed(() => {
     const incomplete = HEURISTICS_DATA.filter(
@@ -396,29 +441,198 @@ export function useGameSession() {
     showGuestLoginModal.value = true
   }
 
+  /**
+   * A. Generator Sesi 10 Soal (Stratified Random):
+   * Memilih tepat 1 soal acak dari setiap heuristik #01–#10, lalu mengacak urutannya.
+   */
+  function startChallengeSession() {
+    const pickedCodes = []
+    for (const h of HEURISTICS_DATA) {
+      const topicMissions = getMissionsByTopic(h.number)
+      if (topicMissions.length > 0) {
+        const randomMission = topicMissions[Math.floor(Math.random() * topicMissions.length)]
+        pickedCodes.push(randomMission.missionCode)
+      }
+    }
+
+    challengeQueue.value = shuffleArray(pickedCodes)
+    currentChallengeIndex.value = 0
+    sessionLives.value = 3
+    sessionXp.value = 0
+    sessionStartTime.value = Date.now()
+    sessionFirstTryCount.value = 0
+    sessionCompletedCount.value = 0
+    sessionFinished.value = false
+    newlyUnlockedBadges.value = []
+
+    return challengeQueue.value
+  }
+
+  /**
+   * B. Mekanika Soft-Life: kurangi nyawa minimal 0 tanpa Game Over / Permadeath.
+   */
+  function deductSessionLife() {
+    sessionLives.value = Math.max(0, sessionLives.value - 1)
+    return sessionLives.value
+  }
+
+  function advanceChallengeIndex() {
+    if (currentChallengeIndex.value < challengeQueue.value.length - 1) {
+      currentChallengeIndex.value += 1
+      return true
+    }
+    return false
+  }
+
+  function dismissToastBadge(badgeId) {
+    toastBadgeQueue.value = toastBadgeQueue.value.filter((item) => item.id !== badgeId)
+  }
+
+  /**
+   * D. Evaluasi Otomatis 6 Badges Instan (Zero-Grind).
+   */
+  function evaluateBadges(missionResult = {}) {
+    const {
+      heuristicCode = '',
+      heuristicNumber = '',
+      isCorrect = false,
+      attempts = 1,
+      timeSpentSeconds = 0,
+      isChallengeComplete = false,
+      remainingLives = sessionLives.value,
+    } = missionResult
+
+    const resolvedHeuristicNumber =
+      heuristicNumber ||
+      MISSIONS_DATA.find((m) => m.missionCode === heuristicCode)?.heuristicNumber ||
+      ''
+
+    const existingOwned = new Set(userBadges.value)
+    const earnedNow = []
+
+    const tryUnlock = (id, condition) => {
+      if (condition && !existingOwned.has(id)) {
+        existingOwned.add(id)
+        earnedNow.push(id)
+      }
+    }
+
+    tryUnlock('inspektur_pemula', Boolean(isCorrect))
+    tryUnlock(
+      'error_preventer',
+      Boolean(isCorrect) && resolvedHeuristicNumber === '05' && attempts === 1
+    )
+    tryUnlock(
+      'sharp_mind',
+      Boolean(isCorrect) && resolvedHeuristicNumber === '06' && attempts === 1
+    )
+    tryUnlock('mata_elang', Boolean(isCorrect) && Number(timeSpentSeconds) < 30)
+    tryUnlock('ux_inspector', Boolean(isChallengeComplete))
+    tryUnlock('tanpa_celah', Boolean(isChallengeComplete) && remainingLives === 3)
+
+    if (earnedNow.length > 0) {
+      const mergedSessionNew = Array.from(new Set([...newlyUnlockedBadges.value, ...earnedNow]))
+      newlyUnlockedBadges.value = mergedSessionNew
+      enqueueBadgeToasts(earnedNow)
+    }
+
+    return {
+      allBadges: Array.from(existingOwned),
+      unlockedNow: earnedNow,
+    }
+  }
+
+  async function persistUserProgress({ nextScore, nextBadges }) {
+    if (!currentUser.value) {
+      guestScore.value = nextScore
+      guestBadges.value = nextBadges
+      return
+    }
+
+    if (supabase && !isFallbackMode.value) {
+      try {
+        const { error } = await supabase
+          .from('users')
+          .update({
+            total_score: nextScore,
+            badges: nextBadges,
+          })
+          .eq('id', currentUser.value.id)
+
+        if (error && shouldFallbackFromSupabaseError(error)) {
+          isFallbackMode.value = true
+        }
+      } catch {
+        isFallbackMode.value = true
+      }
+    }
+
+    if (isFallbackMode.value) {
+      const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
+      const idx = localUsers.findIndex((u) => u.id === currentUser.value.id)
+      if (idx !== -1) {
+        localUsers[idx] = {
+          ...localUsers[idx],
+          total_score: nextScore,
+          badges: nextBadges,
+        }
+        writeLocalJson(FALLBACK_USERS_KEY, localUsers)
+      }
+    }
+
+    currentUser.value = {
+      ...currentUser.value,
+      total_score: nextScore,
+      badges: nextBadges,
+    }
+  }
+
   async function submitMissionCompletion({
     heuristicCode,
     isCorrect,
     attempts = 1,
     timeSpentSeconds = 0,
+    mode = 'practice',
+    livesRemaining = sessionLives.value,
   }) {
-    if (!currentUser.value) {
-      return {
-        pointsEarned: 0,
-        alreadyCompleted: false,
-        newlyUnlockedBadges: [],
+    const safeAttempts = Math.max(1, Number(attempts) || 1)
+    const safeSeconds = Math.max(0, Math.round(Number(timeSpentSeconds) || 0))
+    const alreadyCompleted = completedHeuristicCodes.value.includes(heuristicCode)
+    const isChallengeMode = mode === 'challenge'
+
+    const pointsEarned = isCorrect
+      ? isChallengeMode || !alreadyCompleted
+        ? calculateDynamicXp({ attempts: safeAttempts, livesRemaining })
+        : 0
+      : 0
+
+    const missionMeta = MISSIONS_DATA.find((m) => m.missionCode === heuristicCode)
+    const { allBadges: nextBadges, unlockedNow } = isCorrect
+      ? evaluateBadges({
+          heuristicCode,
+          heuristicNumber: missionMeta?.heuristicNumber || '',
+          isCorrect: true,
+          attempts: safeAttempts,
+          timeSpentSeconds: safeSeconds,
+        })
+      : { allBadges: userBadges.value, unlockedNow: [] }
+
+    if (isCorrect && isChallengeMode) {
+      sessionXp.value += pointsEarned
+      sessionCompletedCount.value += 1
+      if (safeAttempts === 1) {
+        sessionFirstTryCount.value += 1
       }
     }
 
-    const alreadyCompleted = completedHeuristicCodes.value.includes(heuristicCode)
-    const pointsEarned = isCorrect && !alreadyCompleted ? 100 : 0
+    const nextScore = totalScore.value + pointsEarned
 
     const logPayload = {
-      user_id: currentUser.value.id,
+      user_id: currentUser.value?.id || 'guest',
       heuristic_code: heuristicCode,
       is_correct: Boolean(isCorrect),
-      attempts: Math.max(1, Number(attempts) || 1),
-      time_spent_seconds: Math.max(0, Math.round(Number(timeSpentSeconds) || 0)),
+      attempts: safeAttempts,
+      time_spent_seconds: safeSeconds,
     }
 
     let insertedLog = {
@@ -427,72 +641,75 @@ export function useGameSession() {
       created_at: new Date().toISOString(),
     }
 
-    const nextLogs = [insertedLog, ...missionLogs.value]
-    const nextScore = (currentUser.value.total_score || 0) + pointsEarned
-    const prevBadges = normalizeBadges(currentUser.value.badges)
-    const nextBadges = computeUnlockedBadgeIds(nextLogs, nextScore)
-    const newlyUnlockedBadges = nextBadges.filter((id) => !prevBadges.includes(id))
+    if (currentUser.value) {
+      if (supabase && !isFallbackMode.value) {
+        try {
+          const { data: savedLog, error: logError } = await supabase
+            .from('mission_logs')
+            .insert(logPayload)
+            .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
+            .single()
 
-    if (supabase && !isFallbackMode.value) {
-      try {
-        const { data: savedLog, error: logError } = await supabase
-          .from('mission_logs')
-          .insert(logPayload)
-          .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
-          .single()
-
-        if (logError && shouldFallbackFromSupabaseError(logError)) {
+          if (logError && shouldFallbackFromSupabaseError(logError)) {
+            isFallbackMode.value = true
+          } else if (savedLog) {
+            insertedLog = savedLog
+          }
+        } catch {
           isFallbackMode.value = true
-        } else {
-          if (savedLog) insertedLog = savedLog
-
-          if (isCorrect) {
-            await supabase
-              .from('users')
-              .update({
-                total_score: nextScore,
-                badges: nextBadges,
-              })
-              .eq('id', currentUser.value.id)
-          }
         }
-      } catch {
-        isFallbackMode.value = true
       }
-    }
 
-    if (isFallbackMode.value) {
-      const localLogs = readLocalJson(FALLBACK_LOGS_KEY, [])
-      localLogs.unshift(insertedLog)
-      writeLocalJson(FALLBACK_LOGS_KEY, localLogs)
-
-      if (isCorrect) {
-        const localUsers = readLocalJson(FALLBACK_USERS_KEY, [])
-        const idx = localUsers.findIndex((u) => u.id === currentUser.value.id)
-        if (idx !== -1) {
-          localUsers[idx] = {
-            ...localUsers[idx],
-            total_score: nextScore,
-            badges: nextBadges,
-          }
-          writeLocalJson(FALLBACK_USERS_KEY, localUsers)
-        }
+      if (isFallbackMode.value) {
+        const localLogs = readLocalJson(FALLBACK_LOGS_KEY, [])
+        localLogs.unshift(insertedLog)
+        writeLocalJson(FALLBACK_LOGS_KEY, localLogs)
       }
     }
 
     missionLogs.value = [insertedLog, ...missionLogs.value]
+
     if (isCorrect) {
-      currentUser.value = {
-        ...currentUser.value,
-        total_score: nextScore,
-        badges: nextBadges,
-      }
+      await persistUserProgress({ nextScore, nextBadges })
     }
 
     return {
       pointsEarned,
-      alreadyCompleted,
-      newlyUnlockedBadges,
+      alreadyCompleted: !isChallengeMode && alreadyCompleted,
+      newlyUnlockedBadges: unlockedNow,
+    }
+  }
+
+  /**
+   * Evaluasi akhir setelah soal ke-10 Mode Tantangan selesai:
+   * Cek badge `ux_inspector` & `tanpa_celah`, lalu sinkronkan ke Supabase / localStorage.
+   */
+  async function finalizeChallengeSession() {
+    if (sessionFinished.value) {
+      const elapsedMs = sessionStartTime.value ? Date.now() - sessionStartTime.value : 0
+      return {
+        totalDurationSeconds: Math.max(1, Math.round(elapsedMs / 1000)),
+        unlockedEndBadges: [],
+      }
+    }
+
+    sessionFinished.value = true
+    const { allBadges: nextBadges, unlockedNow } = evaluateBadges({
+      isChallengeComplete: true,
+      remainingLives: sessionLives.value,
+    })
+
+    if (unlockedNow.length > 0) {
+      await persistUserProgress({
+        nextScore: totalScore.value,
+        nextBadges,
+      })
+    }
+
+    const elapsedMs = sessionStartTime.value ? Date.now() - sessionStartTime.value : 0
+    return {
+      totalDurationSeconds: Math.max(1, Math.round(elapsedMs / 1000)),
+      unlockedEndBadges: unlockedNow,
     }
   }
 
@@ -592,6 +809,23 @@ export function useGameSession() {
     userBadges,
     totalScore,
     recommendedNextHeuristic,
+    // State & fungsi Mode Tantangan (Zero-Grind)
+    challengeQueue,
+    currentChallengeIndex,
+    sessionLives,
+    sessionXp,
+    sessionStartTime,
+    sessionFirstTryCount,
+    sessionCompletedCount,
+    sessionFinished,
+    newlyUnlockedBadges,
+    toastBadgeQueue,
+    startChallengeSession,
+    deductSessionLife,
+    advanceChallengeIndex,
+    evaluateBadges,
+    finalizeChallengeSession,
+    dismissToastBadge,
     initSession,
     registerGuest,
     loginWithPin,

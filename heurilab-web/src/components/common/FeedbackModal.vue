@@ -51,6 +51,14 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  isChallengeMode: {
+    type: Boolean,
+    default: false,
+  },
+  isLastChallengeQuestion: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-mission'])
@@ -122,10 +130,14 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
               </div>
             </div>
 
-            <div class="flex flex-col-reverse gap-2.5 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              class="flex flex-col-reverse gap-2.5 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4 sm:flex-row sm:items-center"
+              :class="isChallengeMode ? 'sm:justify-end' : 'sm:justify-between'"
+            >
               <button
+                v-if="!isChallengeMode"
                 type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
                 @click="emit('go-leaderboard')"
               >
                 <BarChart3 class="h-4 w-4" :stroke-width="2" />
@@ -134,10 +146,18 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
 
               <button
                 type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-full bg-[#20D49B] px-5 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#20D49B] px-5 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
                 @click="emit('next-mission')"
               >
-                <span>{{ hasNextMission ? 'Lanjut ke Soal Berikutnya' : 'Selesai & Kembali ke Materi' }}</span>
+                <span>
+                  {{
+                    isChallengeMode && isLastChallengeQuestion
+                      ? 'Lihat Ringkasan Sesi'
+                      : hasNextMission
+                        ? 'Lanjut ke Misi Berikutnya'
+                        : 'Selesai & Kembali ke Materi'
+                  }}
+                </span>
                 <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
               </button>
             </div>
@@ -164,7 +184,12 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
                 </div>
               </div>
               <p class="mt-1 text-xs font-semibold text-[#9F1239] tabular-nums">
-                Nyawa berkurang 1 (sisa {{ livesLeft }} dari 3) · Percobaan ke-{{ attempts }}.
+                <template v-if="isChallengeMode && livesLeft <= 0">
+                  Mode Tanpa Bonus aktif (0 nyawa tersisa) · Percobaan ke-{{ attempts }}.
+                </template>
+                <template v-else>
+                  Nyawa berkurang 1 (sisa {{ livesLeft }} dari 3) · Percobaan ke-{{ attempts }}.
+                </template>
               </p>
             </div>
 
@@ -178,16 +203,23 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
                 </p>
               </div>
 
-              <p v-if="livesLeft <= 0" class="text-xs font-semibold leading-relaxed text-[#BE123C]">
+              <p
+                v-if="livesLeft <= 0 && isChallengeMode"
+                class="rounded-2xl border border-[#DDD6FE] bg-[#F5F3FF] px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-[#5B21B6]"
+              >
+                Nyawa bonus sudah habis, tetapi sesi tantangan tetap berjalan! Kamu tetap bisa menyelesaikan seluruh 10 soal tanpa mengulang dari awal.
+              </p>
+
+              <p v-else-if="livesLeft <= 0" class="text-xs font-semibold leading-relaxed text-[#BE123C]">
                 Nyawa Anda pada misi ini telah habis. Anda dapat memulihkan nyawa dan mengulang observasi simulasi dari awal.
               </p>
             </div>
 
             <div class="flex items-center justify-end gap-3 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4">
               <button
-                v-if="livesLeft > 0"
+                v-if="livesLeft > 0 || isChallengeMode"
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full bg-[#1E1B2E] px-5 py-2.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#7C5CFF] transition-transform hover:-translate-y-0.5"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#EAE6FD] px-5 py-2.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#7C5CFF] transition-transform hover:-translate-y-0.5 hover:bg-[#FFD43B]"
                 @click="emit('retry')"
               >
                 <RotateCcw class="h-4 w-4" :stroke-width="2" />
@@ -197,7 +229,7 @@ const emit = defineEmits(['retry', 'reset-lives', 'go-leaderboard', 'next-missio
               <button
                 v-else
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full bg-[#FF6B6B] px-5 py-2.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+                class="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#FF6B6B] px-5 py-2.5 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
                 @click="emit('reset-lives')"
               >
                 <RotateCcw class="h-4 w-4" :stroke-width="2" />

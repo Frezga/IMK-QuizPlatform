@@ -11,7 +11,6 @@ import {
   Play,
   Zap,
   MousePointerClick,
-  Star,
 } from "lucide-vue-next";
 import { HEURISTICS_DATA, MISSIONS_DATA } from "@/data/missionsData";
 import { useGameSession } from "@/composables/useGameSession";
@@ -25,6 +24,7 @@ const {
   userBadges,
   totalScore,
   recommendedNextHeuristic,
+  startChallengeSession,
 } = useGameSession();
 
 const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1);
@@ -50,8 +50,16 @@ const PATH_PASTEL_TINTS = [
   "bg-[#FEF3C7] text-[#B45309]",
 ];
 
+function handleStartChallenge() {
+  startChallengeSession();
+  router.push({ path: "/arena", query: { mode: "challenge" } });
+}
+
 function launchMission(missionCode) {
-  router.push({ path: "/arena", query: { mission: missionCode } });
+  router.push({
+    path: "/arena",
+    query: { mode: "practice", mission: missionCode },
+  });
 }
 </script>
 
@@ -78,31 +86,29 @@ function launchMission(missionCode) {
         <p
           class="mt-5 max-w-xl text-sm leading-relaxed text-[#656178] sm:text-base"
         >
-          Pilih prinsip Jakob Nielsen, uji prototipe antarmuka secara langsung,
-          lalu tandai elemen yang melanggar kaidah desain. Seru, singkat, dan
-          langsung terukur!
+          Uji kepekaan UX-mu lewat <strong>10 soal tantangan acak terstruktur</strong>
+          yang mencakup seluruh 10 prinsip Jakob Nielsen dalam satu sesi singkat
+          (±10 menit), atau pelajari teorinya secara bebas di perpustakaan materi.
         </p>
 
         <div class="mt-7 flex flex-wrap items-center gap-3.5">
-          <RouterLink
-            to="/materi"
-            class="inline-flex items-center gap-2 rounded-full bg-[#FF6B6B] px-6 py-3 text-sm font-bold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
-          >
-            <BookOpen class="h-4 w-4" :stroke-width="2" />
-            <span>Jelajahi Materi</span>
-            <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
-          </RouterLink>
-
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-5 py-2.5 text-sm font-bold text-[#1E1B2E] shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
-            @click="launchMission(recommendedNextHeuristic.missionCode)"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#FF6B6B] px-6 py-3 text-sm font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#FF5555]"
+            @click="handleStartChallenge"
           >
-            <Play class="h-3.5 w-3.5 fill-[#20D49B] text-[#20D49B]" />
-            <span
-              >Langsung ke Arena #{{ recommendedNextHeuristic.number }}</span
-            >
+            <Play class="h-4 w-4 fill-current" />
+            <span>Mulai Kuis Tantangan (10 Soal)</span>
+            <ArrowRight class="h-4 w-4" :stroke-width="2.4" />
           </button>
+
+          <RouterLink
+            to="/materi"
+            class="inline-flex items-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-5 py-2.5 text-sm font-bold text-[#1E1B2E] shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#FFF3CC]"
+          >
+            <BookOpen class="h-4 w-4 text-[#7C5CFF]" :stroke-width="2.2" />
+            <span>Jelajahi Materi</span>
+          </RouterLink>
         </div>
 
         <!-- Ringkasan Pill Statistik -->
@@ -110,17 +116,17 @@ function launchMission(missionCode) {
           <span
             class="rounded-full bg-[#DDF3FF] px-3 py-1 text-xs font-bold text-[#0369A1]"
           >
-            10 prinsip
+            10 soal acak · 10 prinsip
           </span>
           <span
             class="rounded-full bg-[#D8F8EC] px-3 py-1 text-xs font-bold text-[#047857]"
           >
-            {{ totalMissionsCount }} kasus simulasi
+            {{ totalMissionsCount }} kasus latihan bebas
           </span>
           <span
             class="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-bold text-[#B45309]"
           >
-            6 badges
+            6 badges instan
           </span>
         </div>
       </div>
@@ -332,7 +338,7 @@ function launchMission(missionCode) {
           </p>
         </div>
 
-        <!-- Rekomendasi Misi Berikutnya -->
+        <!-- Kartu Mode Tantangan (Jalur Utama) -->
         <div
           class="flex flex-col justify-between rounded-3xl border-2 border-[#1E1B2E] bg-[#F7F4FF] p-5 shadow-[4px_4px_0_#7C5CFF]"
         >
@@ -340,28 +346,28 @@ function launchMission(missionCode) {
             <p
               class="inline-flex items-center gap-1 rounded-full bg-[#EAE6FD] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5B3DF5]"
             >
-              <Star class="h-3 w-3 fill-current text-[#7C5CFF]" />
-              <span>MISI BERIKUTNYA</span>
+              <Sparkles class="h-3 w-3 text-[#7C5CFF]" />
+              <span>MODE TANTANGAN</span>
             </p>
             <h3
               class="mt-3 text-base font-extrabold leading-snug text-[#1E1B2E]"
             >
-              #{{ recommendedNextHeuristic.number }}
-              {{ recommendedNextHeuristic.title }}
+              10 Soal Acak Terstruktur
             </h3>
             <p
-              class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#656178]"
+              class="mt-1.5 text-xs leading-relaxed text-[#656178]"
             >
-              {{ recommendedNextHeuristic.shortSummary }}
+              1 kasus acak dari setiap prinsip #01–#10 dengan 3 nyawa bonus, XP
+              dinamis, dan 6 badges yang bisa diraih dalam 1 sesi main.
             </p>
           </div>
 
           <button
             type="button"
-            class="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#FFD43B] px-4 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
-            @click="launchMission(recommendedNextHeuristic.missionCode)"
+            class="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#FFD43B] px-4 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+            @click="handleStartChallenge"
           >
-            <span>Mulai misi</span>
+            <span>Mulai Tantangan</span>
             <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.25" />
           </button>
         </div>

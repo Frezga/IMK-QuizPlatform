@@ -76,7 +76,7 @@ function openTheoryModal(heuristicNumber) {
 
 function handleStartMissionFromTheory(missionCode) {
   theoryModalOpen.value = false
-  router.push({ path: '/arena', query: { mission: missionCode } })
+  router.push({ path: '/arena', query: { mode: 'practice', mission: missionCode } })
 }
 </script>
 

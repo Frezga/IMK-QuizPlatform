@@ -200,58 +200,78 @@ export const HEURISTICS_DATA = [
 
 export const BADGES_CATALOG = [
   {
-    id: 'ux_inspector',
-    name: 'UX Inspector',
-    description: 'Menyelesaikan minimal 1 misi simulasi dengan tepat.',
-    unlockHint: 'Selesaikan 1 misi',
+    id: 'inspektur_pemula',
+    name: 'Inspektur Pemula',
+    description: 'Menyelesaikan 1 soal pertama dengan benar.',
+    unlockHint: 'Selesaikan 1 soal benar',
     icon: 'SearchCheck',
+    colorBg: 'bg-[#DDF3FF]',
+    colorAccent: 'bg-[#32B5F6]',
     checkUnlocked: ({ completedCodes }) => completedCodes.length >= 1,
   },
   {
     id: 'error_preventer',
     name: 'Error Preventer',
-    description: 'Menuntaskan seluruh 5 skenario simulasi #05 Error Prevention.',
-    unlockHint: 'Tuntaskan 5/5 Misi #05',
+    description: 'Menjawab benar soal Error Prevention (#05) pada percobaan pertama.',
+    unlockHint: 'Benar #05 di 1x coba',
     icon: 'ShieldAlert',
-    checkUnlocked: ({ completedCodes }) =>
-      ['H5_01', 'H5_02', 'H5_03', 'H5_04', 'H5_05'].every((code) => completedCodes.includes(code)),
-  },
-  {
-    id: 'top_reviewer',
-    name: 'Top Reviewer',
-    description: 'Mengumpulkan minimal 300 Poin evaluasi di HeuriLab.',
-    unlockHint: 'Raih 300 Poin',
-    icon: 'Award',
-    checkUnlocked: ({ totalScore }) => totalScore >= 300,
-  },
-  {
-    id: 'memory_architect',
-    name: 'Memory Architect',
-    description: 'Menuntaskan seluruh 5 skenario #06 Recognition Rather than Recall.',
-    unlockHint: 'Tuntaskan 5/5 Misi #06',
-    icon: 'Eye',
-    checkUnlocked: ({ completedCodes }) =>
-      ['H6_01', 'H6_02', 'H6_03', 'H6_04', 'H6_05'].every((code) => completedCodes.includes(code)),
-  },
-  {
-    id: 'sharp_evaluator',
-    name: 'Sharp Evaluator',
-    description: 'Menjawab tepat dalam 1 kali percobaan di bawah 60 detik.',
-    unlockHint: '1x coba & < 60 dtk',
-    icon: 'Zap',
+    colorBg: 'bg-[#EAE6FD]',
+    colorAccent: 'bg-[#7C5CFF]',
     checkUnlocked: ({ logs }) =>
-      logs.some((log) => log.is_correct && log.attempts === 1 && log.time_spent_seconds <= 60),
+      logs.some(
+        (log) =>
+          log.is_correct &&
+          String(log.heuristic_code || '').startsWith('H5_') &&
+          log.attempts === 1
+      ),
   },
   {
-    id: 'heuristic_master',
-    name: 'Heuristic Master',
-    description: 'Menuntaskan seluruh 10 Usability Heuristics dengan skor 100%.',
-    unlockHint: 'Selesaikan 10/10 materi',
-    icon: 'Crown',
-    checkUnlocked: ({ completedCodes }) =>
-      HEURISTICS_DATA.every((h) =>
-        getMissionsByTopic(h.number).every((m) => completedCodes.includes(m.missionCode))
+    id: 'sharp_mind',
+    name: 'Sharp Mind',
+    description: 'Menjawab benar soal Recognition Rather than Recall (#06) pada percobaan pertama.',
+    unlockHint: 'Benar #06 di 1x coba',
+    icon: 'Brain',
+    colorBg: 'bg-[#FFE8DC]',
+    colorAccent: 'bg-[#FF9D6E]',
+    checkUnlocked: ({ logs }) =>
+      logs.some(
+        (log) =>
+          log.is_correct &&
+          String(log.heuristic_code || '').startsWith('H6_') &&
+          log.attempts === 1
       ),
+  },
+  {
+    id: 'mata_elang',
+    name: 'Mata Elang',
+    description: 'Menyelesaikan 1 soal dengan benar dalam waktu kurang dari 30 detik.',
+    unlockHint: 'Benar dalam < 30 detik',
+    icon: 'Zap',
+    colorBg: 'bg-[#FEF3C7]',
+    colorAccent: 'bg-[#FFD43B]',
+    checkUnlocked: ({ logs }) =>
+      logs.some((log) => log.is_correct && log.time_spent_seconds < 30),
+  },
+  {
+    id: 'ux_inspector',
+    name: 'UX Inspector',
+    description: 'Menuntaskan 1 sesi tantangan penuh (10/10 soal selesai).',
+    unlockHint: 'Tuntaskan 10/10 Tantangan',
+    icon: 'Award',
+    colorBg: 'bg-[#D8F8EC]',
+    colorAccent: 'bg-[#20D49B]',
+    checkUnlocked: ({ isChallengeComplete }) => Boolean(isChallengeComplete),
+  },
+  {
+    id: 'tanpa_celah',
+    name: 'Tanpa Celah',
+    description: 'Menuntaskan sesi tantangan penuh (10/10 soal) dengan 3 nyawa utuh.',
+    unlockHint: '10/10 Tantangan · 3 Nyawa',
+    icon: 'Crown',
+    colorBg: 'bg-[#FCE7F3]',
+    colorAccent: 'bg-[#FF7BC3]',
+    checkUnlocked: ({ isChallengeComplete, remainingLives }) =>
+      Boolean(isChallengeComplete) && remainingLives === 3,
   },
 ]
 
@@ -1176,36 +1196,36 @@ export const SAMPLE_LEADERBOARD_USERS = [
   {
     id: 'sample-1',
     name: 'Nadia Putri',
-    total_score: 800,
-    badges: ['ux_inspector', 'error_preventer', 'top_reviewer', 'memory_architect', 'sharp_evaluator'],
+    total_score: 1080,
+    badges: ['inspektur_pemula', 'error_preventer', 'sharp_mind', 'mata_elang', 'ux_inspector'],
     isSample: true,
   },
   {
     id: 'sample-2',
     name: 'Raka Pratama',
-    total_score: 600,
-    badges: ['ux_inspector', 'error_preventer', 'top_reviewer'],
+    total_score: 940,
+    badges: ['inspektur_pemula', 'error_preventer', 'ux_inspector'],
     isSample: true,
   },
   {
     id: 'sample-3',
     name: 'Sinta Maharani',
-    total_score: 500,
-    badges: ['ux_inspector', 'error_preventer', 'top_reviewer'],
+    total_score: 820,
+    badges: ['inspektur_pemula', 'sharp_mind', 'ux_inspector'],
     isSample: true,
   },
   {
     id: 'sample-4',
     name: 'Dimas Arya',
-    total_score: 300,
-    badges: ['ux_inspector', 'top_reviewer'],
+    total_score: 560,
+    badges: ['inspektur_pemula', 'mata_elang'],
     isSample: true,
   },
   {
     id: 'sample-5',
     name: 'Fajar Nugroho',
-    total_score: 200,
-    badges: ['ux_inspector', 'error_preventer'],
+    total_score: 360,
+    badges: ['inspektur_pemula'],
     isSample: true,
   },
 ]

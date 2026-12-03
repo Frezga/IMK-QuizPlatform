@@ -2,18 +2,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  Award,
-  Crown,
-  Eye,
   Lock,
-  SearchCheck,
-  ShieldAlert,
   Trophy,
-  Zap,
   ArrowRight,
   Star,
 } from 'lucide-vue-next'
 import { BADGES_CATALOG, HEURISTICS_DATA } from '@/data/missionsData'
+import { BADGE_ICONS } from '@/lib/badgeIcons'
 import { useGameSession } from '@/composables/useGameSession'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 
@@ -25,6 +20,7 @@ const {
   userBadges,
   totalScore,
   recommendedNextHeuristic,
+  startChallengeSession,
   fetchClassLeaderboard,
 } = useGameSession()
 
@@ -33,14 +29,7 @@ const isLoadingLeaderboard = ref(true)
 
 const currentLevel = computed(() => Math.floor(totalScore.value / 200) + 1)
 
-const badgeIcons = {
-  SearchCheck,
-  ShieldAlert,
-  Award,
-  Eye,
-  Zap,
-  Crown,
-}
+const badgeIcons = BADGE_ICONS
 
 async function loadLeaderboard() {
   isLoadingLeaderboard.value = true
@@ -63,8 +52,13 @@ function goToRecommendedMission() {
   const target = recommendedNextHeuristic.value
   router.push({
     path: '/arena',
-    query: { mission: target.missionCode },
+    query: { mode: 'practice', mission: target.missionCode },
   })
+}
+
+function handleStartNewChallenge() {
+  startChallengeSession()
+  router.push({ path: '/arena', query: { mode: 'challenge' } })
 }
 </script>
 
@@ -181,7 +175,7 @@ function goToRecommendedMission() {
                   "
                 >
                   <component
-                    :is="isBadgeUnlocked(badge.id) ? badgeIcons[badge.icon] : Lock"
+                    :is="isBadgeUnlocked(badge.id) ? (badgeIcons[badge.icon] || badgeIcons.Award) : Lock"
                     class="h-4 w-4"
                     :stroke-width="2"
                   />
@@ -296,14 +290,24 @@ function goToRecommendedMission() {
               </p>
             </div>
 
-            <button
-              type="button"
-              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#FFD43B] px-5 py-2.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
-              @click="goToRecommendedMission"
-            >
-              <span>Mulai Latihan Ini</span>
-              <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+              <button
+                type="button"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#FFD43B] px-5 py-2.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+                @click="handleStartNewChallenge"
+              >
+                <span>Main Tantangan (10 Soal)</span>
+                <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
+              </button>
+
+              <button
+                type="button"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+                @click="goToRecommendedMission"
+              >
+                <span>Latihan #{{ recommendedNextHeuristic.number }}</span>
+              </button>
+            </div>
           </div>
         </section>
 
