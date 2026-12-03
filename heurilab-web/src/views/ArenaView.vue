@@ -15,6 +15,7 @@ import {
   Heart,
   HelpCircle,
   Lightbulb,
+  Loader2,
   MousePointerClick,
   RotateCcw,
   Sparkles,
@@ -105,6 +106,7 @@ const blueprintActionTriggered = ref(false);
 // Modal State
 const theoryModalOpen = ref(false);
 const feedbackOpen = ref(false);
+const isSubmittingViolation = ref(false);
 const summaryModalOpen = ref(false);
 const summaryDurationSeconds = ref(0);
 const feedbackData = ref({
@@ -540,8 +542,8 @@ function clearSelectionPopover() {
 }
 
 async function handleConfirmViolation() {
-  if (!canConfirmViolation.value) return;
-  popoverVisible.value = false;
+  if (!canConfirmViolation.value || isSubmittingViolation.value) return;
+  isSubmittingViolation.value = true;
 
   attempts.value += 1;
   const mission = activeMission.value;
@@ -550,63 +552,70 @@ async function handleConfirmViolation() {
   const isCorrect = isElementCorrect && isReasonCorrect;
   const mode = isChallengeMode.value ? "challenge" : "practice";
 
-  if (isCorrect) {
-    stopTimer();
-    const result = await submitMissionCompletion({
-      heuristicCode: mission.missionCode,
-      isCorrect: true,
-      attempts: attempts.value,
-      timeSpentSeconds: elapsedSeconds.value,
-      mode,
-      livesRemaining: activeLives.value,
-    });
+  try {
+    if (isCorrect) {
+      stopTimer();
+      const result = await submitMissionCompletion({
+        heuristicCode: mission.missionCode,
+        isCorrect: true,
+        attempts: attempts.value,
+        timeSpentSeconds: elapsedSeconds.value,
+        mode,
+        livesRemaining: activeLives.value,
+      });
 
-    if (result.pointsEarned > 0) {
-      triggerFloatingXp(result.pointsEarned);
-    }
+      popoverVisible.value = false;
 
-    feedbackData.value = {
-      isCorrect: true,
-      pointsAwarded: result.pointsEarned,
-      alreadyCompletedBefore: result.alreadyCompleted,
-      hintMessage: "",
-    };
-    feedbackOpen.value = true;
-  } else {
-    const prevLives = activeLives.value;
-    if (isChallengeMode.value) {
-      deductSessionLife();
-    } else {
-      livesLeft.value = Math.max(0, livesLeft.value - 1);
-    }
+      if (result.pointsEarned > 0) {
+        triggerFloatingXp(result.pointsEarned);
+      }
 
-    triggerWrongFeedbackAnimation(prevLives);
-
-    await submitMissionCompletion({
-      heuristicCode: mission.missionCode,
-      isCorrect: false,
-      attempts: attempts.value,
-      timeSpentSeconds: elapsedSeconds.value,
-      mode,
-      livesRemaining: activeLives.value,
-    });
-
-    const hintMessage = !isElementCorrect
-      ? mission.wrongElementHint
-      : mission.wrongReasonHint;
-
-    feedbackData.value = {
-      isCorrect: false,
-      pointsAwarded: 0,
-      alreadyCompletedBefore: false,
-      hintMessage,
-    };
-
-    const openDelay = prefersReducedMotion() ? 0 : 240;
-    if (wrongFeedbackDelayTimer) clearTimeout(wrongFeedbackDelayTimer);
-    wrongFeedbackDelayTimer = setTimeout(() => {
+      feedbackData.value = {
+        isCorrect: true,
+        pointsAwarded: result.pointsEarned,
+        alreadyCompletedBefore: result.alreadyCompleted,
+        hintMessage: "",
+      };
       feedbackOpen.value = true;
-    }, openDelay);
+    } else {
+      const prevLives = activeLives.value;
+      if (isChallengeMode.value) {
+        deductSessionLife();
+      } else {
+        livesLeft.value = Math.max(0, livesLeft.value - 1);
+      }
+
+      await submitMissionCompletion({
+        heuristicCode: mission.missionCode,
+        isCorrect: false,
+        attempts: attempts.value,
+        timeSpentSeconds: elapsedSeconds.value,
+        mode,
+        livesRemaining: activeLives.value,
+      });
+
+      popoverVisible.value = false;
+      triggerWrongFeedbackAnimation(prevLives);
+
+      const hintMessage = !isElementCorrect
+        ? mission.wrongElementHint
+        : mission.wrongReasonHint;
+
+      feedbackData.value = {
+        isCorrect: false,
+        pointsAwarded: 0,
+        alreadyCompletedBefore: false,
+        hintMessage,
+      };
+
+      const openDelay = prefersReducedMotion() ? 0 : 240;
+      if (wrongFeedbackDelayTimer) clearTimeout(wrongFeedbackDelayTimer);
+      wrongFeedbackDelayTimer = setTimeout(() => {
+        feedbackOpen.value = true;
+      }, openDelay);
+    }
+  } finally {
+    isSubmittingViolation.value = false;
   }
 }
 
@@ -1187,21 +1196,32 @@ function handleMissionSelectChange(event) {
 
             <button
               type="button"
-              :disabled="!canConfirmViolation"
+              :disabled="!canConfirmViolation || isSubmittingViolation"
               class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-xs font-extrabold transition-all"
               :class="
-                canConfirmViolation
+                canConfirmViolation && !isSubmittingViolation
                   ? 'border-[#1E1B2E] bg-[#FF6B6B] text-white shadow-[3px_3px_0_#1E1B2E] hover:-translate-y-0.5'
-                  : 'cursor-not-allowed border-transparent bg-[#F8B4B4] text-white/90'
+                  : 'cursor-not-allowed border-transparent bg-[#F8B4B4] text-white/95'
               "
               @click="handleConfirmViolation"
             >
+              <Loader2
+                v-if="isSubmittingViolation"
+                class="h-3.5 w-3.5 animate-spin"
+                :stroke-width="2.4"
+              />
               <span>{{
-                canConfirmViolation
-                  ? "Konfirmasi & Kirim"
-                  : "Lanjut ke konfirmasi"
+                isSubmittingViolation
+                  ? "Mengirim jawaban..."
+                  : canConfirmViolation
+                    ? "Konfirmasi & Kirim"
+                    : "Lanjut ke konfirmasi"
               }}</span>
-              <ArrowRight class="h-3.5 w-3.5" :stroke-width="2.2" />
+              <ArrowRight
+                v-if="!isSubmittingViolation"
+                class="h-3.5 w-3.5"
+                :stroke-width="2.2"
+              />
             </button>
           </div>
         </div>
@@ -1299,17 +1319,26 @@ function handleMissionSelectChange(event) {
 
               <button
                 type="button"
-                :disabled="!canConfirmViolation"
-                class="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-extrabold transition-all"
+                :disabled="!canConfirmViolation || isSubmittingViolation"
+                class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-extrabold transition-all"
                 :class="
-                  canConfirmViolation
+                  canConfirmViolation && !isSubmittingViolation
                     ? 'bg-[#FF6B6B] text-white shadow-[2px_2px_0_#1E1B2E] hover:-translate-y-0.5'
                     : 'cursor-not-allowed bg-[#E5E0D5] text-[#8E89A0]'
                 "
                 @click="handleConfirmViolation"
               >
-                <Flag class="h-3.5 w-3.5" :stroke-width="2" />
-                <span>Tandai &amp; Konfirmasi Pelanggaran</span>
+                <Loader2
+                  v-if="isSubmittingViolation"
+                  class="h-3.5 w-3.5 animate-spin"
+                  :stroke-width="2.4"
+                />
+                <Flag v-else class="h-3.5 w-3.5" :stroke-width="2" />
+                <span>{{
+                  isSubmittingViolation
+                    ? "Mengirim jawaban..."
+                    : "Tandai & Konfirmasi Pelanggaran"
+                }}</span>
               </button>
             </div>
           </Motion>
