@@ -40,7 +40,7 @@ import VsVideoExport from "@/components/simulations/visibility/VsVideoExport.vue
 import VsCloudSync from "@/components/simulations/visibility/VsCloudSync.vue";
 // H2 — Match Between System and Real World
 import MwCalendar from "@/components/simulations/match-world/MwCalendar.vue";
-import MwNetworkSettings from "@/components/simulations/match-world/MwNetworkSettings.vue";
+import MwOrderTracker from "@/components/simulations/match-world/MwOrderTracker.vue";
 // H3 — User Control and Freedom
 import UcTextEditor from "@/components/simulations/user-control/UcTextEditor.vue";
 import UcPhotoGallery from "@/components/simulations/user-control/UcPhotoGallery.vue";
@@ -146,7 +146,7 @@ const simulationComponents = {
   VsVideoExport,
   VsCloudSync,
   MwCalendar,
-  MwNetworkSettings,
+  MwOrderTracker,
   UcTextEditor,
   UcPhotoGallery,
   CsDashboard,

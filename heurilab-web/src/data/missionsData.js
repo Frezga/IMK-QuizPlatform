@@ -802,37 +802,37 @@ export const INTERACTIVE_MISSIONS = [
     heuristicNumber: "02",
     heuristicTitle: "Match Between System and the Real World",
     quizType: "interactive",
-    componentKey: "MwNetworkSettings",
-    title: "Panel Jaringan NetAdmin Console",
+    componentKey: "MwOrderTracker",
+    title: "Pelacakan Paket KirimCepat Express",
     instruction:
-      "Jelajahi panel konfigurasi router NetAdmin: lihat informasi uptime, coba toggle pengaturan DHCP dan NAT, lalu tekan tombol Simpan Konfigurasi. Tandai elemen yang bermasalah.",
-    correctElementId: "jargon-settings-panel",
-    correctReasonId: "r_h2_network_jargon",
+      'Gunakan portal KirimCepat Express untuk mengecek status pengiriman paket belanja Anda: coba ganti nomor pesanan, tekan "Segarkan Status", periksa alamat tujuan, atau klik "Hubungi Kurir". Tandai elemen yang bermasalah.',
+    correctElementId: "order-status-jargon-panel",
+    correctReasonId: "r_h2_order_system_jargon",
     reasonOptions: [
       {
-        id: "r_h2_network_jargon",
+        id: "r_h2_02_st_locked",
         label:
-          "Panel pengaturan penuh jargon teknis (DHCP, NAT, WPA3-EAP, TTL, MFP) tanpa penjelasan bahasa awam, membingungkan pengguna non-teknis.",
+          'Tombol "Segarkan Status" pada panel pengiriman dikunci sehingga tidak dapat diklik.',
       },
       {
-        id: "r_h2_dark_theme",
+        id: "r_h2_order_system_jargon",
         label:
-          "Latar belakang halaman pengaturan menggunakan warna gelap pekat sehingga teks putih tidak terbaca.",
+          "Panel status pengiriman menampilkan kode internal sistem & epoch Unix (STATE_ENUM, TX_DISPATCH_HUB_03, BOOL_IN_TRANSIT, ETA_UNIX_EPOCH) yang tidak dipahami pembeli awam.",
       },
       {
-        id: "r_h2_no_save_confirm",
+        id: "r_h2_02_st_empty",
         label:
-          'Tombol "Simpan Konfigurasi" berwarna merah menyala dan terkunci sehingga tidak dapat ditekan.',
+          "Panel status pengiriman tampil kosong tanpa menampilkan informasi apa pun mengenai paket.",
       },
     ],
     wrongElementHint:
-      "Cari blok pengaturan yang menggunakan singkatan dan istilah teknis jaringan yang tidak dapat dipahami pengguna rumahan biasa.",
+      "Perhatikan kotak yang seharusnya memberi tahu pembeli di mana posisi paket mereka dan kapan paket tiba dengan bahasa sehari-hari.",
     wrongReasonHint:
-      "Panel pengaturan jaringan sudah tepat. Pilih alasan tentang penggunaan jargon teknis yang tidak sesuai dengan bahasa pengguna awam.",
+      "Panel status pengiriman sudah tepat. Fokus pada penggunaan kode database dan stempel waktu teknis yang asing bagi pembeli belanja online.",
     violatedTheory:
-      "Match Between System and the Real World (#02) mengharuskan antarmuka berbicara dalam bahasa yang familier bagi pengguna targetnya. Jargon IT seperti DHCP, NAT, dan WPA3-EAP tidak berarti bagi pengguna rumahan.",
+      "Match Between System and the Real World (#02) mengharuskan antarmuka berbicara dalam bahasa pengguna sehari-hari. Untuk pembeli belanja online, istilah seperti TX_DISPATCH_HUB_03, BOOL_IN_TRANSIT, atau ETA_UNIX_EPOCH sangat membingungkan.",
     designRecommendation:
-      'Ganti label teknis dengan deskripsi fungsional: "DHCP" → "Pemberian Alamat IP Otomatis", "NAT" → "Berbagi Koneksi Internet", sertakan tooltip penjelasan untuk setiap pengaturan.',
+      'Ganti kode teknis dengan bahasa manusiawi yang familier, misalnya: "Paket sedang dalam perjalanan menuju Bandung", estimasi tiba "Besok, 4 Des (14:00–17:00 WIB)", dan riwayat pelacakan berurutan.',
   },
   // ── Heuristik #03 ──────────────────────────────────────────────
   {

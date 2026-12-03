@@ -198,76 +198,62 @@ export const ELEMENT_REASON_OPTIONS = {
     ],
   },
 
-  // ── H2_02: NetAdmin Console (MwNetworkSettings.vue) ────────────
+  // ── H2_02: KirimCepat Express (MwOrderTracker.vue) ─────────────
   H2_02: {
-    'jargon-settings-panel': [
+    'order-status-jargon-panel': [
       {
-        id: 'r_h2_02_panel_notoggle',
-        label: 'Sakelar (toggle) pada baris DHCP Server dan NAT Masquerading terkunci permanen.',
+        id: 'r_h2_02_st_locked',
+        label: 'Tombol "Segarkan Status" pada panel pengiriman dikunci sehingga tidak dapat diklik.',
       },
       {
-        id: 'r_h2_network_jargon',
-        label: 'Panel pengaturan penuh jargon teknis (DHCP, NAT, WPA3-EAP, TTL, MFP) tanpa penjelasan bahasa awam, membingungkan pengguna non-teknis.',
+        id: 'r_h2_order_system_jargon',
+        label: 'Panel status pengiriman menampilkan kode internal sistem & epoch Unix (STATE_ENUM, TX_DISPATCH_HUB_03, BOOL_IN_TRANSIT, ETA_UNIX_EPOCH) yang tidak dipahami pembeli awam.',
       },
       {
-        id: 'r_h2_02_panel_dark',
-        label: 'Panel konfigurasi menggunakan teks berwarna gelap di atas latar hitam sehingga tidak terbaca.',
-      },
-    ],
-    'uptime-badge': [
-      {
-        id: 'r_h2_02_up_hex',
-        label: 'Waktu nyala router pada badge ditampilkan sebagai kode heksadesimal alih-alih hari/jam/menit.',
-      },
-      {
-        id: 'r_h2_02_up_hidden',
-        label: 'Badge status uptime router disembunyikan dari bilah atas konsol.',
-      },
-      {
-        id: 'r_h2_02_up_red',
-        label: 'Badge menandai router sedang rusak dengan warna merah meskipun statusnya aktif.',
+        id: 'r_h2_02_st_empty',
+        label: 'Panel status pengiriman tampil kosong tanpa menampilkan informasi apa pun mengenai paket.',
       },
     ],
-    'ssid-row': [
+    'order-items-card': [
       {
-        id: 'r_h2_02_ssid_jargon',
-        label: 'Baris informasi Wi-Fi menyembunyikan label "Nama Jaringan Wi-Fi" dan hanya menulis "802.11ax BSSID".',
+        id: 'r_h2_02_itm_noname',
+        label: 'Kartu daftar barang tidak mencantumkan nama produk maupun harga pembelian.',
       },
       {
-        id: 'r_h2_02_ssid_noname',
-        label: 'Nama jaringan Wi-Fi aktif ("HomeNet_5G_AX") tidak ditampilkan pada kartu informasi.',
+        id: 'r_h2_02_itm_jargon',
+        label: 'Nama produk pada kartu pesanan diganti kode SKU biner yang tidak terbaca.',
       },
       {
-        id: 'r_h2_02_ssid_nostatus',
-        label: 'Kartu nama Wi-Fi tidak menjelaskan apakah jaringan sedang aktif terlihat perangkat sekitar.',
-      },
-    ],
-    'warning-note': [
-      {
-        id: 'r_h2_02_warn_hidden',
-        label: 'Kotak catatan peringatan tidak memiliki ikon informasi maupun warna pembeda.',
-      },
-      {
-        id: 'r_h2_02_warn_block',
-        label: 'Banner peringatan menutupi seluruh formulir sehingga pengaturan di atasnya tidak bisa diklik.',
-      },
-      {
-        id: 'r_h2_02_warn_empty',
-        label: 'Kotak peringatan tampil kosong tanpa teks pemberitahuan apa pun bagi pengguna.',
+        id: 'r_h2_02_itm_noqty',
+        label: 'Kartu barang pesanan menyembunyikan nomor pesanan (PKG-2041) dari pembeli.',
       },
     ],
-    'save-config-btn': [
+    'shipping-address-card': [
       {
-        id: 'r_h2_02_save_disabled',
-        label: 'Tombol "Simpan Konfigurasi" berwarna merah menyala dan tidak merespons klik.',
+        id: 'r_h2_02_addr_coords',
+        label: 'Alamat pengiriman hanya menampilkan koordinat GPS mentah alih-alih nama jalan dan kota.',
       },
       {
-        id: 'r_h2_02_save_jargon',
-        label: 'Label tombol menggunakan perintah teknis "COMMIT_NVRAM_FLUSH" alih-alih "Simpan Konfigurasi".',
+        id: 'r_h2_02_addr_hidden',
+        label: 'Kartu alamat tujuan tidak menampilkan rincian alamat lengkap maupun kode pos.',
       },
       {
-        id: 'r_h2_02_save_invisible',
-        label: 'Tombol simpan diposisikan tersembunyi di luar kotak konsol pengaturan.',
+        id: 'r_h2_02_addr_nolabel',
+        label: 'Kartu alamat pengiriman tidak memiliki judul keterangan "Alamat Pengiriman".',
+      },
+    ],
+    'courier-contact-btn': [
+      {
+        id: 'r_h2_02_cur_disabled',
+        label: 'Tombol "Hubungi Kurir" terkunci dan tidak memberi respons ketika diklik.',
+      },
+      {
+        id: 'r_h2_02_cur_jargon',
+        label: 'Label tombol menggunakan perintah teknis "INIT_VOIP_SOCKET" alih-alih "Hubungi Kurir".',
+      },
+      {
+        id: 'r_h2_02_cur_nolabel',
+        label: 'Tombol bantuan kurir hanya berupa ikon telepon kecil tanpa teks penjelasan.',
       },
     ],
   },
