@@ -6,7 +6,7 @@
  *        sedangkan tombol Simpan sebagai aksi utama justru di kanan dengan gaya abu-abu sekunder.
  */
 import { ref, watch } from "vue";
-import { Settings, Bell, Moon, Globe, Shield, User, Check, AlertTriangle } from "lucide-vue-next";
+import { Settings, Bell, Moon, Shield, User, Check, AlertTriangle } from "lucide-vue-next";
 import SimBrowserChrome from "@/components/simulations/SimBrowserChrome.vue";
 import { useSimulationFlag } from "@/composables/useSimulationFlag";
 
@@ -25,7 +25,6 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 
 const notifEnabled = ref(true);
 const darkMode = ref(false);
-const language = ref("Bahasa Indonesia");
 const savedToast = ref(false);
 const accountScheduledOff = ref(false);
 let saveTimer = null;
@@ -33,7 +32,6 @@ let saveTimer = null;
 function resetSimulation() {
   notifEnabled.value = true;
   darkMode.value = false;
-  language.value = "Bahasa Indonesia";
   savedToast.value = false;
   accountScheduledOff.value = false;
   if (saveTimer) clearTimeout(saveTimer);
@@ -106,13 +104,6 @@ function handleSave(event) {
           </p>
         </div>
       </div>
-
-      <span
-        v-if="savedToast && !isFlagMode"
-        class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700"
-      >
-        <Check class="h-3 w-3" /> Tersimpan
-      </span>
     </div>
 
     <div class="p-5 space-y-3">
@@ -193,23 +184,6 @@ function handleSave(event) {
             />
           </button>
         </div>
-
-        <div class="flex items-center justify-between gap-3 px-4 py-3">
-          <div class="flex items-center gap-2.5">
-            <Globe class="h-4 w-4 text-slate-400" />
-            <p class="text-xs font-semibold" :class="darkMode && !isFlagMode ? 'text-slate-100' : 'text-slate-800'">Bahasa</p>
-          </div>
-          <select
-            v-model="language"
-            :disabled="isFlagMode"
-            class="rounded-md border px-2 py-1 text-[11px] font-medium focus:outline-none"
-            :class="darkMode && !isFlagMode ? 'border-slate-700 bg-slate-900 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-700'"
-            @click.stop
-          >
-            <option>Bahasa Indonesia</option>
-            <option>English (US)</option>
-          </select>
-        </div>
       </div>
 
       <!-- Security section decoy -->
@@ -258,6 +232,14 @@ function handleSave(event) {
         >
           Simpan
         </button>
+      </div>
+
+      <div
+        v-if="savedToast && !isFlagMode"
+        class="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800"
+      >
+        <Check class="h-4 w-4 shrink-0 text-emerald-600" />
+        <span>Perubahan pengaturan akun berhasil disimpan.</span>
       </div>
     </div>
   </SimBrowserChrome>

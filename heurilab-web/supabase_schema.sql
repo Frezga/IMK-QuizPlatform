@@ -76,7 +76,7 @@ values
   ('H3_02', '#03', 'delete-album-btn', 'r_h3_no_undo_delete'),
   ('H4_01', '#04', 'inconsistent-action-labels', 'r_h4_different_labels'),
   ('H4_02', '#04', 'inconsistent-btn-pair', 'r_h4_btn_placement'),
-  ('H7_01', '#07', 'no-bulk-task-list', 'r_h7_no_bulk_task'),
+  ('H7_01', '#07', 'no-saved-address-form', 'r_h7_no_saved_address'),
   ('H7_02', '#07', 'no-preset-filter', 'r_h7_no_date_preset'),
   ('H8_01', '#08', 'badge-clutter-section', 'r_h8_badge_overload'),
   ('H8_02', '#08', 'promo-distraction-block', 'r_h8_login_clutter'),

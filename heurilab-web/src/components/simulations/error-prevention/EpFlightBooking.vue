@@ -105,10 +105,10 @@ function handleSearchFlights(event) {
 
     <div class="p-4 sm:p-6">
       <div class="rounded-xl border border-sky-200/80 bg-white p-4 shadow-xs sm:p-5">
-        <div class="grid gap-4 md:grid-cols-12">
+        <div class="space-y-3.5">
           <!-- Decoy 1: Rute Penerbangan -->
           <div
-            class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 transition-shadow md:col-span-5"
+            class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-shadow"
             :class="flagRingClass('route-swap-bar')"
             @click="isFlagMode && handleFlagClick('route-swap-bar', 'Pemilih Rute Asal & Tujuan Penerbangan', $event)"
           >
@@ -133,7 +133,7 @@ function handleSearchFlights(event) {
 
           <!-- CACAT DESAIN INTI (#05): Input tanggal membiarkan tanggal lampau & tanggal pulang lebih awal dari tanggal berangkat -->
           <div
-            class="grid grid-cols-2 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 transition-shadow md:col-span-7"
+            class="grid grid-cols-1 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 transition-shadow sm:grid-cols-2"
             :class="flagRingClass('date-picker-group')"
             @click="isFlagMode && handleFlagClick('date-picker-group', 'Pemilih Tanggal Berangkat & Pulang', $event)"
           >

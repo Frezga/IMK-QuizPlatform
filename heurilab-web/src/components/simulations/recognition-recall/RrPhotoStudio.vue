@@ -48,11 +48,19 @@ const PRESETS = [
   { code: 'P-04', filter: 'hue-rotate(90deg) saturate(140%)' },
 ]
 
+const ZOOM_SCALE_MAP = {
+  '50%': 0.6,
+  '100%': 0.92,
+  Fit: 1.08,
+}
+
 const canvasStyle = computed(() => {
   const presetFilter = PRESETS.find((p) => p.code === activePreset.value)?.filter || 'none'
   const baseFilter = presetFilter === 'none' ? '' : presetFilter
+  const scale = ZOOM_SCALE_MAP[zoomLevel.value] ?? 1
   return {
     filter: `${baseFilter} brightness(${lumVal.value}%) saturate(${chrVal.value}%)`.trim(),
+    transform: `scale(${scale})`,
   }
 })
 
@@ -132,18 +140,34 @@ function handleExport(event) {
       <div class="space-y-3 lg:col-span-7">
         <!-- Decoy 3: Canvas Preview Stage -->
         <div
-          class="flex min-h-[210px] flex-col items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 p-5 transition-shadow"
+          class="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 transition-shadow"
           :class="flagRingClass('canvas-preview-stage')"
           @click="isFlagMode && handleFlagClick('canvas-preview-stage', 'Area Kanvas Pratinjau Foto', $event)"
         >
-          <div
-            class="flex flex-col items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-600 p-6 text-center text-white shadow-lg transition-all"
-            :class="aspectRatio === '1:1' ? 'h-36 w-36' : 'h-32 w-56'"
-            :style="canvasStyle"
-          >
-            <ImageIcon class="h-7 w-7 opacity-90" />
-            <p class="mt-2 text-xs font-extrabold tracking-wide">FESTIVAL KAMPUS</p>
-            <p class="text-[10px] opacity-85">{{ aspectRatio }} · {{ zoomLevel }}</p>
+          <!-- Viewport Foto (checkerboard dark editor background) -->
+          <div class="flex h-56 sm:h-60 items-center justify-center overflow-hidden bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:12px_12px] p-3">
+            <!-- Foto Pratinjau Bersih (tanpa teks UI di tengah foto) -->
+            <div
+              class="relative overflow-hidden rounded-md bg-gradient-to-b from-amber-300 via-rose-500 to-indigo-700 shadow-xl transition-all duration-200"
+              :class="aspectRatio === '1:1' ? 'h-44 w-44' : 'h-40 w-72 sm:w-80 max-w-full'"
+              :style="canvasStyle"
+            >
+              <!-- Matahari & Siluet Bukit agar efek filter/brightness/saturate terlihat nyata -->
+              <div class="absolute right-7 top-6 h-10 w-10 rounded-full bg-amber-100/90 blur-[1px]" />
+              <div class="absolute -bottom-6 -left-6 h-24 w-48 rotate-6 rounded-t-[100%] bg-indigo-950/65" />
+              <div class="absolute -bottom-8 -right-4 h-28 w-56 -rotate-3 rounded-t-[100%] bg-zinc-950/80" />
+            </div>
+          </div>
+
+          <!-- Bar Info Kanvas di bagian bawah box kanvas (bukan di dalam foto) -->
+          <div class="flex items-center justify-between border-t border-zinc-800 bg-zinc-900/90 px-3.5 py-1.5 text-[11px] text-zinc-400">
+            <span class="flex items-center gap-1.5 font-semibold text-zinc-200">
+              <ImageIcon class="h-3.5 w-3.5 text-rose-400" />
+              FESTIVAL KAMPUS
+            </span>
+            <span class="font-mono text-xs font-bold text-zinc-200">
+              {{ aspectRatio }} · {{ zoomLevel }}
+            </span>
           </div>
         </div>
 

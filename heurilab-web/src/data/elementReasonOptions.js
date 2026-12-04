@@ -577,7 +577,7 @@ export const ELEMENT_REASON_OPTIONS = {
       },
       {
         id: 'r_h5_01_qty1_zero',
-        label: 'Mengklik tombol minus (-) saat jumlah 1 langsung menghapus Headphone dari keranjang tanpa peringatan.',
+        label: 'Mengklik tombol plus (+) justru mengurangi jumlah Headphone menjadi 0.',
       },
       {
         id: 'r_h5_01_qty1_nolabel',
@@ -591,7 +591,7 @@ export const ELEMENT_REASON_OPTIONS = {
       },
       {
         id: 'r_h5_01_qty2_zero',
-        label: 'Mengklik tombol minus (-) saat jumlah 1 langsung menghapus Mouse dari keranjang tanpa peringatan.',
+        label: 'Mengklik tombol plus (+) justru mengurangi jumlah Mouse menjadi 0.',
       },
       {
         id: 'r_h5_01_qty2_nolabel',
@@ -809,7 +809,7 @@ export const ELEMENT_REASON_OPTIONS = {
     'balance-card': [
       {
         id: 'r_h5_04_bal_hidden',
-        label: 'Kartu rekening utama menyembunyikan nominal saldo tersedia dari pengguna.',
+        label: 'Kartu rekening utama menampilkan nominal saldo dalam mata uang dolar AS (USD), bukan Rupiah.',
       },
       {
         id: 'r_h5_04_bal_noacc',
@@ -1053,7 +1053,7 @@ export const ELEMENT_REASON_OPTIONS = {
       },
       {
         id: 'r_h6_02_name_rules',
-        label: 'Kolom Nama Lengkap menolak huruf kapital tanpa menyertakan petunjuk aturan penulisan nama.',
+        label: 'Kolom Nama Lengkap menyembunyikan teks yang diketik menggunakan titik-titik kata sandi.',
       },
     ],
     'role-select-group': [
@@ -1322,48 +1322,62 @@ export const ELEMENT_REASON_OPTIONS = {
     ],
   },
 
-  // ── H7_01: SprintDesk (FeTaskManager.vue) ──────────────────────
+  // ── H7_01: SantapKilat Checkout (FeDeliveryCheckout.vue) ────────
   H7_01: {
-    'no-bulk-task-list': [
+    'no-saved-address-form': [
       {
-        id: 'r_h7_01_lst_noprio',
-        label: 'Setiap baris task tidak menampilkan label prioritas (High, Medium, Low) untuk membedakan urgensinya.',
+        id: 'r_h7_01_addr_nolabel',
+        label: 'Setiap kolom pada formulir alamat pengiriman tidak memiliki label judul maupun placeholder petunjuk.',
       },
       {
-        id: 'r_h7_no_bulk_task',
-        label: 'Daftar task tidak menyediakan checkbox multi-select atau tombol bulk action, memaksa pengguna mahir mengubah status setiap task satu per satu secara berulang.',
+        id: 'r_h7_no_saved_address',
+        label: 'Formulir alamat tidak menyediakan pilihan "Alamat Tersimpan" (Kost/Rumah/Kampus) maupun tombol "Gunakan Alamat Terakhir", memaksa pengguna berulang mengetik ulang alamat lengkap secara manual setiap kali memesan.',
       },
       {
-        id: 'r_h7_01_lst_noexpand',
-        label: 'Baris task tidak dapat diklik untuk membuka detail assignee dan status task.',
-      },
-    ],
-    'sprint-header-bar': [
-      {
-        id: 'r_h7_01_spr_nocount',
-        label: 'Header sprint tidak menampilkan jumlah task yang sudah selesai maupun total task aktif.',
-      },
-      {
-        id: 'r_h7_01_spr_nobtn',
-        label: 'Header sprint tidak menyediakan tombol "+ Sprint Baru" maupun informasi rentang tanggal sprint.',
-      },
-      {
-        id: 'r_h7_01_spr_locked',
-        label: 'Tombol "+ Sprint Baru" tidak merespons ketika ditekan di mode interaksi.',
+        id: 'r_h7_01_addr_locked',
+        label: 'Kolom alamat lengkap dikunci secara permanen sehingga pengguna tidak dapat mengetik alamat pengiriman.',
       },
     ],
-    'team-pill': [
+    'repeat-user-badge': [
       {
-        id: 'r_h7_01_tm_empty',
-        label: 'Badge info anggota tim di kanan atas kosong tanpa keterangan jumlah anggota.',
+        id: 'r_h7_01_bdg_nocount',
+        label: 'Lencana status pelanggan di pojok kanan atas kosong tanpa keterangan jumlah pesanan yang pernah diselesaikan.',
       },
       {
-        id: 'r_h7_01_tm_bulk',
-        label: 'Badge info anggota tim memblokir daftar tugas dan menghapus tombol centang task.',
+        id: 'r_h7_01_bdg_block',
+        label: 'Lencana "Pelanggan Setia" menutupi tombol tutup dan menghalangi formulir alamat pengiriman.',
       },
       {
-        id: 'r_h7_01_tm_contrast',
-        label: 'Teks pada badge anggota tim berwarna putih polos di atas latar putih.',
+        id: 'r_h7_01_bdg_contrast',
+        label: 'Teks pada lencana status pelanggan berwarna putih polos di atas latar putih.',
+      },
+    ],
+    'order-summary-card': [
+      {
+        id: 'r_h7_01_ord_noprice',
+        label: 'Kartu ringkasan pesanan tidak menampilkan harga per porsi maupun total pembayaran termasuk ongkos kirim.',
+      },
+      {
+        id: 'r_h7_01_ord_fixedqty',
+        label: 'Pengatur jumlah porsi (- / +) terkunci pada angka 1 dan tidak dapat ditambah atau dikurangi.',
+      },
+      {
+        id: 'r_h7_01_ord_nospice',
+        label: 'Dropdown pilihan level pedas dihilangkan dari ringkasan menu makanan.',
+      },
+    ],
+    'payment-method-bar': [
+      {
+        id: 'r_h7_01_pay_hidden',
+        label: 'Pemilih metode pembayaran disembunyikan sampai seluruh formulir alamat selesai diketik.',
+      },
+      {
+        id: 'r_h7_01_pay_single',
+        label: 'Pengguna hanya dipaksa membayar menggunakan tunai (COD) tanpa opsi QRIS atau E-Wallet.',
+      },
+      {
+        id: 'r_h7_01_pay_nobtn',
+        label: 'Bagian bawah halaman checkout tidak memiliki tombol "Pesan Sekarang" untuk melanjutkan transaksi.',
       },
     ],
   },

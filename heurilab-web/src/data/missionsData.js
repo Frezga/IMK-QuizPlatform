@@ -437,7 +437,7 @@ export const INTERACTIVE_MISSIONS = [
       {
         id: "r_h5_green_card",
         label:
-          "Kartu rekening utama menyembunyikan nominal saldo tersedia dari pengguna.",
+          "Kartu rekening utama menampilkan nominal saldo dalam mata uang dolar AS (USD), bukan Rupiah.",
       },
       {
         id: "r_h5_three_recipients",
@@ -954,35 +954,35 @@ export const INTERACTIVE_MISSIONS = [
     heuristicNumber: "07",
     heuristicTitle: "Flexibility and Efficiency of Use",
     quizType: "interactive",
-    componentKey: "FeTaskManager",
-    title: "Backlog Task SprintDesk",
+    componentKey: "FeDeliveryCheckout",
+    title: "Checkout Pesan Antar SantapKilat",
     instruction:
-      "Gunakan SprintDesk untuk mengelola backlog: buka detail beberapa task dengan mengklik panah, tandai satu per satu sebagai selesai, dan bayangkan Kamu harus mengelola 50 task setiap hari. Tandai elemen yang menghambat efisiensi.",
+      "Bayangkan Kamu pelanggan setia SantapKilat yang sudah 18 kali memesan makanan di kost, rumah, atau kampus. Coba atur pesanan, isi alamat pengiriman, dan pilih pembayaran, lalu tandai elemen yang menghambat efisiensi.",
     reasonOptions: [
       {
-        id: "r_h7_no_bulk_task",
+        id: "r_h7_no_saved_address",
         label:
-          "Daftar task tidak menyediakan checkbox multi-select atau tombol bulk action, memaksa pengguna mahir mengubah status setiap task satu per satu secara berulang.",
+          'Formulir alamat tidak menyediakan pilihan "Alamat Tersimpan" (Kost/Rumah/Kampus) maupun tombol "Gunakan Alamat Terakhir", memaksa pengguna berulang mengetik ulang alamat lengkap secara manual setiap kali memesan.',
       },
       {
         id: "r_h7_no_drag_drop",
         label:
-          "Setiap task tidak menampilkan label prioritas (High, Medium, Low) sehingga sulit dibedakan urgensinya.",
+          "Kartu ringkasan menu tidak memiliki tombol pengatur jumlah porsi maupun pilihan level pedas.",
       },
       {
         id: "r_h7_sprint_name",
         label:
-          "Informasi jumlah task yang sudah selesai disembunyikan dari header sprint.",
+          "Pemilih metode pembayaran disembunyikan sampai seluruh formulir alamat selesai diketik.",
       },
     ],
     wrongElementHint:
-      "Perhatikan area daftar task dan bayangkan mengelola puluhan item — apa yang dibutuhkan pengguna berpengalaman yang tidak tersedia di sana?",
+      "Perhatikan bagian yang memaksa pelanggan tetap (18 pesanan) mengetik ulang data panjang yang sama secara berulang setiap transaksi.",
     wrongReasonHint:
-      "Daftar task sudah tepat. Fokus pada ketiadaan mekanisme pemrosesan massal yang membuat pengguna mahir harus mengulang aksi yang sama berkali-kali.",
+      "Formulir alamat sudah tepat. Fokus pada absennya akselerator seperti alamat tersimpan atau isi otomatis dari pesanan terakhir.",
     violatedTheory:
-      "Flexibility and Efficiency of Use (#07) mendorong tersedianya akselerator untuk pengguna mahir. Ketiadaan bulk action memaksa pengguna melakukan kerja repetitif yang bisa diotomasi.",
+      "Flexibility and Efficiency of Use (#07) mendorong adanya jalan pintas (accelerators) bagi pengguna berulang agar tidak perlu mengulang input data rutin secara manual setiap saat.",
     designRecommendation:
-      'Tambahkan checkbox per baris, tombol "Pilih Semua", dan dropdown "Aksi Massal" (Tandai Selesai, Ubah Prioritas, Hapus). Sertakan pintasan keyboard seperti Spacebar untuk toggle status task yang sedang difokus.',
+      'Sediakan daftar "Alamat Tersimpan" (mis. Kost, Rumah, Kampus) dan opsi "Gunakan Alamat Terakhir" satu klik, sambil tetap mempertahankan input manual bagi pengguna baru.',
   },
   {
     missionCode: "H7_02",

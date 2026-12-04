@@ -41,12 +41,6 @@ function resetSimulation() {
   supportCopied.value = false
 }
 watch(() => props.resetTrigger, resetSimulation)
-watch(() => props.isFlagMode, (flag) => {
-  if (flag) {
-    activeCourseId.value = null
-    show404.value = true
-  }
-})
 
 function handleCourseClick(id, event) {
   if (props.isFlagMode) {

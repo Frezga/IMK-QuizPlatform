@@ -52,7 +52,7 @@ import UcPhotoGallery from "@/components/simulations/user-control/UcPhotoGallery
 import CsDashboard from "@/components/simulations/consistency/CsDashboard.vue";
 import CsAppSettings from "@/components/simulations/consistency/CsAppSettings.vue";
 // H7 — Flexibility and Efficiency of Use
-import FeTaskManager from "@/components/simulations/flexibility/FeTaskManager.vue";
+import FeDeliveryCheckout from "@/components/simulations/flexibility/FeDeliveryCheckout.vue";
 import FeReportSearch from "@/components/simulations/flexibility/FeReportSearch.vue";
 // H8 — Aesthetic and Minimalist Design
 import AmPortfolio from "@/components/simulations/aesthetic/AmPortfolio.vue";
@@ -172,7 +172,7 @@ const simulationComponents = {
   UcPhotoGallery,
   CsDashboard,
   CsAppSettings,
-  FeTaskManager,
+  FeDeliveryCheckout,
   FeReportSearch,
   AmPortfolio,
   AmLoginPage,
