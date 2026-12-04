@@ -9,6 +9,9 @@ dist-ssr/
 .env.*.local
 !.env.example
 
+# Database Schema (Local / Private SQL)
+supabase_schema.sql
+
 # Logs & Editor Files
 *.log
 .DS_Store

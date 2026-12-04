@@ -3,6 +3,7 @@ import HomeView from '@/views/HomeView.vue'
 import MateriView from '@/views/MateriView.vue'
 import ArenaView from '@/views/ArenaView.vue'
 import LeaderboardView from '@/views/LeaderboardView.vue'
+import ResearchExportView from '@/views/ResearchExportView.vue'
 
 const routes = [
   {
@@ -28,6 +29,12 @@ const routes = [
     name: 'leaderboard',
     component: LeaderboardView,
     meta: { title: 'Progres & Leaderboard — HeuriLab' },
+  },
+  {
+    path: '/research-data',
+    name: 'research-data',
+    component: ResearchExportView,
+    meta: { title: 'Data Penelitian & Export CSV — HeuriLab' },
   },
   {
     path: '/:pathMatch(.*)*',

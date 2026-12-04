@@ -11,12 +11,14 @@ const USER_ID_STORAGE_KEY = "heurilab_user_id";
 const SESSION_TOKEN_STORAGE_KEY = "heurilab_session_token";
 const FALLBACK_USERS_KEY = "heurilab_fallback_users";
 const FALLBACK_LOGS_KEY = "heurilab_fallback_logs";
+const FALLBACK_SURVEYS_KEY = "heurilab_fallback_surveys";
 
 // State singleton reaktif global agar konsisten di Navbar, HomeView, ArenaView, & LeaderboardView
 const currentUser = ref(null);
 const missionLogs = ref([]);
 const isLoadingSession = ref(true);
 const showGuestLoginModal = ref(false);
+const hasSubmittedSurvey = ref(false);
 const isFallbackMode = ref(!isSupabaseConfigured);
 const sessionInitialized = ref(false);
 const sessionNotice = ref("");
@@ -484,6 +486,7 @@ export function useGameSession() {
     localStorage.removeItem(SESSION_TOKEN_STORAGE_KEY);
     currentUser.value = null;
     missionLogs.value = [];
+    hasSubmittedSurvey.value = false;
     showGuestLoginModal.value = true;
   }
 
@@ -991,6 +994,92 @@ export function useGameSession() {
       });
   }
 
+  function clampLikert(val) {
+    const num = Math.round(Number(val));
+    if (!Number.isFinite(num)) return 3;
+    return Math.min(5, Math.max(1, num));
+  }
+
+  async function checkUserSurveyStatus() {
+    const activeUserId = currentUser.value?.id || "guest";
+    const localSurveys = readLocalJson(FALLBACK_SURVEYS_KEY, []);
+    const foundLocal = localSurveys.some(
+      (s) => String(s.user_id || "guest") === String(activeUserId),
+    );
+    if (foundLocal) {
+      hasSubmittedSurvey.value = true;
+      return true;
+    }
+
+    if (currentUser.value?.id && supabase && !isFallbackMode.value) {
+      try {
+        const { data, error } = await supabase
+          .from("survey_responses")
+          .select("id")
+          .eq("user_id", currentUser.value.id)
+          .limit(1);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          hasSubmittedSurvey.value = true;
+          return true;
+        }
+      } catch {
+        // Biarkan tetap false jika pengecekan gagal
+      }
+    }
+
+    hasSubmittedSurvey.value = false;
+    return false;
+  }
+
+  async function submitSurvey(payload = {}) {
+    const cleanRow = {
+      user_id: currentUser.value?.id || null,
+      q1_ease_ui: clampLikert(payload.q1_ease_ui),
+      q2_ease_flagging: clampLikert(payload.q2_ease_flagging),
+      q3_utility_learning: clampLikert(payload.q3_utility_learning),
+      q4_utility_h5_h6: clampLikert(payload.q4_utility_h5_h6),
+      q5_gamification_motivation: clampLikert(
+        payload.q5_gamification_motivation,
+      ),
+      q6_intention_recommend: clampLikert(payload.q6_intention_recommend),
+      feedback_note: String(payload.feedback_note || "")
+        .trim()
+        .slice(0, 200),
+      extra_data:
+        payload.extra_data && typeof payload.extra_data === "object"
+          ? payload.extra_data
+          : {},
+    };
+
+    let savedToSupabase = false;
+    if (supabase && !isFallbackMode.value) {
+      try {
+        const { error } = await supabase
+          .from("survey_responses")
+          .insert(cleanRow);
+        if (!error) {
+          savedToSupabase = true;
+        } else if (shouldFallbackFromSupabaseError(error)) {
+          isFallbackMode.value = true;
+        }
+      } catch {
+        isFallbackMode.value = true;
+      }
+    }
+
+    const localSurveys = readLocalJson(FALLBACK_SURVEYS_KEY, []);
+    localSurveys.unshift({
+      id: generateLocalUuid(),
+      ...cleanRow,
+      user_id: cleanRow.user_id || "guest",
+      created_at: new Date().toISOString(),
+    });
+    writeLocalJson(FALLBACK_SURVEYS_KEY, localSurveys);
+    hasSubmittedSurvey.value = true;
+
+    return { ok: true, savedToSupabase };
+  }
+
   function openGuestModal() {
     showGuestLoginModal.value = true;
   }
@@ -1006,6 +1095,7 @@ export function useGameSession() {
     showGuestLoginModal,
     isFallbackMode,
     sessionNotice,
+    hasSubmittedSurvey,
     completedHeuristicCodes,
     completedCount,
     heuristicMasteryMap,
@@ -1034,6 +1124,8 @@ export function useGameSession() {
     loginWithPin,
     logoutSession,
     submitMissionCompletion,
+    checkUserSurveyStatus,
+    submitSurvey,
     fetchClassLeaderboard,
     openGuestModal,
     closeGuestModal,
