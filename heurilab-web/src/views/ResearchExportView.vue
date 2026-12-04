@@ -18,11 +18,11 @@ import {
 import { supabase } from '@/lib/supabase'
 import { HEURISTICS_DATA, MISSIONS_DATA } from '@/data/missionsData'
 
-const RESEARCH_PIN = String(import.meta.env.VITE_RESEARCH_PIN || '123456')
-
 const pinInput = ref('')
 const pinError = ref('')
 const isUnlocked = ref(false)
+const isVerifyingPin = ref(false)
+const verifiedPin = ref('')
 const isLoading = ref(false)
 const loadError = ref('')
 const dataSourceLabel = ref('Supabase')
@@ -105,13 +105,42 @@ function readLocalFallback(key) {
 }
 
 async function handleUnlock() {
-  if (pinInput.value.trim() !== RESEARCH_PIN) {
-    pinError.value = 'PIN peneliti tidak sesuai.'
+  const entered = pinInput.value.trim()
+  if (!entered) {
+    pinError.value = 'Masukkan PIN peneliti terlebih dahulu.'
     return
   }
+
+  if (!supabase) {
+    pinError.value = 'Verifikasi PIN memerlukan koneksi Supabase aktif.'
+    return
+  }
+
+  isVerifyingPin.value = true
   pinError.value = ''
-  isUnlocked.value = true
-  await fetchResearchData()
+
+  try {
+    const { data, error } = await supabase.rpc('verify_research_pin', {
+      p_pin: entered,
+    })
+
+    if (error) {
+      throw error
+    }
+
+    if (data !== true) {
+      pinError.value = 'PIN peneliti tidak sesuai.'
+      return
+    }
+
+    verifiedPin.value = entered
+    isUnlocked.value = true
+    await fetchResearchData()
+  } catch (err) {
+    pinError.value = `Gagal memverifikasi PIN: ${err?.message || 'Coba lagi.'}`
+  } finally {
+    isVerifyingPin.value = false
+  }
 }
 
 async function fetchResearchData() {
@@ -345,7 +374,11 @@ const overallTamMean = computed(() => {
 
 function escapeCsvCell(val) {
   if (val === null || val === undefined) return ''
-  const str = String(val)
+  let str = String(val)
+  // Cegah Excel / CSV formula injection
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`
+  }
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`
   }
@@ -555,6 +588,7 @@ async function handleAddHeuristicLog() {
   isSavingLog.value = true
   try {
     const { error } = await supabase.rpc('researcher_upsert_mission_log', {
+      p_research_pin: verifiedPin.value,
       p_log_id: null,
       p_user_id: newLogUserId.value,
       p_heuristic_code: newLogMissionCode.value,
@@ -580,6 +614,7 @@ async function handleSaveEditedLog(logId) {
   isSavingLog.value = true
   try {
     const { error } = await supabase.rpc('researcher_upsert_mission_log', {
+      p_research_pin: verifiedPin.value,
       p_log_id: logId,
       p_user_id: null,
       p_heuristic_code: editLogForm.value.heuristic_code,
@@ -623,17 +658,18 @@ async function handleSaveEditedLog(logId) {
               v-model="pinInput"
               type="password"
               inputmode="numeric"
-              placeholder="Masukkan PIN (default: 123456)"
+              placeholder="Masukkan PIN Peneliti"
               class="mt-1.5 w-full rounded-xl border-2 border-[#1E1B2E] bg-[#FFFDF8] px-3.5 py-2.5 text-sm font-bold tracking-widest text-[#1E1B2E] focus:border-[#7C5CFF] focus:outline-none"
             />
           </div>
           <p v-if="pinError" class="text-xs font-bold text-rose-600">{{ pinError }}</p>
           <button
             type="submit"
-            class="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#7C5CFF] py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5"
+            :disabled="isVerifyingPin"
+            class="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1E1B2E] bg-[#7C5CFF] py-2.5 text-xs font-extrabold text-white shadow-[3px_3px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 disabled:opacity-60"
           >
             <ShieldCheck class="h-4 w-4" />
-            <span>Buka Dashboard Penelitian</span>
+            <span>{{ isVerifyingPin ? 'Memverifikasi PIN...' : 'Buka Dashboard Penelitian' }}</span>
           </button>
         </form>
       </div>
