@@ -5,6 +5,7 @@ import { Motion, MotionConfig } from "motion-v";
 import Navbar from "@/components/common/Navbar.vue";
 import GuestLoginModal from "@/components/common/GuestLoginModal.vue";
 import BadgeToast from "@/components/common/BadgeToast.vue";
+import SurveyFloatingWidget from "@/components/common/SurveyFloatingWidget.vue";
 import { useGameSession } from "@/composables/useGameSession";
 import { useSoundEffects } from "@/composables/useSoundEffects";
 
@@ -58,6 +59,7 @@ onUnmounted(() => {
       </main>
       <GuestLoginModal v-if="route.name !== 'research-data'" />
       <BadgeToast />
+      <SurveyFloatingWidget />
     </div>
   </MotionConfig>
 </template>

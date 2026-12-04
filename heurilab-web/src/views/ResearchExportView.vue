@@ -105,7 +105,7 @@ async function fetchResearchData() {
           .order('created_at', { ascending: false }),
         supabase
           .from('mission_logs')
-          .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, extra_data, created_at')
+          .select('id, user_id, heuristic_code, is_correct, attempts, time_spent_seconds, created_at')
           .order('created_at', { ascending: false }),
         supabase
           .from('survey_responses')
@@ -122,9 +122,15 @@ async function fetchResearchData() {
       rawSurveys.value = Array.isArray(surveysRes.data) ? surveysRes.data : []
       dataSourceLabel.value = 'Supabase Live'
 
-      if (surveysRes.error) {
-        loadError.value =
-          'Catatan: Tabel survey_responses belum tersedia di Supabase. Jalankan supabase_schema.sql terbaru di SQL Editor.'
+      if (logsRes.error || surveysRes.error) {
+        const notes = []
+        if (logsRes.error) {
+          notes.push(`mission_logs: ${logsRes.error.message}`)
+        }
+        if (surveysRes.error) {
+          notes.push('Tabel survey_responses belum tersedia di Supabase — jalankan supabase_schema.sql terbaru di SQL Editor.')
+        }
+        loadError.value = `Catatan: ${notes.join(' | ')}`
       }
       return
     }
