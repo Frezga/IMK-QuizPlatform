@@ -59,10 +59,6 @@ const TAM_QUESTIONS = [
     key: 'q5_gamification_motivation',
     text: 'Elemen XP, nyawa, badges, dan leaderboard memotivasi saya menyelesaikan seluruh tantangan.',
   },
-  {
-    key: 'q6_intention_recommend',
-    text: 'Saya merekomendasikan HeuriLab sebagai media belajar untuk mata kuliah Interaksi Manusia dan Komputer.',
-  },
 ]
 
 const surveyAnswers = ref({
@@ -71,7 +67,6 @@ const surveyAnswers = ref({
   q3_utility_learning: null,
   q4_utility_h5_h6: null,
   q5_gamification_motivation: null,
-  q6_intention_recommend: null,
 })
 const feedbackNote = ref('')
 const isSubmittingSurvey = ref(false)
@@ -381,7 +376,7 @@ onUnmounted(() => {
                   <span>Kuesioner Evaluasi Singkat (30 Detik)</span>
                 </p>
                 <span class="rounded-full bg-[#EAE6FD] px-2.5 py-0.5 text-[11px] font-bold text-[#5B3EE8] tabular-nums">
-                  {{ answeredSurveyCount }}/6 terisi
+                  {{ answeredSurveyCount }}/5 terisi
                 </span>
               </div>
               <p class="mt-1 text-[11px] text-[#656178]">

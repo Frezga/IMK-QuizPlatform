@@ -40,7 +40,6 @@ const manualScores = ref({
   q3_utility_learning: 4,
   q4_utility_h5_h6: 4,
   q5_gamification_motivation: 4,
-  q6_intention_recommend: 4,
 })
 const manualFeedback = ref('')
 const isSavingManual = ref(false)
@@ -52,7 +51,6 @@ const TAM_META = [
   { key: 'q3_utility_learning', code: 'Q3', label: 'Pemahaman 10 Heuristik vs Slide' },
   { key: 'q4_utility_h5_h6', code: 'Q4', label: 'Pemahaman Dampak H05 & H06' },
   { key: 'q5_gamification_motivation', code: 'Q5', label: 'Motivasi Elemen Gamifikasi' },
-  { key: 'q6_intention_recommend', code: 'Q6', label: 'Niat Merekomendasikan HeuriLab' },
 ]
 
 function normalizeHeuristicNumber(missionCode) {
@@ -111,7 +109,7 @@ async function fetchResearchData() {
           .order('created_at', { ascending: false }),
         supabase
           .from('survey_responses')
-          .select('id, user_id, q1_ease_ui, q2_ease_flagging, q3_utility_learning, q4_utility_h5_h6, q5_gamification_motivation, q6_intention_recommend, feedback_note, extra_data, created_at')
+          .select('id, user_id, q1_ease_ui, q2_ease_flagging, q3_utility_learning, q4_utility_h5_h6, q5_gamification_motivation, feedback_note, extra_data, created_at')
           .order('created_at', { ascending: false }),
       ])
 
@@ -196,9 +194,8 @@ const respondentRows = computed(() => {
             Number(survey.q2_ease_flagging || 0) +
             Number(survey.q3_utility_learning || 0) +
             Number(survey.q4_utility_h5_h6 || 0) +
-            Number(survey.q5_gamification_motivation || 0) +
-            Number(survey.q6_intention_recommend || 0)) /
-            6) *
+            Number(survey.q5_gamification_motivation || 0)) /
+            5) *
             100
         ) / 100
       : ''
@@ -217,7 +214,6 @@ const respondentRows = computed(() => {
       q3_utility_learning: survey ? Number(survey.q3_utility_learning ?? 3) : '',
       q4_utility_h5_h6: survey ? Number(survey.q4_utility_h5_h6 ?? 3) : '',
       q5_gamification_motivation: survey ? Number(survey.q5_gamification_motivation ?? 3) : '',
-      q6_intention_recommend: survey ? Number(survey.q6_intention_recommend ?? 3) : '',
       rata_rata_tam: tamMean,
       feedback_note: survey ? String(survey.feedback_note || '') : '',
       sumber_data: survey?.extra_data?.source || 'aplikasi',
@@ -237,9 +233,8 @@ const respondentRows = computed(() => {
           Number(s?.q2_ease_flagging ?? 3) +
           Number(s?.q3_utility_learning ?? 3) +
           Number(s?.q4_utility_h5_h6 ?? 3) +
-          Number(s?.q5_gamification_motivation ?? 3) +
-          Number(s?.q6_intention_recommend ?? 3)) /
-          6) *
+          Number(s?.q5_gamification_motivation ?? 3)) /
+          5) *
           100
       ) / 100
 
@@ -257,7 +252,6 @@ const respondentRows = computed(() => {
       q3_utility_learning: Number(s?.q3_utility_learning ?? 3),
       q4_utility_h5_h6: Number(s?.q4_utility_h5_h6 ?? 3),
       q5_gamification_motivation: Number(s?.q5_gamification_motivation ?? 3),
-      q6_intention_recommend: Number(s?.q6_intention_recommend ?? 3),
       rata_rata_tam: tamMean,
       feedback_note: String(s?.feedback_note || ''),
       sumber_data: String(s?.extra_data?.source || 'manual_supabase'),
@@ -366,7 +360,6 @@ function downloadRespondentCsv() {
     'q3_utility_learning',
     'q4_utility_h5_h6',
     'q5_gamification_motivation',
-    'q6_intention_recommend',
     'rata_rata_tam',
     'feedback_note',
     'sumber_data',
@@ -469,7 +462,6 @@ async function handleSaveManualEntry() {
       q3_utility_learning: Number(manualScores.value.q3_utility_learning || 3),
       q4_utility_h5_h6: Number(manualScores.value.q4_utility_h5_h6 || 3),
       q5_gamification_motivation: Number(manualScores.value.q5_gamification_motivation || 3),
-      q6_intention_recommend: Number(manualScores.value.q6_intention_recommend || 3),
       feedback_note: manualFeedback.value.trim().slice(0, 200),
       extra_data: {
         source: 'manual_researcher',
@@ -658,9 +650,9 @@ async function handleSaveManualEntry() {
           </div>
         </div>
 
-        <!-- Rata-rata Skor TAM Q1-Q6 -->
+        <!-- Rata-rata Skor TAM Q1-Q5 -->
         <div class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#1E1B2E] lg:col-span-5">
-          <h2 class="text-sm font-extrabold text-[#1E1B2E]">Rata-Rata Skor Persepsi TAM (Q1–Q6)</h2>
+          <h2 class="text-sm font-extrabold text-[#1E1B2E]">Rata-Rata Skor Persepsi TAM (Q1–Q5)</h2>
           <p class="mt-0.5 text-[11px] text-[#656178]">Skala Likert 1 (STS) – 5 (SS) dari {{ rawSurveys.length }} respon</p>
 
           <div class="mt-4 space-y-3">
@@ -769,7 +761,7 @@ async function handleSaveManualEntry() {
             </div>
           </div>
 
-          <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <div v-for="item in TAM_META" :key="item.key" class="rounded-xl border border-[#EDE3D2] bg-[#FFFDF8] p-2.5">
               <label class="block text-[11px] font-bold text-[#1E1B2E]">{{ item.code }} (1–5)</label>
               <select

@@ -1041,7 +1041,6 @@ export function useGameSession() {
       q5_gamification_motivation: clampLikert(
         payload.q5_gamification_motivation,
       ),
-      q6_intention_recommend: clampLikert(payload.q6_intention_recommend),
       feedback_note: String(payload.feedback_note || "")
         .trim()
         .slice(0, 200),

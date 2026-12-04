@@ -56,7 +56,7 @@ onUnmounted(() => {
           </Motion>
         </RouterView>
       </main>
-      <GuestLoginModal />
+      <GuestLoginModal v-if="route.name !== 'research-data'" />
       <BadgeToast />
     </div>
   </MotionConfig>
