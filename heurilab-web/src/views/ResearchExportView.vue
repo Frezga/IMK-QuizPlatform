@@ -7,10 +7,13 @@ import {
   Database,
   Download,
   Lock,
+  Pencil,
   Plus,
   RefreshCw,
+  Save,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-vue-next'
 import { supabase } from '@/lib/supabase'
 import { HEURISTICS_DATA, MISSIONS_DATA } from '@/data/missionsData'
@@ -44,6 +47,25 @@ const manualScores = ref({
 const manualFeedback = ref('')
 const isSavingManual = ref(false)
 const manualNotice = ref('')
+
+// Kelola Tambah / Edit Log Performa Per Heuristik (H01-H10)
+const showLogManager = ref(false)
+const logFilterHeuristic = ref('ALL')
+const newLogUserId = ref('')
+const newLogMissionCode = ref('H1_01')
+const newLogAttempts = ref(1)
+const newLogSeconds = ref(25)
+const newLogIsCorrect = ref(true)
+const isSavingLog = ref(false)
+const logNotice = ref('')
+
+const editingLogId = ref(null)
+const editLogForm = ref({
+  heuristic_code: 'H1_01',
+  attempts: 1,
+  time_spent_seconds: 25,
+  is_correct: true,
+})
 
 const TAM_META = [
   { key: 'q1_ease_ui', code: 'Q1', label: 'Kemudahan Antarmuka Simulasi' },
@@ -488,6 +510,95 @@ async function handleSaveManualEntry() {
     isSavingManual.value = false
   }
 }
+
+const filteredEditableLogs = computed(() => {
+  const list = rawLogs.value.map((log) => {
+    const uid = String(log?.user_id || '')
+    const user = userMap.value.get(uid)
+    const hCode = normalizeHeuristicNumber(log?.heuristic_code)
+    return {
+      ...log,
+      hCode,
+      userName: String(user?.name || (uid ? `Responden (${uid.slice(0, 6)})` : 'Responden')),
+    }
+  })
+  if (logFilterHeuristic.value === 'ALL') return list.slice(0, 40)
+  return list.filter((l) => l.hCode === logFilterHeuristic.value).slice(0, 40)
+})
+
+function startEditLog(log) {
+  editingLogId.value = log.id
+  editLogForm.value = {
+    heuristic_code: String(log.heuristic_code || 'H1_01'),
+    attempts: Math.max(1, Number(log.attempts || 1)),
+    time_spent_seconds: Math.max(0, Number(log.time_spent_seconds || 0)),
+    is_correct: Boolean(log.is_correct),
+  }
+  logNotice.value = ''
+}
+
+function cancelEditLog() {
+  editingLogId.value = null
+}
+
+async function handleAddHeuristicLog() {
+  logNotice.value = ''
+  if (!supabase) {
+    logNotice.value = 'Supabase belum terkonfigurasi.'
+    return
+  }
+  if (!newLogUserId.value) {
+    logNotice.value = 'Pilih responden terlebih dahulu.'
+    return
+  }
+
+  isSavingLog.value = true
+  try {
+    const { error } = await supabase.rpc('researcher_upsert_mission_log', {
+      p_log_id: null,
+      p_user_id: newLogUserId.value,
+      p_heuristic_code: newLogMissionCode.value,
+      p_is_correct: Boolean(newLogIsCorrect.value),
+      p_attempts: Math.max(1, Number(newLogAttempts.value || 1)),
+      p_time_spent_seconds: Math.max(0, Number(newLogSeconds.value || 0)),
+    })
+
+    if (error) {
+      logNotice.value = `Gagal menambah log: ${error.message}`
+      return
+    }
+    logNotice.value = 'Log performa heuristik berhasil ditambahkan!'
+    await fetchResearchData()
+  } finally {
+    isSavingLog.value = false
+  }
+}
+
+async function handleSaveEditedLog(logId) {
+  logNotice.value = ''
+  if (!supabase) return
+  isSavingLog.value = true
+  try {
+    const { error } = await supabase.rpc('researcher_upsert_mission_log', {
+      p_log_id: logId,
+      p_user_id: null,
+      p_heuristic_code: editLogForm.value.heuristic_code,
+      p_is_correct: Boolean(editLogForm.value.is_correct),
+      p_attempts: Math.max(1, Number(editLogForm.value.attempts || 1)),
+      p_time_spent_seconds: Math.max(0, Number(editLogForm.value.time_spent_seconds || 0)),
+    })
+
+    if (error) {
+      logNotice.value = `Gagal memperbarui log: ${error.message}`
+      return
+    }
+    editingLogId.value = null
+    logNotice.value = 'Log performa berhasil diperbarui!'
+    await fetchResearchData()
+  } finally {
+    isSavingLog.value = false
+  }
+}
 </script>
 
 <template>
@@ -800,6 +911,209 @@ async function handleSaveManualEntry() {
             >
               {{ isSavingManual ? 'Menyimpan...' : 'Simpan Data Manual' }}
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Tambah & Edit Data Log Performa Per Heuristik (H01-H10) -->
+      <div class="rounded-3xl border-2 border-[#1E1B2E] bg-white p-5 shadow-[5px_5px_0_#1E1B2E]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-[#1E1B2E]">Kelola &amp; Edit Data Rekap Per Heuristik (H01–H10)</h2>
+            <p class="text-[11px] text-[#656178]">
+              Tambah atau edit log pengerjaan soal (`mission_logs`) per responden — tabel rekap H01–H10 dan CSV otomatis ikut ter-update.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#EAE6FD] px-4 py-1.5 text-xs font-extrabold text-[#1E1B2E] hover:bg-[#FFD43B]"
+            @click="showLogManager = !showLogManager"
+          >
+            <Pencil class="h-3.5 w-3.5" />
+            <span>{{ showLogManager ? 'Tutup Kelola Log' : 'Tambah / Edit Log Heuristik' }}</span>
+          </button>
+        </div>
+
+        <div v-if="showLogManager" class="mt-4 space-y-5 border-t border-[#EDE3D2] pt-4">
+          <!-- Form Tambah Log Baru -->
+          <div class="rounded-2xl border border-[#EDE3D2] bg-[#FFFDF8] p-4 space-y-3">
+            <p class="text-xs font-extrabold text-[#1E1B2E]">+ Tambah Log Pengerjaan Heuristik Baru</p>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A465C]">Responden</label>
+                <select
+                  v-model="newLogUserId"
+                  class="mt-1 w-full rounded-xl border border-[#DDD3C1] bg-white px-2.5 py-1.5 text-xs font-semibold"
+                >
+                  <option value="">-- Pilih responden --</option>
+                  <option v-for="u in rawUsers" :key="u.id" :value="u.id">{{ u.name }}</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A465C]">Soal / Heuristik</label>
+                <select
+                  v-model="newLogMissionCode"
+                  class="mt-1 w-full rounded-xl border border-[#DDD3C1] bg-white px-2.5 py-1.5 text-xs font-semibold"
+                >
+                  <option v-for="m in MISSIONS_DATA" :key="m.missionCode" :value="m.missionCode">
+                    {{ m.missionCode }} (#{{ m.heuristicNumber }} {{ m.title }})
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A465C]">Percobaan (Attempts)</label>
+                <input
+                  v-model.number="newLogAttempts"
+                  type="number"
+                  min="1"
+                  max="20"
+                  class="mt-1 w-full rounded-xl border border-[#DDD3C1] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A465C]">Durasi (detik)</label>
+                <input
+                  v-model.number="newLogSeconds"
+                  type="number"
+                  min="0"
+                  class="mt-1 w-full rounded-xl border border-[#DDD3C1] bg-white px-2.5 py-1.5 text-xs font-bold tabular-nums"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#4A465C]">Status Jawaban</label>
+                <select
+                  v-model="newLogIsCorrect"
+                  class="mt-1 w-full rounded-xl border border-[#DDD3C1] bg-white px-2.5 py-1.5 text-xs font-bold"
+                >
+                  <option :value="true">Benar</option>
+                  <option :value="false">Salah</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p v-if="logNotice" class="text-xs font-bold text-[#5B3EE8]">{{ logNotice }}</p>
+              <button
+                type="button"
+                :disabled="isSavingLog"
+                class="ml-auto inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-[#FFD43B] px-4 py-1.5 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] hover:-translate-y-0.5 disabled:opacity-60"
+                @click="handleAddHeuristicLog"
+              >
+                <Plus class="h-3.5 w-3.5" />
+                <span>{{ isSavingLog ? 'Menyimpan...' : 'Tambah Log Heuristik' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Tabel Edit Log yang Ada -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-[#1E1B2E]">Edit Log Pengerjaan ({{ filteredEditableLogs.length }} terbaru)</p>
+              <select
+                v-model="logFilterHeuristic"
+                class="rounded-xl border-2 border-[#EDE3D2] bg-[#FFFDF8] px-3 py-1 text-xs font-bold"
+              >
+                <option value="ALL">Semua Heuristik (H01–H10)</option>
+                <option v-for="h in HEURISTICS_DATA" :key="h.number" :value="`H${h.number}`">
+                  H{{ h.number }} · {{ h.title }}
+                </option>
+              </select>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-[#EDE3D2]">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-[#EDE3D2] bg-slate-50 text-[11px] font-extrabold text-[#656178]">
+                  <tr>
+                    <th class="px-3 py-2">Responden</th>
+                    <th class="px-3 py-2">Heuristik</th>
+                    <th class="px-3 py-2 text-center">Status</th>
+                    <th class="px-3 py-2 text-right">Percobaan</th>
+                    <th class="px-3 py-2 text-right">Waktu (dtk)</th>
+                    <th class="px-3 py-2 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EDE3D2]">
+                  <tr v-for="log in filteredEditableLogs" :key="log.id" class="hover:bg-[#FFF9EE]/60">
+                    <td class="px-3 py-2 font-semibold text-[#1E1B2E]">{{ log.userName }}</td>
+                    <td class="px-3 py-2 font-mono font-bold text-[#7C5CFF]">
+                      <select
+                        v-if="editingLogId === log.id"
+                        v-model="editLogForm.heuristic_code"
+                        class="rounded border border-[#DDD3C1] bg-white px-2 py-1 text-xs"
+                      >
+                        <option v-for="m in MISSIONS_DATA" :key="m.missionCode" :value="m.missionCode">
+                          {{ m.missionCode }}
+                        </option>
+                      </select>
+                      <span v-else>{{ log.hCode }} ({{ log.heuristic_code }})</span>
+                    </td>
+                    <td class="px-3 py-2 text-center">
+                      <select
+                        v-if="editingLogId === log.id"
+                        v-model="editLogForm.is_correct"
+                        class="rounded border border-[#DDD3C1] bg-white px-2 py-1 text-xs"
+                      >
+                        <option :value="true">Benar</option>
+                        <option :value="false">Salah</option>
+                      </select>
+                      <span
+                        v-else
+                        class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        :class="log.is_correct ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                      >
+                        {{ log.is_correct ? 'Benar' : 'Salah' }}
+                      </span>
+                    </td>
+                    <td class="px-3 py-2 text-right tabular-nums">
+                      <input
+                        v-if="editingLogId === log.id"
+                        v-model.number="editLogForm.attempts"
+                        type="number"
+                        min="1"
+                        class="w-16 rounded border border-[#DDD3C1] px-2 py-1 text-right text-xs"
+                      />
+                      <span v-else>{{ log.attempts }}</span>
+                    </td>
+                    <td class="px-3 py-2 text-right tabular-nums">
+                      <input
+                        v-if="editingLogId === log.id"
+                        v-model.number="editLogForm.time_spent_seconds"
+                        type="number"
+                        min="0"
+                        class="w-16 rounded border border-[#DDD3C1] px-2 py-1 text-right text-xs"
+                      />
+                      <span v-else>{{ log.time_spent_seconds }}</span>
+                    </td>
+                    <td class="px-3 py-2 text-right">
+                      <div v-if="editingLogId === log.id" class="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          :disabled="isSavingLog"
+                          class="inline-flex items-center gap-1 rounded bg-[#20D49B] px-2 py-1 text-[11px] font-bold text-[#1E1B2E]"
+                          @click="handleSaveEditedLog(log.id)"
+                        >
+                          <Save class="h-3 w-3" /> Simpan
+                        </button>
+                        <button
+                          type="button"
+                          class="rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-600"
+                          @click="cancelEditLog"
+                        >
+                          <X class="h-3 w-3" />
+                        </button>
+                      </div>
+                      <button
+                        v-else
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-lg border border-[#DDD3C1] bg-white px-2.5 py-1 text-[11px] font-bold text-[#1E1B2E] hover:bg-[#EAE6FD]"
+                        @click="startEditLog(log)"
+                      >
+                        <Pencil class="h-3 w-3" /> Edit
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
