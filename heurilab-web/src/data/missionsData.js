@@ -891,12 +891,12 @@ export const INTERACTIVE_MISSIONS = [
       {
         id: "r_h4_different_labels",
         label:
-          'Tombol untuk aksi yang sama diberi label berbeda: "Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan, membingungkan pengguna tentang perbedaan fungsinya.',
+          'Tombol untuk aksi yang sama diberi label berbeda: "Save Filter" di panel kiri vs "Record Preferences" di panel kanan, membingungkan pengguna tentang perbedaan fungsinya.',
       },
       {
         id: "r_h4_inconsistent_add_icons",
         label:
-          'Tombol "Simpan Filter" berwarna merah terang sementara tombol "Rekam Preferensi" berwarna hijau tua.',
+          'Tombol "Save Filter" berwarna merah terang sementara tombol "Record Preferences" berwarna hijau tua.',
       },
       {
         id: "r_h4_metric_color",
@@ -911,7 +911,7 @@ export const INTERACTIVE_MISSIONS = [
     violatedTheory:
       "Consistency and Standards (#04) mengharuskan kata, situasi, dan tindakan yang serupa konsisten di seluruh produk. Label tombol yang berbeda untuk aksi sama menimbulkan kebingungan.",
     designRecommendation:
-      'Gunakan label seragam untuk aksi yang sama di seluruh dashboard (misalnya selalu "Simpan Preferensi" atau "Simpan Pengaturan") sehingga pengguna tidak menebak apakah kedua tombol memiliki fungsi berbeda.',
+      'Gunakan label seragam untuk aksi yang sama di seluruh dashboard (misalnya selalu "Save Preferences" atau "Save Settings") sehingga pengguna tidak menebak apakah kedua tombol memiliki fungsi berbeda.',
   },
   {
     missionCode: "H4_02",

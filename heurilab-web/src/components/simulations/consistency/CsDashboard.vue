@@ -1,9 +1,9 @@
 <script setup>
 /**
  * CsDashboard.vue — Simulasi Interaktif H4_01 (Heuristik #04: Consistency and Standards)
- * Tema: Dashboard Monitoring Multi-Panel "InsightBoard"
+ * Tema: Dashboard Monitoring Multi-Panel "InsightBoard" (English UI)
  * Cacat: Tombol aksi yang sama diberi label berbeda di panel yang berbeda
- *        ("Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan).
+ *        ("Save Filter" di panel kiri vs "Record Preferences" di panel kanan).
  */
 import { ref, watch } from 'vue'
 import { PlusSquare, Save, Bookmark, RefreshCw, LayoutDashboard } from 'lucide-vue-next'
@@ -24,14 +24,14 @@ const { handleFlagClick, flagRingClass } = useSimulationFlag(props, emit, {
 })
 
 const leftOptions = ref([
-  { id: 'all', label: 'Semua Pengguna', checked: true },
-  { id: 'new', label: 'Pengguna Baru', checked: true },
-  { id: 'active', label: 'Pengguna Aktif', checked: true },
+  { id: 'all', label: 'All Users', checked: true },
+  { id: 'new', label: 'New Users', checked: true },
+  { id: 'active', label: 'Active Users', checked: true },
 ])
 const rightOptions = ref([
-  { id: 'legend', label: 'Tampilkan Legenda', checked: true },
-  { id: 'anim', label: 'Animasi Grafik', checked: true },
-  { id: 'compact', label: 'Mode Kompak', checked: true },
+  { id: 'legend', label: 'Show Legend', checked: true },
+  { id: 'anim', label: 'Chart Animations', checked: true },
+  { id: 'compact', label: 'Compact Mode', checked: true },
 ])
 
 const leftSaved = ref(false)
@@ -44,21 +44,21 @@ let leftTimer = null
 let rightTimer = null
 
 const metrics = ref([
-  { label: 'Total Pengguna', value: '12,480', trend: '+5.2%', color: 'text-emerald-600' },
-  { label: 'Sesi Aktif', value: '843', trend: '+1.8%', color: 'text-emerald-600' },
-  { label: 'Tingkat Pentalan', value: '34.1%', trend: '-2.3%', color: 'text-rose-600' },
+  { label: 'Total Users', value: '12,480', trend: '+5.2%', color: 'text-emerald-600' },
+  { label: 'Active Sessions', value: '843', trend: '+1.8%', color: 'text-emerald-600' },
+  { label: 'Bounce Rate', value: '34.1%', trend: '-2.3%', color: 'text-rose-600' },
 ])
 
 function resetSimulation() {
   leftOptions.value = [
-    { id: 'all', label: 'Semua Pengguna', checked: true },
-    { id: 'new', label: 'Pengguna Baru', checked: true },
-    { id: 'active', label: 'Pengguna Aktif', checked: true },
+    { id: 'all', label: 'All Users', checked: true },
+    { id: 'new', label: 'New Users', checked: true },
+    { id: 'active', label: 'Active Users', checked: true },
   ]
   rightOptions.value = [
-    { id: 'legend', label: 'Tampilkan Legenda', checked: true },
-    { id: 'anim', label: 'Animasi Grafik', checked: true },
-    { id: 'compact', label: 'Mode Kompak', checked: true },
+    { id: 'legend', label: 'Show Legend', checked: true },
+    { id: 'anim', label: 'Chart Animations', checked: true },
+    { id: 'compact', label: 'Compact Mode', checked: true },
   ]
   leftSaved.value = false
   rightSaved.value = false
@@ -74,7 +74,7 @@ watch(() => props.resetTrigger, resetSimulation)
 
 function handleLeftSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Simpan Filter" & "Rekam Preferensi")', event)
+    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Save Filter" & "Record Preferences")', event)
     return
   }
   leftSaved.value = true
@@ -86,7 +86,7 @@ function handleLeftSave(event) {
 
 function handleRightSave(event) {
   if (props.isFlagMode) {
-    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Simpan Filter" & "Rekam Preferensi")', event)
+    handleFlagClick('inconsistent-action-labels', 'Tombol Aksi Panel ("Save Filter" & "Record Preferences")', event)
     return
   }
   rightSaved.value = true
@@ -103,7 +103,7 @@ function handleAddWidgetLeft(event) {
   }
   if (leftOptions.value.length < 5) {
     const idx = leftOptions.value.length - 2
-    leftOptions.value.push({ id: `extra-l-${idx}`, label: `Segmen Kustom #${idx}`, checked: true })
+    leftOptions.value.push({ id: `extra-l-${idx}`, label: `Custom Segment #${idx}`, checked: true })
     leftSaved.value = false
   }
 }
@@ -115,14 +115,14 @@ function handleAddWidgetRight(event) {
   }
   if (rightOptions.value.length < 5) {
     const idx = rightOptions.value.length - 2
-    rightOptions.value.push({ id: `extra-r-${idx}`, label: `Metrik Tambahan #${idx}`, checked: true })
+    rightOptions.value.push({ id: `extra-r-${idx}`, label: `Extra Metric #${idx}`, checked: true })
     rightSaved.value = false
   }
 }
 
 function handleRefresh(event) {
   if (props.isFlagMode) {
-    handleFlagClick('refresh-btn', 'Tombol Refresh Data', event)
+    handleFlagClick('refresh-btn', 'Tombol "Refresh" Data', event)
     return
   }
   if (isRefreshing.value) return
@@ -132,10 +132,11 @@ function handleRefresh(event) {
     isRefreshing.value = false
     activeSessions.value += 4
     metrics.value[1].value = String(activeSessions.value)
-    lastUpdatedAt.value = new Date().toLocaleTimeString('id-ID', {
+    lastUpdatedAt.value = new Date().toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+      hour12: false,
     })
   }, 500)
 }
@@ -158,7 +159,7 @@ function handleRefresh(event) {
         <div>
           <p class="text-sm font-extrabold text-slate-900">InsightBoard</p>
           <p class="text-[11px] text-slate-500">
-            {{ lastUpdatedAt && !isFlagMode ? `Diperbarui pukul ${lastUpdatedAt}` : 'Dashboard Analitik Real-Time' }}
+            {{ lastUpdatedAt && !isFlagMode ? `Updated at ${lastUpdatedAt}` : 'Real-Time Analytics Dashboard' }}
           </p>
         </div>
       </div>
@@ -170,7 +171,7 @@ function handleRefresh(event) {
         @click="handleRefresh($event)"
       >
         <RefreshCw class="h-3.5 w-3.5" :class="{ 'animate-spin': isRefreshing && !isFlagMode }" />
-        {{ isRefreshing && !isFlagMode ? 'Memperbarui...' : 'Perbarui' }}
+        {{ isRefreshing && !isFlagMode ? 'Refreshing...' : 'Refresh' }}
       </button>
     </div>
 
@@ -195,10 +196,10 @@ function handleRefresh(event) {
 
       <!-- Two Panel Row — CACAT UTAMA: inconsistency antara dua panel -->
       <div class="grid gap-3 sm:grid-cols-2">
-        <!-- Panel Kiri: Simpan Filter -->
+        <!-- Panel Kiri: Save Filter -->
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-slate-700">Filter Tampilan</p>
+            <p class="text-xs font-bold text-slate-700">View Filters</p>
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
@@ -224,7 +225,7 @@ function handleRefresh(event) {
               {{ opt.label }}
             </label>
           </div>
-          <!-- CACAT: label "Simpan Filter" di panel kiri -->
+          <!-- CACAT: label "Save Filter" di panel kiri -->
           <button
             type="button"
             class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 py-2 text-xs font-semibold text-cyan-700 hover:bg-cyan-100 transition-colors"
@@ -232,14 +233,14 @@ function handleRefresh(event) {
             @click="handleLeftSave($event)"
           >
             <Save class="h-3.5 w-3.5" />
-            {{ leftSaved && !isFlagMode ? '✓ Tersimpan' : 'Simpan Filter' }}
+            {{ leftSaved && !isFlagMode ? '✓ Saved' : 'Save Filter' }}
           </button>
         </div>
 
         <!-- Panel Kanan: label berbeda untuk aksi sama -->
         <div class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold text-slate-700">Preferensi Grafik</p>
+            <p class="text-xs font-bold text-slate-700">Chart Preferences</p>
             <button
               type="button"
               class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:text-cyan-600 transition-colors"
@@ -265,7 +266,7 @@ function handleRefresh(event) {
               {{ opt.label }}
             </label>
           </div>
-          <!-- CACAT: label "Rekam Preferensi" — aksi sama tapi nama berbeda -->
+          <!-- CACAT: label "Record Preferences" — aksi sama tapi nama berbeda -->
           <button
             type="button"
             class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 py-2 text-xs font-semibold text-cyan-700 hover:bg-cyan-100 transition-colors"
@@ -273,7 +274,7 @@ function handleRefresh(event) {
             @click="handleRightSave($event)"
           >
             <Bookmark class="h-3.5 w-3.5" />
-            {{ rightSaved && !isFlagMode ? '✓ Terekam' : 'Rekam Preferensi' }}
+            {{ rightSaved && !isFlagMode ? '✓ Recorded' : 'Record Preferences' }}
           </button>
         </div>
       </div>

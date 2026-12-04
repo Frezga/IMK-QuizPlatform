@@ -425,11 +425,11 @@ export const ELEMENT_REASON_OPTIONS = {
     'inconsistent-action-labels': [
       {
         id: 'r_h4_01_act_color',
-        label: 'Tombol "Simpan Filter" berwarna merah terang sementara tombol "Rekam Preferensi" berwarna hijau tua.',
+        label: 'Tombol "Save Filter" berwarna merah terang sementara tombol "Record Preferences" berwarna hijau tua.',
       },
       {
         id: 'r_h4_different_labels',
-        label: 'Tombol untuk aksi yang sama diberi label berbeda: "Simpan Filter" di panel kiri vs "Rekam Preferensi" di panel kanan, membingungkan pengguna tentang perbedaan fungsinya.',
+        label: 'Tombol untuk aksi yang sama diberi label berbeda: "Save Filter" di panel kiri vs "Record Preferences" di panel kanan, membingungkan pengguna tentang perbedaan fungsinya.',
       },
       {
         id: 'r_h4_01_act_disabled',
@@ -453,15 +453,15 @@ export const ELEMENT_REASON_OPTIONS = {
     'refresh-btn': [
       {
         id: 'r_h4_01_ref_nolabel',
-        label: 'Tombol "Perbarui" di kanan atas tidak memiliki label teks maupun ikon penyegaran.',
+        label: 'Tombol "Refresh" di kanan atas tidak memiliki label teks maupun ikon penyegaran.',
       },
       {
         id: 'r_h4_01_ref_red',
-        label: 'Tombol "Perbarui" menggunakan gaya merah bahaya seolah-olah akan menghapus data dashboard.',
+        label: 'Tombol "Refresh" menggunakan gaya merah bahaya seolah-olah akan menghapus data dashboard.',
       },
       {
         id: 'r_h4_01_ref_locked',
-        label: 'Tombol "Perbarui" tidak merespons ketika diklik oleh pengguna.',
+        label: 'Tombol "Refresh" tidak merespons ketika diklik oleh pengguna.',
       },
     ],
     'metric-cards': [

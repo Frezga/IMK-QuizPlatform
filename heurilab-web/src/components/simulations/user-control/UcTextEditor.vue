@@ -180,7 +180,7 @@ function handleContentArea(event) {
     <!-- Modal Tanpa Tombol Batal — CACAT UTAMA -->
     <Transition name="fade">
       <div
-        v-if="showModal || isFlagMode"
+        v-if="showModal"
         class="absolute inset-0 flex items-center justify-center bg-black/40 p-4"
         style="position: absolute; top: 0; left: 0; right: 0; bottom: 0"
       >
