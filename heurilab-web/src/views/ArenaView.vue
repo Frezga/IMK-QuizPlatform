@@ -773,9 +773,9 @@ function handleMissionSelectChange(event) {
       class="sticky top-0 z-30 border-b border-[#EDE3D2] bg-[#FFF9EE]/95 backdrop-blur-sm"
     >
       <div
-        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6"
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6 lg:flex-nowrap"
       >
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:flex-nowrap">
           <RouterLink
             :to="isChallengeMode ? '/' : '/materi'"
             class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1B2E] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1E1B2E] transition-transform hover:-translate-y-0.5"
@@ -837,16 +837,24 @@ function handleMissionSelectChange(event) {
             }}
           </span>
 
-          <!-- Lencana Kategori Misteri (TIDAK membocorkan nama heuristik) -->
+          <!-- Lencana Kategori: misteri saat Kuis Tantangan, tampilkan kategori saat dari halaman Materi -->
           <span
-            class="hidden items-center gap-1 text-xs font-semibold text-[#656178] md:inline-flex"
+            class="hidden min-w-0 flex-1 items-center gap-1 text-xs font-semibold text-[#656178] md:inline-flex"
+            :title="
+              isChallengeMode
+                ? 'Kategori: ??? (Tebak Prinsip)'
+                : `Kategori: #${activeMission?.heuristicNumber} ${activeMission?.heuristicTitle}`
+            "
           >
-            <HelpCircle class="h-3.5 w-3.5" :stroke-width="2" />
-            <span>Kategori: ??? (Tebak Prinsip)</span>
+            <HelpCircle class="h-3.5 w-3.5 shrink-0" :stroke-width="2" />
+            <span v-if="isChallengeMode" class="whitespace-nowrap">Kategori: ??? (Tebak Prinsip)</span>
+            <span v-else class="truncate">
+              Kategori: #{{ activeMission?.heuristicNumber }} {{ activeMission?.heuristicTitle }}
+            </span>
           </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
           <!-- Skor XP dengan animasi Count-Up & Floating Score -->
           <div class="relative inline-flex items-center">
             <span
