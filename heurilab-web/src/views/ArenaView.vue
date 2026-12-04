@@ -1458,10 +1458,12 @@ function handleMissionSelectChange(event) {
       </AnimatePresence>
     </Teleport>
 
-    <!-- Modal Ringkasan Teori Netral (Tidak membocorkan jawaban misi) -->
+    <!-- Modal Ringkasan Teori: direktori netral saat Kuis Tantangan, langsung scope kategori saat dari Materi -->
     <TheoryDetailModal
       :is-open="theoryModalOpen"
-      :initial-heuristic-number="null"
+      :initial-heuristic-number="
+        isChallengeMode ? null : activeMission?.heuristicNumber || null
+      "
       :allow-launch-simulation="false"
       @close="theoryModalOpen = false"
     />
