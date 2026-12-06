@@ -12,21 +12,19 @@ export const HEURISTICS_DATA = [
     code: "H1",
     missionCode: "H1_01",
     title: "Visibility of System Status",
-    shortSummary:
-      "Sistem harus selalu memberi tahu pengguna apa yang sedang terjadi secara jelas dan tepat waktu.",
+    shortSummary: "Tunjukkan kapan proses dimulai dan selesai.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Desain antarmuka wajib memberikan umpan balik yang sesuai dan cepat terhadap setiap aksi pengguna. Tanpa kejelasan status proses, pengguna akan ragu apakah klik mereka berhasil, memicu klik berulang, atau meninggalkan halaman.",
+      "Kamu sudah menekan Kirim, tetapi percakapan masih tampak sama. Tanpa tanda bahwa pesan sedang diproses, kamu bisa mengirimnya dua kali.",
     uiIndicators: [
-      "Indikator progres saat proses unggah, sinkronisasi, atau pembayaran berjalan",
-      'Status tombol berubah jelas (misal: "Menyimpan..." lalu "Tersimpan")',
-      "Penanda lokasi aktif di menu navigasi atau langkah checkout",
+      "Apa yang langsung berubah setelah kamu menekan Kirim?",
+      "Bagaimana kamu tahu kalau pesan sudah terkirim?",
     ],
     badExample:
-      'Mengklik tombol "Kirim Berkas" tanpa perubahan visual apa pun selama 8 detik.',
+      "Percakapan tetap sama hingga pesan muncul, jadi kamu ragu apakah tombol Kirim tadi berfungsi.",
     goodExample:
-      'Menampilkan bilah progres persentase, status "Mengunggah 65%", dan tombol nonaktif sementara.',
+      "Status “Mengirim…” lalu “Terkirim” menunjukkan kapan pengiriman selesai.",
   },
   {
     id: 2,
@@ -34,21 +32,20 @@ export const HEURISTICS_DATA = [
     code: "H2",
     missionCode: "H2_01",
     title: "Match Between System and the Real World",
-    shortSummary:
-      "Gunakan bahasa, istilah, dan konsep yang akrab dengan pengguna, bukan jargon teknis sistem.",
+    shortSummary: "Pakai istilah dan satuan yang akrab bagi pengguna.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Sistem seharusnya berbicara dalam bahasa pengguna sehari-hari dan mengikuti konvensi dunia nyata. Penggunaan kode galat internal, istilah basis data, atau metafora yang asing meningkatkan beban kognitif pengguna.",
+      "Untuk mengatur suhu ruangan ke 24 °C, kamu tinggal memilih angka 24 di remote AC. Kalau aplikasi memakai skala lain, kamu harus menebak angka yang setara.",
     uiIndicators: [
-      "Label tombol dan pesan status memakai istilah manusiawi yang mudah dipahami",
-      "Urutan informasi mengikuti kebiasaan logis pengguna di dunia nyata",
-      "Ikon merepresentasikan objek atau tindakan yang familier secara universal",
+      "Apa arti angka di kedua ujung skala?",
+      "Apakah satuannya sama dengan yang biasa kamu pakai?",
+      "Bisakah kamu memilih 24 °C tanpa menghitung dulu?",
     ],
     badExample:
-      'Pesan error "ERR_SQL_FK_CONSTRAINT_23503 pada entitas inv_hdr".',
+      "Skala 0–100 tanpa satuan membuatmu menebak angka untuk suhu 24 °C.",
     goodExample:
-      'Pesan jelas: "Data pesanan belum bisa dihapus karena masih terhubung dengan tagihan aktif".',
+      "Skala Celsius memudahkanmu memilih suhu yang sama seperti di remote AC.",
   },
   {
     id: 3,
@@ -56,21 +53,19 @@ export const HEURISTICS_DATA = [
     code: "H3",
     missionCode: "H3_01",
     title: "User Control and Freedom",
-    shortSummary:
-      'Sediakan "pintu keluar darurat" yang jelas agar pengguna dapat membatalkan atau keluar dari aksi.',
+    shortSummary: "Beri pengguna cara untuk membatalkan tindakan.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Pengguna sering menekan menu atau memulai alur secara tidak sengaja. Antarmuka yang baik selalu menyediakan tombol Batal, Tutup, Kembali, atau Undo yang mudah dijangkau tanpa memaksa pengguna melalui proses berbelit.",
+      "Saat mengatur antrean lagu, kamu bisa saja memindahkan lagu yang salah ke urutan pertama. Jika perubahan itu mudah diurungkan, kamu bebas mencoba urutan lain tanpa khawatir kehilangan susunan awal.",
     uiIndicators: [
-      "Modal atau form langkah panjang memiliki tombol Batal/Tutup yang terlihat jelas",
-      "Tersedia mekanisme Undo setelah tindakan perubahan cepat seperti arsip atau hapus sementara",
-      "Pengguna bisa kembali ke langkah sebelumnya tanpa kehilangan seluruh isian",
+      "Setelah lagu berpindah, di mana kamu bisa membatalkannya?",
+      "Apakah semua lagu kembali ke posisi semula?",
     ],
     badExample:
-      'Form multi-langkah yang mengunci navigasi dan tidak memiliki tombol "Batal" atau "Kembali".',
+      "Untuk mengembalikan lagu ke posisi awal, kamu harus mengingat urutannya dan menyusunnya lagi.",
     goodExample:
-      'Menyediakan tombol "Batal" di samping aksi utama serta notifikasi "Urungkan (Undo)" selama 5 detik.',
+      "Satu ketukan pada “Urungkan” mengembalikan seluruh antrean lagu ke urutan semula.",
   },
   {
     id: 4,
@@ -78,21 +73,19 @@ export const HEURISTICS_DATA = [
     code: "H4",
     missionCode: "H4_01",
     title: "Consistency and Standards",
-    shortSummary:
-      "Pertahankan konsistensi kata, pola tata letak, dan perilaku antarmuka di seluruh halaman.",
+    shortSummary: "Gunakan tanda yang sama untuk fungsi yang sama.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Pengguna tidak seharusnya menebak apakah istilah atau tombol yang berbeda memiliki arti yang sama. Ikuti konvensi platform dan jaga konsistensi posisi aksi primer/sekunder di seluruh sistem.",
+      "Kamu mengenali episode tersimpan dari ikon penanda di beranda. Jika halaman serial memakai bintang untuk fungsi yang sama, kamu mungkin mengira bintang itu menunjukkan episode favorit.",
     uiIndicators: [
-      'Istilah aksi yang sama menggunakan kata yang seragam (misal selalu "Simpan", bukan berganti "Rekam"/"Apply")',
-      "Posisi tombol konfirmasi dan batal konsisten di setiap dialog",
-      "Gaya visual tombol primer, sekunder, dan destruktif mengikuti aturan yang sama",
+      "Ikon apa yang menandai episode tersimpan di tiap halaman?",
+      "Apakah ikon itu punya arti yang sama di seluruh aplikasi?",
     ],
     badExample:
-      "Di satu halaman tombol utama di kanan berwarna gelap, di halaman lain bertukar posisi dan arti.",
+      "Ikon penanda berubah menjadi bintang sehingga kamu ragu apakah episode itu sudah tersimpan.",
     goodExample:
-      'Seluruh dialog menempatkan tombol sekunder "Batal" di kiri dan aksi utama di kanan secara konsisten.',
+      "Ikon penanda yang sama membuat episode tersimpan mudah dikenali di kedua halaman.",
   },
   {
     id: 5,
@@ -100,21 +93,20 @@ export const HEURISTICS_DATA = [
     code: "H5",
     missionCode: "H5_01",
     title: "Error Prevention",
-    shortSummary:
-      "Cegah kesalahan fatal sebelum terjadi melalui konfirmasi tindakan destruktif dan batasan jelas.",
+    shortSummary: "Cegah pilihan keliru sebelum pengguna melanjutkan.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Lebih baik mencegah kesalahan sejak awal daripada sekadar menampilkan pesan galat setelah masalah terjadi. Hilangkan kondisi rawan salah klik (slips) atau minta konfirmasi eksplisit sebelum aksi permanen dijalankan.",
+      "Kamu ingin memesan dua tiket bioskop untuk duduk bersebelahan. Kalau satu kursi bisa dihitung dua kali, pesanan tampak lengkap padahal baru satu orang yang mendapat tempat.",
     uiIndicators: [
-      "Dialog konfirmasi sebelum menghapus item, akun, atau membatalkan transaksi penting",
-      "Menonaktifkan tanggal atau pilihan yang tidak valid sebelum pengguna mengirim form",
-      "Membedakan tombol aksi aman dan aksi destruktif secara jelas",
+      "Apa yang terjadi kalau kamu memilih kursi yang sama dua kali?",
+      "Apakah jumlah kursi di denah sesuai dengan daftar pilihan?",
+      "Bisakah pesanan dianggap lengkap jika hanya satu kursi yang dipilih?",
     ],
     badExample:
-      'Mengklik "Hapus Item" pada keranjang belanja langsung menghapus barang secara permanen tanpa konfirmasi.',
+      "Kursi A2 tercatat dua kali sehingga satu kursi terhitung sebagai dua tiket.",
     goodExample:
-      'Menampilkan dialog konfirmasi "Yakin ingin menghapus item ini?" dengan tombol "Batal" dan "Hapus".',
+      "Menekan A2 lagi membatalkan pilihan itu sehingga satu kursi tidak bisa dihitung dua kali.",
   },
   {
     id: 6,
@@ -122,21 +114,19 @@ export const HEURISTICS_DATA = [
     code: "H6",
     missionCode: "H6_01",
     title: "Recognition Rather than Recall",
-    shortSummary:
-      "Kurangi beban memori pengguna dengan membuat opsi, label, dan instruksi terlihat langsung.",
+    shortSummary: "Bantu pengguna mengenali pilihan yang tersedia.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Pengguna lebih mudah mengenali elemen yang terlihat di layar daripada mengingat arti ikon abstrak atau format perintah dari satu layar ke layar lain. Sertakan label teks, petunjuk terlihat, dan riwayat konteks.",
+      "Kamu mungkin masih ingat warna sampul buku yang dibaca kemarin, tetapi lupa judulnya. Melihat deretan sampul dan judul bisa membantumu menemukan buku itu lagi.",
     uiIndicators: [
-      "Ikon tindakan kompleks disertai label teks atau tooltip informatif yang jelas",
-      "Format input yang diharapkan terlihat (contoh placeholder atau helper text permanen)",
-      "Riwayat pencarian atau daftar pilihan muncul otomatis saat dibutuhkan",
+      "Apa yang bisa kamu kenali dari daftar buku di layar?",
+      "Bisakah kamu melanjutkan bacaan tanpa mengetik judul lengkap?",
     ],
     badExample:
-      "Bilah navigasi workspace hanya berisi 6 ikon geometris abstrak tanpa label dan tanpa tooltip.",
+      "Tanpa judul lengkap, kamu tidak bisa mencari buku meski masih ingat sampulnya.",
     goodExample:
-      "Setiap tombol aksi utama menampilkan ikon disertai label kata kerja singkat atau label yang jelas.",
+      "Daftar “Terakhir dibaca” menampilkan sampul dan judul agar kamu bisa langsung mengenali bukunya.",
   },
   {
     id: 7,
@@ -144,21 +134,20 @@ export const HEURISTICS_DATA = [
     code: "H7",
     missionCode: "H7_01",
     title: "Flexibility and Efficiency of Use",
-    shortSummary:
-      "Sediakan jalan pintas atau percepatan alur bagi pengguna mahir tanpa membingungkan pemula.",
+    shortSummary: "Sediakan jalan pintas untuk tugas yang berulang.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Sistem yang baik melayani pengguna baru dengan panduan jelas sekaligus memberi akselerator (seperti pintasan keyboard, aksi massal, atau preset cepat) bagi pengguna yang sudah sering berinteraksi.",
+      "Membuka satu surat untuk menandainya sebagai sudah dibaca terasa mudah. Saat ada puluhan surat, mengulang langkah itu akan menyita waktu. Pilihan untuk menandai beberapa surat sekaligus mempercepat pekerjaan tanpa menghilangkan cara lama.",
     uiIndicators: [
-      "Tersedia pintasan keyboard (misal Ctrl+K untuk pencarian cepat) atau aksi massal pada tabel",
-      "Pengguna mahir bisa memilih banyak item sekaligus daripada mengulang aksi satu per satu",
-      "Opsi filter cepat atau template berulang tersedia tanpa mengganggu tata letak utama",
+      "Bisakah kamu menandai satu surat saja?",
+      "Bagaimana caramu menandai beberapa surat sekaligus?",
+      "Sebelum menandai, bisakah kamu melihat surat mana saja yang dipilih?",
     ],
     badExample:
-      "Mengharuskan admin menyetujui 50 pengajuan dengan membuka halaman detail satu per satu.",
+      "Kamu harus membuka setiap surat untuk menandainya sebagai sudah dibaca.",
     goodExample:
-      'Menyediakan kotak centang pilih semua dan tombol "Setujui Terpilih" serta pintasan keyboard.',
+      "Kamu bisa memilih beberapa surat dan menandainya sebagai sudah dibaca dalam satu langkah.",
   },
   {
     id: 8,
@@ -166,21 +155,20 @@ export const HEURISTICS_DATA = [
     code: "H8",
     missionCode: "H8_01",
     title: "Aesthetic and Minimalist Design",
-    shortSummary:
-      "Hindari informasi dan elemen visual berlebihan yang bersaing dengan konten utama pengguna.",
+    shortSummary: "Tonjolkan informasi yang paling dibutuhkan saat ini.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Setiap unit informasi tambahan di layar akan bersaing dengan informasi yang relevan dan menurunkan visibilitasnya. Fokus pada hierarki visual yang bersih dan tampilkan hanya data yang dibutuhkan saat itu.",
+      "Begitu sampai di stasiun, kamu perlu tahu jam keberangkatan dan nomor peron. Jika semua rincian tiket sama mencoloknya, kamu harus membaca seluruh tiket untuk menemukan dua informasi itu.",
     uiIndicators: [
-      "Kartu dan tabel menampilkan metadata inti yang mendukung keputusan utama pengguna",
-      "Ruang kosong (whitespace) cukup untuk memisahkan kelompok informasi secara tenang",
-      "Tidak ada banner promosi berulang atau dekorasi yang menutupi alur tugas",
+      "Informasi apa yang pertama kali menarik perhatianmu?",
+      "Seberapa cepat kamu menemukan jam keberangkatan dan peron?",
+      "Di mana kamu bisa melihat rincian tarif saat membutuhkannya?",
     ],
     badExample:
-      "Halaman konfirmasi transfer penuh dengan 6 banner promo, ticker berita, dan statistik tidak relevan.",
+      "Jam dan peron sulit ditemukan karena kode pemesanan dan rincian tarif sama menonjolnya.",
     goodExample:
-      "Menampilkan ringkasan nominal, penerima, biaya admin, dan tombol konfirmasi secara rapi.",
+      "Jam dan peron langsung terlihat, sementara tarif tetap tersedia di “Rincian tiket”.",
   },
   {
     id: 9,
@@ -188,21 +176,20 @@ export const HEURISTICS_DATA = [
     code: "H9",
     missionCode: "H9_01",
     title: "Help Users Recognize, Diagnose, and Recover from Errors",
-    shortSummary:
-      "Pesan galat harus dijelaskan dalam bahasa sederhana, menunjukkan masalah, dan memberi solusi.",
+    shortSummary: "Jelaskan apa yang salah dan cara memperbaikinya.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      'Saat kesalahan tetap terjadi, pesan error tidak boleh samar seperti "Terjadi kesalahan". Tunjukkan secara presisi field mana yang bermasalah dan langkah konkret untuk memperbaikinya.',
+      "Saat menyalin kode voucher, satu spasi bisa ikut tersalin tanpa kamu sadari. Kalau aplikasi hanya memberi tahu bahwa voucher gagal, kamu mungkin malah mencari kode baru meski kode tadi masih berlaku.",
     uiIndicators: [
-      "Pesan galat muncul tepat di dekat elemen yang bermasalah, bukan hanya di sudut layar",
-      "Menyebutkan penyebab spesifik dan cara memperbaiki input",
-      "Input pengguna yang sudah benar tidak dihapus seluruhnya saat validasi gagal",
+      "Apakah pesan menjelaskan bagian kode yang keliru?",
+      "Apa yang bisa kamu lakukan untuk memperbaikinya?",
+      "Bisakah kamu mencoba lagi tanpa mengetik ulang kode?",
     ],
     badExample:
-      'Menampilkan banner umum "Input tidak valid!" di atas form panjang tanpa menandai field yang salah.',
+      "Pesan “Voucher gagal” membuatmu menebak apakah kodenya keliru atau masa berlakunya sudah habis.",
     goodExample:
-      'Menyorot field Kata Sandi dengan pesan: "Minimal 8 karakter dengan kombinasi huruf dan angka".',
+      "Pesan menunjukkan letak spasi, lalu tombol “Hapus spasi” membantumu memperbaiki kode tanpa mengetik ulang.",
   },
   {
     id: 10,
@@ -210,21 +197,20 @@ export const HEURISTICS_DATA = [
     code: "H10",
     missionCode: "H10_01",
     title: "Help and Documentation",
-    shortSummary:
-      "Bantuan yang relevan harus mudah dicari, ringkas, dan fokus pada langkah tugas pengguna.",
+    shortSummary: "Sediakan panduan yang mudah ditemukan dan diikuti.",
     isFocus: false,
     quizType: "interactive",
     theoryExplanation:
-      "Meskipun sistem ideal mudah dipakai tanpa manual tebal, pengguna tetap membutuhkan bantuan kontekstual untuk fitur kompleks. Dokumentasi harus ringkas, dapat dicari, dan langsung menjelaskan langkah tindakan.",
+      "Saat menonton video berbahasa asing, kamu mungkin tahu fungsi teks terjemahan tetapi belum tahu cara menyalakannya. Panduan singkat di dekat pemutar membantumu mengikuti langkahnya sambil tetap melihat video.",
     uiIndicators: [
-      "Ikon atau tautan bantuan kontekstual tersedia di fitur teknis (seperti impor CSV atau formula)",
-      "Panduan disusun berdasar langkah tugas pengguna, bukan glosarium abstrak",
-      "Contoh format atau template siap pakai dapat diakses langsung dari halaman terkait",
+      "Di mana kamu bisa membuka bantuan saat video diputar?",
+      "Apakah nama menu dalam panduan sama dengan yang ada di layar?",
+      "Bisakah kamu mengikuti langkahnya sampai memilih bahasa?",
     ],
     badExample:
-      "Fitur impor data massal tanpa contoh format kolom dan tautan bantuan mengarah ke beranda kosong.",
+      "Penjelasan tentang fungsi teks terjemahan tidak menunjukkan menu yang perlu dibuka.",
     goodExample:
-      'Menyediakan panel "Panduan Format CSV", daftar kolom wajib, dan tombol unduh contoh template.',
+      "Panduan mengarahkanmu dari Setelan ke Teks hingga kamu bisa memilih bahasa terjemahan.",
   },
 ];
 

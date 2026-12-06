@@ -5,17 +5,8 @@ import {
   Check,
   ArrowRight,
   BookOpenCheck,
-  BarChart3,
-  Globe,
-  RotateCcw,
-  Equal,
-  ShieldAlert,
-  Eye,
-  Gauge,
-  Sparkles,
-  LifeBuoy,
-  HelpCircle,
 } from "lucide-vue-next";
+import { getCardTheme } from "@/data/heuristicThemes";
 import { HEURISTICS_DATA, getMissionsByTopic } from "@/data/missionsData";
 import { useGameSession } from "@/composables/useGameSession";
 import TheoryDetailModal from "@/components/common/TheoryDetailModal.vue";
@@ -27,73 +18,6 @@ const { completedCount, heuristicMasteryMap } = useGameSession();
 const theoryModalOpen = ref(false);
 const selectedHeuristicNumber = ref("01");
 const activeFilter = ref("all"); // 'all' | 'pending' | 'done'
-
-const CARD_PALETTES = {
-  "01": {
-    iconBg: "bg-[#32B5F6] text-white",
-    bar: "bg-[#32B5F6]",
-    shadow: "shadow-[4px_4px_0_#32B5F6]",
-    icon: BarChart3,
-  },
-  "02": {
-    iconBg: "bg-[#FFC83D] text-[#1E1B2E]",
-    bar: "bg-[#FFC83D]",
-    shadow: "shadow-[4px_4px_0_#FFC83D]",
-    icon: Globe,
-  },
-  "03": {
-    iconBg: "bg-[#FF7BC3] text-white",
-    bar: "bg-[#FF7BC3]",
-    shadow: "shadow-[4px_4px_0_#FF7BC3]",
-    icon: RotateCcw,
-  },
-  "04": {
-    iconBg: "bg-[#20D49B] text-white",
-    bar: "bg-[#20D49B]",
-    shadow: "shadow-[4px_4px_0_#20D49B]",
-    icon: Equal,
-  },
-  "05": {
-    iconBg: "bg-[#8B6BFF] text-white",
-    bar: "bg-[#8B6BFF]",
-    shadow: "shadow-[4px_4px_0_#8B6BFF]",
-    icon: ShieldAlert,
-  },
-  "06": {
-    iconBg: "bg-[#FF9D6E] text-white",
-    bar: "bg-[#FF9D6E]",
-    shadow: "shadow-[4px_4px_0_#FF9D6E]",
-    icon: Eye,
-  },
-  "07": {
-    iconBg: "bg-[#76CE37] text-white",
-    bar: "bg-[#76CE37]",
-    shadow: "shadow-[4px_4px_0_#76CE37]",
-    icon: Gauge,
-  },
-  "08": {
-    iconBg: "bg-[#FF6B6B] text-white",
-    bar: "bg-[#FF6B6B]",
-    shadow: "shadow-[4px_4px_0_#FF6B6B]",
-    icon: Sparkles,
-  },
-  "09": {
-    iconBg: "bg-[#38BDF8] text-white",
-    bar: "bg-[#38BDF8]",
-    shadow: "shadow-[4px_4px_0_#38BDF8]",
-    icon: LifeBuoy,
-  },
-  10: {
-    iconBg: "bg-[#FBBF24] text-[#1E1B2E]",
-    bar: "bg-[#FBBF24]",
-    shadow: "shadow-[4px_4px_0_#FBBF24]",
-    icon: HelpCircle,
-  },
-};
-
-function getCardTheme(number) {
-  return CARD_PALETTES[number] || CARD_PALETTES["01"];
-}
 
 function isHeuristicDone(missionCode) {
   return (heuristicMasteryMap.value[missionCode] ?? 0) === 100;

@@ -1,205 +1,227 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { AnimatePresence, Motion } from 'motion-v'
-import { X, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-vue-next'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ArrowRight, Check, PanelsTopLeft, RotateCcw, X } from 'lucide-vue-next'
 import { HEURISTICS_DATA } from '@/data/missionsData'
+import { getCardTheme } from '@/data/heuristicThemes'
+import HeuristicVisualExample, { isInteractive } from './HeuristicVisualExample.vue'
 
 const props = defineProps({
-  isOpen: {
-    type: Boolean,
-    default: false,
-  },
-  /**
-   * Jika null, modal berjalan dalam mode Referensi Umum (menampilkan daftar 01-10)
-   * agar tidak membocorkan heuristik yang sedang diuji pada ArenaView.
-   */
-  initialHeuristicNumber: {
-    type: String,
-    default: null,
-  },
-  allowLaunchSimulation: {
-    type: Boolean,
-    default: true,
-  },
+  isOpen: Boolean,
+  initialHeuristicNumber: { type: String, default: null },
+  allowLaunchSimulation: { type: Boolean, default: true },
 })
-
 const emit = defineEmits(['close', 'start-mission'])
 
-const activeNumber = ref(props.initialHeuristicNumber || '01')
+const dialog = ref(null)
+const sheet = ref(null)
+const title = ref(null)
+const content = ref(null)
+const example = ref(null)
+const exampleButton = ref(null)
+const showingExample = ref(false)
+const number = ref('01')
+const current = computed(() => HEURISTICS_DATA.find(h => h.number === number.value) ?? HEURISTICS_DATA[0])
+const theme = computed(() => getCardTheme(current.value.number))
+let previousScroll = 0
+let previousFocus
+let pressedBackdrop = false
 
-watch(
-  () => [props.isOpen, props.initialHeuristicNumber],
-  ([open, num]) => {
-    if (open) {
-      activeNumber.value = num || '01'
-    }
+function closeDialog() {
+  if (!dialog.value?.open) return
+  dialog.value.close()
+  previousFocus?.focus({ preventScroll: true })
+  previousFocus = null
+}
+
+watch(() => [props.isOpen, props.initialHeuristicNumber], async ([open, initial]) => {
+  if (!open) {
+    closeDialog()
+    showingExample.value = false
+    return
   }
-)
+  number.value = initial || '01'
+  showingExample.value = false
+  await nextTick()
+  if (!props.isOpen || !dialog.value) return
+  if (!dialog.value.open) {
+    previousFocus = document.activeElement
+    dialog.value.showModal()
+  }
+  sheet.value.scrollTop = 0
+  content.value.scrollTop = 0
+  title.value.focus({ preventScroll: true })
+}, { immediate: true })
 
-const activeHeuristic = computed(() => {
-  return HEURISTICS_DATA.find((h) => h.number === activeNumber.value) || HEURISTICS_DATA[0]
-})
+onBeforeUnmount(closeDialog)
 
-const isReferenceDirectoryMode = computed(() => !props.initialHeuristicNumber)
+async function selectPrinciple(value) {
+  if (number.value === value) return
+  showingExample.value = false
+  number.value = value
+  await nextTick()
+  content.value.scrollTop = 0
+  sheet.value.scrollTop = 0
+  dialog.value.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' })
+}
+
+async function toggleExample(show) {
+  const scroller = getComputedStyle(content.value).overflowY === 'auto' ? content.value : sheet.value
+  if (show) previousScroll = scroller.scrollTop
+  showingExample.value = show
+  await nextTick()
+  scroller.scrollTop = show ? 0 : previousScroll
+  if (show) {
+    example.value.focusTitle()
+  } else {
+    exampleButton.value.focus({ preventScroll: true })
+    exampleButton.value.scrollIntoView({ block: 'nearest' })
+  }
+}
+
+async function replay() {
+  example.value.reset()
+  await nextTick()
+  example.value.focusTitle()
+}
+
+function cycleFocus(event) {
+  const buttons = dialog.value.querySelectorAll('button:not(:disabled)')
+  const first = buttons[0]
+  const last = buttons[buttons.length - 1]
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === title.value)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 </script>
 
 <template>
   <Teleport to="body">
-    <AnimatePresence>
-      <Motion
-        v-if="isOpen"
-        as="div"
-        :initial="{ opacity: 0 }"
-        :animate="{ opacity: 1 }"
-        :exit="{ opacity: 0 }"
-        :transition="{ duration: 0.16 }"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1B2E]/45 p-4 backdrop-blur-[1px]"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="theory-modal-title"
-        @click.self="emit('close')"
-      >
-        <Motion
-          as="div"
-          :initial="{ opacity: 0, scale: 0.98, y: 8 }"
-          :animate="{ opacity: 1, scale: 1, y: 0 }"
-          :exit="{ opacity: 0, scale: 0.98, y: 6 }"
-          :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
-          class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-2 border-[#1E1B2E] bg-white shadow-[6px_6px_0_#FFD43B]"
-        >
-          <!-- Header Modal -->
-          <div class="flex items-start justify-between gap-4 border-b border-[#EDE3D2] px-6 py-5">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-block rounded-full bg-[#FFD43B] px-3 py-0.5 text-xs font-extrabold text-[#1E1B2E] tabular-nums">
-                  Prinsip #{{ activeHeuristic.number }}
-                </span>
-                <span
-                  class="inline-block rounded-full px-3 py-0.5 text-xs font-bold"
-                  :class="
-                    activeHeuristic.quizType === 'interactive'
-                      ? 'bg-[#DDF3FF] text-[#0369A1]'
-                      : 'bg-[#F5F2EB] text-[#656178]'
-                  "
-                >
-                  {{ activeHeuristic.quizType === 'interactive' ? 'Simulasi Interaktif' : 'Studi Kasus Statis' }}
-                </span>
-              </div>
-              <h2 id="theory-modal-title" class="mt-2 text-xl font-extrabold tracking-tight text-[#1E1B2E]">
-                {{ activeHeuristic.title }}
-              </h2>
-            </div>
+    <dialog
+      ref="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="theory-modal-title"
+      :style="{ '--principle-accent': theme.accent }"
+      class="theory m-auto overflow-hidden rounded-3xl border-2 border-hl-ink bg-white text-hl-ink"
+      @cancel.prevent="emit('close')"
+      @keydown.tab="cycleFocus"
+      @pointerdown="pressedBackdrop = $event.target === dialog"
+      @click.self="pressedBackdrop && emit('close')"
+    >
+      <div ref="sheet" class="sheet flex max-h-[calc(90dvh-4px)] flex-col">
+        <header class="flex shrink-0 items-start gap-3 border-b-2 border-hl-ink p-4 sm:items-center sm:gap-4 sm:px-6 sm:py-5">
+          <span class="hidden size-14 shrink-0 place-items-center rounded-2xl border-2 border-hl-ink bg-white shadow-[3px_3px_0_#1E1B2E] sm:grid">
+            <component :is="theme.icon" aria-hidden="true" :size="28" :stroke-width="2.4" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-hl-ink bg-white px-2.5 py-0.5 text-xs font-extrabold tabular-nums">
+              <component :is="theme.icon" aria-hidden="true" class="sm:hidden" :size="15" />
+              Prinsip #{{ current.number }}
+            </span>
+            <h2 id="theory-modal-title" ref="title" tabindex="-1" autofocus
+              class="mt-1.5 text-xl leading-tight font-extrabold tracking-tight focus-visible:outline-hl-ink sm:text-2xl">
+              {{ current.title }}
+            </h2>
+          </div>
+          <button type="button" class="action size-11 shrink-0 bg-white" aria-label="Tutup materi" @click="emit('close')">
+            <X aria-hidden="true" :size="22" :stroke-width="2.5" />
+          </button>
+        </header>
 
-            <button
-              type="button"
-              class="rounded-full border border-[#1E1B2E] p-1.5 text-[#1E1B2E] transition-colors hover:border-[#E11D48] hover:bg-[#FFE5E5] hover:text-[#E11D48]"
-              aria-label="Tutup ringkasan teori"
-              @click="emit('close')"
-            >
-              <X class="h-4 w-4" :stroke-width="2" />
+        <div ref="content" class="reading min-h-0 overflow-y-auto overscroll-contain">
+          <div v-if="!initialHeuristicNumber" role="group" aria-label="Pilih prinsip"
+            class="flex flex-wrap justify-center gap-1.5 border-b-2 border-hl-ink bg-hl-bg px-3 py-3 sm:gap-2">
+            <button v-for="h in HEURISTICS_DATA" :key="h.number" type="button"
+              class="action size-11 bg-white tabular-nums" :aria-pressed="number === h.number"
+              :aria-label="'Prinsip ' + h.number" @click="selectPrinciple(h.number)">
+              {{ h.number }}
             </button>
           </div>
 
-          <!-- Pemilih Daftar 10 Prinsip saat dibuka sebagai Referensi Umum di Arena -->
-          <div
-            v-if="isReferenceDirectoryMode"
-            class="border-b border-[#EDE3D2] bg-[#FFF9EE] px-6 py-3.5"
-          >
-            <p class="mb-2 text-xs font-bold text-[#656178]">
-              Pilih nomor prinsip untuk membaca ringkasan teori (01–10):
-            </p>
-            <div class="flex flex-wrap gap-1.5">
-              <button
-                v-for="item in HEURISTICS_DATA"
-                :key="item.number"
-                type="button"
-                class="rounded-full px-3 py-1 text-xs font-extrabold tabular-nums transition-colors"
-                :class="
-                  activeNumber === item.number
-                    ? 'bg-[#7C5CFF] text-white'
-                    : 'border border-[#DDD3C0] bg-white text-[#656178] hover:border-[#1E1B2E] hover:text-[#1E1B2E]'
-                "
-                @click="activeNumber = item.number"
-              >
-                {{ item.number }}
+          <div class="p-4 sm:p-6">
+            <HeuristicVisualExample v-if="showingExample" :key="current.number" ref="example"
+              :heuristic="current" @back="toggleExample(false)" />
+            <div v-else class="space-y-5">
+              <div>
+                <p class="rounded-2xl border-2 border-hl-ink bg-hl-bg px-4 py-3 text-base leading-snug font-extrabold sm:text-lg">
+                  {{ current.shortSummary }}
+                </p>
+                <p class="mt-3 text-sm leading-relaxed text-hl-muted sm:text-base">{{ current.theoryExplanation }}</p>
+              </div>
+              <section>
+                <h3 class="text-base font-extrabold">Yang perlu dicek di layar</h3>
+                <ul class="mt-2.5 space-y-2.5">
+                  <li v-for="indicator in current.uiIndicators" :key="indicator" class="flex items-start gap-2.5 text-sm leading-relaxed">
+                    <span class="tick mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 border-hl-ink">
+                      <Check :size="13" :stroke-width="3.5" aria-hidden="true" />
+                    </span>
+                    {{ indicator }}
+                  </li>
+                </ul>
+              </section>
+              <button type="button" ref="exampleButton" class="action bg-hl-yellow px-4" @click="toggleExample(true)">
+                <PanelsTopLeft aria-hidden="true" :size="18" /> Lihat contoh visual
               </button>
             </div>
           </div>
+        </div>
 
-          <!-- Isi Konten -->
-          <div class="space-y-5 overflow-y-auto px-6 py-5">
-            <div>
-              <p class="text-sm font-bold leading-relaxed text-[#1E1B2E]">
-                {{ activeHeuristic.shortSummary }}
-              </p>
-              <p class="mt-2 text-sm leading-relaxed text-[#656178]">
-                {{ activeHeuristic.theoryExplanation }}
-              </p>
-            </div>
-
-            <div class="rounded-2xl border-2 border-[#EDE3D2] bg-[#FFF9EE] p-4">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1E1B2E]">
-                Indikator Pemeriksaan di Antarmuka
-              </h3>
-              <ul class="mt-3 space-y-2.5">
-                <li
-                  v-for="(indicator, idx) in activeHeuristic.uiIndicators"
-                  :key="idx"
-                  class="flex items-start gap-2.5 text-sm leading-relaxed text-[#1E1B2E]"
-                >
-                  <span class="mt-0.5 rounded-full bg-[#7C5CFF] px-2 py-0.5 text-[10px] font-extrabold text-white tabular-nums">
-                    0{{ idx + 1 }}
-                  </span>
-                  <span>{{ indicator }}</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div class="rounded-2xl border-2 border-[#FECDD3] bg-[#FFF5F5] p-4">
-                <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#BE123C]">
-                  <AlertTriangle class="h-3.5 w-3.5 shrink-0" :stroke-width="2" />
-                  <span>Contoh Pelanggaran UI</span>
-                </div>
-                <p class="mt-2 text-xs leading-relaxed text-[#656178]">
-                  {{ activeHeuristic.badExample }}
-                </p>
-              </div>
-
-              <div class="rounded-2xl border-2 border-[#A7F3D0] bg-[#ECFDF5] p-4">
-                <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#047857]">
-                  <CheckCircle2 class="h-3.5 w-3.5 shrink-0" :stroke-width="2" />
-                  <span>Penerapan UI yang Tepat</span>
-                </div>
-                <p class="mt-2 text-xs leading-relaxed text-[#656178]">
-                  {{ activeHeuristic.goodExample }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Footer -->
-          <div class="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#EDE3D2] bg-[#FFF9EE] px-6 py-4">
-            <button
-              type="button"
-              class="rounded-full border-2 border-[#1E1B2E] bg-white px-4 py-2 text-xs font-bold text-[#1E1B2E] transition-colors hover:bg-[#F5F2EB]"
-              @click="emit('close')"
-            >
-              Tutup
-            </button>
-
-            <button
-              v-if="allowLaunchSimulation"
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-full bg-[#38BDF8] px-5 py-2 text-xs font-extrabold text-[#1E1B2E] shadow-[2px_2px_0_#1E1B2E] transition-transform hover:-translate-y-0.5 hover:bg-[#60CDFF]"
-              @click="emit('start-mission', activeHeuristic.missionCode)"
-            >
-              <span>Coba Simulasi Terkait</span>
-              <ArrowRight class="h-4 w-4" :stroke-width="2.2" />
-            </button>
-          </div>
-        </Motion>
-      </Motion>
-    </AnimatePresence>
+        <footer class="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t-2 border-hl-ink bg-hl-bg p-4 sm:px-6">
+          <button type="button" class="action bg-white px-4" @click="emit('close')">Tutup</button>
+          <button v-if="showingExample && isInteractive(current.number)" type="button" class="action bg-white px-4" @click="replay">
+            <RotateCcw aria-hidden="true" :size="16" /> Ulangi contoh
+          </button>
+          <button v-if="!showingExample && allowLaunchSimulation" type="button" class="action bg-[#38BDF8] px-4"
+            @click="emit('start-mission', current.missionCode)">
+            Coba simulasi terkait <ArrowRight aria-hidden="true" :size="17" />
+          </button>
+        </footer>
+      </div>
+    </dialog>
   </Teleport>
 </template>
+
+<style scoped>
+:global(html:has(dialog.theory[open])) { overflow: hidden; }
+.theory {
+  width: min(48rem, 100% - 2rem);
+  max-width: none;
+  max-height: 90dvh;
+  box-shadow: 6px 6px 0 var(--principle-accent);
+  overflow-wrap: anywhere;
+}
+.theory::backdrop { background: rgb(30 27 46 / 55%); }
+header, .tick, .action[aria-pressed="true"] { background: var(--principle-accent); }
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: 2px solid var(--color-hl-ink);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--color-hl-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.action[aria-pressed="true"] { border-width: 3px; box-shadow: none; }
+.theory :deep(button:focus-visible) { outline: 3px solid #1e1b2e; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .theory[open] { animation: arrive 180ms ease-out; }
+  .action { transition: transform 150ms ease; }
+  .action:hover { transform: translateY(-2px); }
+  .action:active { transform: translateY(1px); }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(6px) scale(.985); }
+}
+@media (max-height: 650px), (max-width: 480px) {
+  .sheet { overflow-y: auto; overscroll-behavior: contain; }
+  .reading { flex: none; overflow: visible; }
+}
+</style>
