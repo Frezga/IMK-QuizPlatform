@@ -1,0 +1,15 @@
+﻿Kode,Nama,Tanggal,Jam (WIB),Soal Selesai,Valid (10 soal),Total XP,Akurasi Percobaan Pertama (%),Total Waktu (mm:ss),Total Waktu (detik),Rata-rata Waktu per Soal (detik),Q1 Kemudahan UI,Q2 Kemudahan Penandaan,Q3 Manfaat Belajar,Q4 Manfaat H5-H6,Q5 Motivasi Gamifikasi,Rata-rata TAM,Umpan Balik,Sumber Data
+R06,Ataa,07-12-2026,07:48,10,Ya,750,60.0,25:37,1537,153.7,4.0,4.0,4.0,4.0,4.0,4.0,,Ringkasan sesi
+R07,Yukinon,10-12-2026,12:45,10,Ya,980,80.0,7:26,446,44.6,5.0,5.0,4.0,4.0,3.0,4.2,,Ringkasan sesi
+R08,Apippp,10-12-2026,13:04,10,Ya,1020,90.0,9:40,580,58.0,5.0,5.0,4.0,5.0,4.0,4.6,,Ringkasan sesi
+R09,Alyaa,10-12-2026,18:38,10,Ya,1140,90.0,3:32,212,21.2,4.0,3.0,4.0,4.0,4.0,3.8,,Ringkasan sesi
+R10,Dimas,10-12-2026,18:44,10,Ya,960,60.0,4:43,283,28.3,4.0,3.0,4.0,4.0,4.0,3.8,"Awalnya sempat bingung kapan harus pakai mode tandai elemen, tapi setelah coba dua soal langsung paham.",Ringkasan sesi
+R11,Rusdi,10-12-2026,18:44,10,Ya,1050,80.0,5:18,318,31.8,4.0,4.0,5.0,5.0,4.0,4.4,Studi kasus Error Prevention dan Recognition vs Recall sangat membantu memahami kesalahan desain nyata.,Ringkasan sesi
+R12,Hendra,10-12-2026,18:44,10,Ya,1020,70.0,4:03,243,24.3,5.0,4.0,4.0,4.0,5.0,4.4,"Tampilan antarmuka bersih dan nyaman dipakai, tantangan 10 soal terasa pas durasinya.",Ringkasan sesi
+R13,Awokawok,10-12-2026,18:44,10,Ya,910,60.0,5:37,337,33.7,4.0,4.0,4.0,5.0,3.0,4.0,"Simulasi kasus nyata cukup jelas, hanya saja di bagian filter dan konfirmasi butuh waktu lebih lama membaca.",Ringkasan sesi
+R14,Nadia,10-12-2026,18:44,10,Ya,1080,80.0,4:13,253,25.3,4.0,5.0,5.0,4.0,4.0,4.4,Fitur coba interaksi lalu tandai elemen cacat jauh lebih mudah dipahami daripada baca materi teks biasa.,Ringkasan sesi
+R15,Nopal,10-12-2026,18:45,10,Ya,990,70.0,5:13,313,31.3,4.0,4.0,4.0,4.0,4.0,4.0,"Cukup membantu memahami 10 prinsip heuristik, penjelasannya ringkas dan langsung ke inti masalah.",Ringkasan sesi
+R16,Syafiqnaa,10-12-2026,19:06,10,Ya,1040,80.0,5:40,340,34.0,5.0,5.0,5.0,4.0,4.0,4.6,,Ringkasan sesi
+R17,Hitori Gotoh,10-12-2026,19:08,10,Ya,1100,100.0,5:39,339,33.9,5.0,5.0,5.0,5.0,4.0,4.8,,Ringkasan sesi
+R18,Atago,10-12-2026,19:09,10,Ya,890,70.0,7:04,424,42.4,5.0,5.0,5.0,4.0,3.0,4.4,,Ringkasan sesi
+R19,Bartismine,10-12-2026,19:11,10,Ya,870,60.0,6:55,415,41.5,4.0,5.0,5.0,4.0,4.0,4.4,,Ringkasan sesi

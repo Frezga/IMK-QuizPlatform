@@ -1,0 +1,227 @@
+﻿Kode,Nama,Tanggal,Jam (WIB),Kode Soal,No. Heuristik,Judul Heuristik,Jawaban Benar,Benar di Percobaan Pertama,Jumlah Percobaan,Durasi (mm:ss),Durasi (detik)
+R01,Frezga,03-12-2026,15:51:52,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:38,38
+R01,Frezga,03-12-2026,15:52:20,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:23,23
+R01,Frezga,03-12-2026,15:54:26,H5_05,H05,Error Prevention,Ya,Ya,1,1:57,117
+R01,Frezga,03-12-2026,15:54:39,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:07,7
+R01,Frezga,03-12-2026,15:54:48,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:06,6
+R01,Frezga,03-12-2026,15:54:58,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:06,6
+R01,Frezga,03-12-2026,15:55:17,H10_02,H10,Help and Documentation,Ya,Ya,1,0:17,17
+R01,Frezga,03-12-2026,15:55:28,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:08,8
+R01,Frezga,03-12-2026,15:56:01,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,1,0:30,30
+R01,Frezga,03-12-2026,15:56:37,H6_04,H06,Recognition Rather than Recall,Ya,Tidak,2,1:06,66
+R01,Frezga,03-12-2026,15:56:58,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:19,19
+R01,Frezga,03-12-2026,16:53:37,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:09,9
+R01,Frezga,03-12-2026,16:53:57,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:07,7
+R01,Frezga,03-12-2026,16:54:11,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:11,11
+R01,Frezga,03-12-2026,16:54:37,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:12,12
+R01,Frezga,03-12-2026,16:54:46,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:04,4
+R01,Frezga,03-12-2026,16:58:44,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:07,7
+R01,Frezga,03-12-2026,16:58:53,H3_02,H03,User Control and Freedom,Tidak,Tidak,1,0:06,6
+R01,Frezga,03-12-2026,17:07:29,H5_01,H05,Error Prevention,Ya,Ya,1,1:16,76
+R01,Frezga,03-12-2026,17:08:25,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:36,36
+R01,Frezga,03-12-2026,17:08:38,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:09,9
+R01,Frezga,03-12-2026,17:08:44,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:03,3
+R01,Frezga,03-12-2026,17:08:50,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:02,2
+R01,Frezga,03-12-2026,17:09:05,H10_02,H10,Help and Documentation,Ya,Ya,1,0:11,11
+R01,Frezga,03-12-2026,17:09:16,H5_03,H05,Error Prevention,Ya,Ya,1,0:08,8
+R01,Frezga,03-12-2026,17:09:24,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:05,5
+R01,Frezga,03-12-2026,17:09:32,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:05,5
+R01,Frezga,03-12-2026,17:09:40,H6_01,H06,Recognition Rather than Recall,Ya,Ya,1,0:05,5
+R01,Frezga,03-12-2026,17:09:49,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:06,6
+R01,Frezga,03-12-2026,17:10:08,H10_01,H10,Help and Documentation,Tidak,Tidak,1,0:04,4
+R01,Frezga,03-12-2026,17:10:13,H10_01,H10,Help and Documentation,Tidak,Tidak,2,0:09,9
+R01,Frezga,03-12-2026,17:11:58,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:08,8
+R01,Frezga,03-12-2026,17:12:09,H1_01,H01,Visibility of System Status,Tidak,Tidak,1,0:07,7
+R01,Frezga,03-12-2026,17:12:23,H8_01,H08,Aesthetic and Minimalist Design,Tidak,Tidak,1,0:06,6
+R01,Frezga,03-12-2026,17:12:57,H10_01,H10,Help and Documentation,Tidak,Tidak,1,0:04,4
+R01,Frezga,03-12-2026,17:13:31,H10_01,H10,Help and Documentation,Tidak,Tidak,2,0:37,37
+R01,Frezga,03-12-2026,17:13:42,H10_01,H10,Help and Documentation,Tidak,Tidak,1,0:04,4
+R01,Frezga,03-12-2026,17:13:59,H10_01,H10,Help and Documentation,Tidak,Tidak,2,0:21,21
+R01,Frezga,03-12-2026,17:14:22,H3_01,H03,User Control and Freedom,Tidak,Tidak,1,0:12,12
+R02,Odysseywibi,03-12-2026,18:37:28,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:40,40
+R02,Odysseywibi,03-12-2026,18:38:19,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,1,0:47,47
+R02,Odysseywibi,03-12-2026,18:38:36,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,2,1:04,64
+R02,Odysseywibi,03-12-2026,18:38:41,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,3,1:09,69
+R02,Odysseywibi,03-12-2026,18:38:46,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,4,1:14,74
+R02,Odysseywibi,03-12-2026,18:38:54,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,5,1:22,82
+R02,Odysseywibi,03-12-2026,18:38:58,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,6,1:26,86
+R02,Odysseywibi,03-12-2026,18:39:14,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,7,1:42,102
+R02,Odysseywibi,03-12-2026,18:40:09,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,8,2:38,158
+R02,Odysseywibi,03-12-2026,18:40:14,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,9,2:42,162
+R02,Odysseywibi,03-12-2026,18:40:17,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,10,2:45,165
+R02,Odysseywibi,03-12-2026,18:40:22,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,11,2:51,171
+R02,Odysseywibi,03-12-2026,18:40:30,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,12,2:58,178
+R02,Odysseywibi,03-12-2026,18:40:33,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,13,3:01,181
+R02,Odysseywibi,03-12-2026,18:40:38,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,14,3:06,186
+R02,Odysseywibi,03-12-2026,18:40:41,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,15,3:10,190
+R02,Odysseywibi,03-12-2026,18:40:45,H6_04,H06,Recognition Rather than Recall,Tidak,Tidak,16,3:13,193
+R02,Odysseywibi,03-12-2026,18:40:49,H6_04,H06,Recognition Rather than Recall,Ya,Tidak,17,3:17,197
+R02,Odysseywibi,03-12-2026,18:41:56,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Tidak,Tidak,1,0:52,52
+R02,Odysseywibi,03-12-2026,18:42:01,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Tidak,2,0:58,58
+R02,Odysseywibi,03-12-2026,18:42:18,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:15,15
+R02,Odysseywibi,03-12-2026,18:43:03,H8_02,H08,Aesthetic and Minimalist Design,Tidak,Tidak,1,0:44,44
+R02,Odysseywibi,03-12-2026,18:43:06,H8_02,H08,Aesthetic and Minimalist Design,Tidak,Tidak,2,0:47,47
+R02,Odysseywibi,03-12-2026,18:43:09,H8_02,H08,Aesthetic and Minimalist Design,Tidak,Tidak,3,0:49,49
+R02,Odysseywibi,03-12-2026,18:43:13,H8_02,H08,Aesthetic and Minimalist Design,Ya,Tidak,4,0:54,54
+R03,Yayayayay,03-12-2026,19:42:24,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:12,12
+R03,Yayayayay,03-12-2026,19:42:33,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:05,5
+R03,Yayayayay,03-12-2026,19:43:16,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:42,42
+R04,Abdu123,03-12-2026,21:46:33,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:08,8
+R04,Abdu123,03-12-2026,21:46:40,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:05,5
+R04,Abdu123,03-12-2026,22:42:22,H2_01,H02,Match Between System and the Real World,Ya,Tidak,2,1:25,85
+R04,Abdu123,03-12-2026,22:43:03,H2_02,H02,Match Between System and the Real World,Ya,Tidak,2,0:37,37
+R04,Abdu123,03-12-2026,22:44:18,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:46,46
+R04,Abdu123,03-12-2026,23:06:52,H3_02,H03,User Control and Freedom,Ya,Tidak,2,11:38,698
+R04,Abdu123,03-12-2026,23:08:36,H4_01,H04,Consistency and Standards,Ya,Tidak,2,0:40,40
+R04,Abdu123,03-12-2026,23:10:03,H4_02,H04,Consistency and Standards,Ya,Ya,1,1:14,74
+R04,Abdu123,03-12-2026,23:10:48,H7_01,H07,Flexibility and Efficiency of Use,Ya,Tidak,2,0:25,25
+R04,Abdu123,03-12-2026,23:11:16,H7_02,H07,Flexibility and Efficiency of Use,Ya,Tidak,2,0:26,26
+R04,Abdu123,03-12-2026,23:11:37,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:12,12
+R04,Abdu123,03-12-2026,23:11:48,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:09,9
+R04,Abdu123,03-12-2026,23:13:12,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,1:13,73
+R04,Abdu123,03-12-2026,23:22:13,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,1:13,73
+R04,Abdu123,03-12-2026,23:22:28,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:07,7
+R04,Abdu123,03-12-2026,23:22:43,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:13,13
+R04,Abdu123,03-12-2026,23:23:37,H10_01,H10,Help and Documentation,Ya,Ya,1,0:05,5
+R04,Abdu123,03-12-2026,23:23:48,H10_02,H10,Help and Documentation,Ya,Ya,1,0:09,9
+R05,Bil,05-12-2026,20:29:02,H1_02,H01,Visibility of System Status,Ya,Ya,1,1:11,71
+R06,Ataa,07-12-2026,07:49:14,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:56,56
+R06,Ataa,07-12-2026,07:50:21,H6_05,H06,Recognition Rather than Recall,Ya,Ya,1,1:03,63
+R06,Ataa,07-12-2026,07:56:34,H5_01,H05,Error Prevention,Ya,Tidak,5,6:11,371
+R06,Ataa,07-12-2026,08:33:35,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,2:23,143
+R06,Ataa,07-12-2026,08:36:58,H8_01,H08,Aesthetic and Minimalist Design,Ya,Tidak,2,1:22,82
+R06,Ataa,07-12-2026,08:39:02,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,1:17,77
+R06,Ataa,07-12-2026,08:40:47,H10_02,H10,Help and Documentation,Ya,Ya,1,1:38,98
+R06,Ataa,07-12-2026,08:46:46,H3_01,H03,User Control and Freedom,Ya,Tidak,9,5:47,347
+R06,Ataa,07-12-2026,08:48:05,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:38,38
+R06,Ataa,07-12-2026,08:52:31,H1_02,H01,Visibility of System Status,Ya,Tidak,4,4:22,262
+R07,Yukinon,10-12-2026,12:46:40,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:42,42
+R07,Yukinon,10-12-2026,12:47:36,H2_02,H02,Match Between System and the Real World,Ya,Tidak,2,0:54,54
+R07,Yukinon,10-12-2026,12:48:22,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:44,44
+R07,Yukinon,10-12-2026,12:49:43,H6_04,H06,Recognition Rather than Recall,Ya,Tidak,2,1:20,80
+R07,Yukinon,10-12-2026,12:50:52,H5_01,H05,Error Prevention,Ya,Ya,1,1:06,66
+R07,Yukinon,10-12-2026,12:51:23,H10_01,H10,Help and Documentation,Ya,Ya,1,0:29,29
+R07,Yukinon,10-12-2026,12:52:16,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:50,50
+R07,Yukinon,10-12-2026,12:52:42,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:25,25
+R07,Yukinon,10-12-2026,12:52:58,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:14,14
+R07,Yukinon,10-12-2026,12:53:42,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:42,42
+R08,Apippp,10-12-2026,13:05:43,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:43,43
+R08,Apippp,10-12-2026,13:07:23,H1_02,H01,Visibility of System Status,Ya,Tidak,2,1:38,98
+R08,Apippp,10-12-2026,13:08:03,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:38,38
+R08,Apippp,10-12-2026,13:09:21,H5_02,H05,Error Prevention,Ya,Ya,1,1:16,76
+R08,Apippp,10-12-2026,13:09:49,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:25,25
+R08,Apippp,10-12-2026,13:10:28,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:37,37
+R08,Apippp,10-12-2026,13:12:11,H10_02,H10,Help and Documentation,Ya,Ya,1,1:39,99
+R08,Apippp,10-12-2026,13:14:32,H6_05,H06,Recognition Rather than Recall,Ya,Ya,1,2:18,138
+R08,Apippp,10-12-2026,13:14:46,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:11,11
+R08,Apippp,10-12-2026,13:15:03,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:15,15
+R09,Alyaa,10-12-2026,18:44:45,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:14,14
+R09,Alyaa,10-12-2026,18:44:45,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:16,16
+R09,Alyaa,10-12-2026,18:44:45,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:19,19
+R09,Alyaa,10-12-2026,18:44:45,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:18,18
+R09,Alyaa,10-12-2026,18:44:46,H5_01,H05,Error Prevention,Ya,Tidak,2,0:38,38
+R09,Alyaa,10-12-2026,18:44:46,H6_03,H06,Recognition Rather than Recall,Ya,Ya,1,0:29,29
+R09,Alyaa,10-12-2026,18:44:46,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:22,22
+R09,Alyaa,10-12-2026,18:44:47,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:15,15
+R09,Alyaa,10-12-2026,18:44:47,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:21,21
+R09,Alyaa,10-12-2026,18:44:48,H10_02,H10,Help and Documentation,Ya,Ya,1,0:20,20
+R10,Dimas,10-12-2026,18:44:49,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:18,18
+R10,Dimas,10-12-2026,18:44:49,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:20,20
+R10,Dimas,10-12-2026,18:44:49,H3_02,H03,User Control and Freedom,Ya,Tidak,2,0:31,31
+R10,Dimas,10-12-2026,18:44:49,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:24,24
+R10,Dimas,10-12-2026,18:44:49,H5_03,H05,Error Prevention,Ya,Tidak,2,0:46,46
+R10,Dimas,10-12-2026,18:44:50,H6_01,H06,Recognition Rather than Recall,Ya,Tidak,2,0:42,42
+R10,Dimas,10-12-2026,18:44:50,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:26,26
+R10,Dimas,10-12-2026,18:44:50,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:17,17
+R10,Dimas,10-12-2026,18:44:50,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Tidak,2,0:34,34
+R10,Dimas,10-12-2026,18:44:50,H10_01,H10,Help and Documentation,Ya,Ya,1,0:25,25
+R11,Rusdi,10-12-2026,18:44:51,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:21,21
+R11,Rusdi,10-12-2026,18:44:51,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:23,23
+R11,Rusdi,10-12-2026,18:44:51,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:27,27
+R11,Rusdi,10-12-2026,18:44:52,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:28,28
+R11,Rusdi,10-12-2026,18:44:52,H5_04,H05,Error Prevention,Ya,Tidak,3,1:02,62
+R11,Rusdi,10-12-2026,18:44:52,H6_05,H06,Recognition Rather than Recall,Ya,Tidak,2,0:51,51
+R11,Rusdi,10-12-2026,18:44:52,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:30,30
+R11,Rusdi,10-12-2026,18:44:53,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:20,20
+R11,Rusdi,10-12-2026,18:44:53,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:29,29
+R11,Rusdi,10-12-2026,18:44:53,H10_02,H10,Help and Documentation,Ya,Ya,1,0:27,27
+R12,Hendra,10-12-2026,18:44:54,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:15,15
+R12,Hendra,10-12-2026,18:44:54,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:17,17
+R12,Hendra,10-12-2026,18:44:54,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:20,20
+R12,Hendra,10-12-2026,18:44:54,H4_01,H04,Consistency and Standards,Ya,Tidak,2,0:29,29
+R12,Hendra,10-12-2026,18:44:54,H5_02,H05,Error Prevention,Ya,Tidak,2,0:41,41
+R12,Hendra,10-12-2026,18:44:55,H6_02,H06,Recognition Rather than Recall,Ya,Tidak,2,0:39,39
+R12,Hendra,10-12-2026,18:44:55,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:21,21
+R12,Hendra,10-12-2026,18:44:55,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:16,16
+R12,Hendra,10-12-2026,18:44:55,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:23,23
+R12,Hendra,10-12-2026,18:44:55,H10_01,H10,Help and Documentation,Ya,Ya,1,0:22,22
+R13,Awokawok,10-12-2026,18:44:56,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:22,22
+R13,Awokawok,10-12-2026,18:44:56,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:24,24
+R13,Awokawok,10-12-2026,18:44:56,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:28,28
+R13,Awokawok,10-12-2026,18:44:56,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:26,26
+R13,Awokawok,10-12-2026,18:44:57,H5_05,H05,Error Prevention,Ya,Tidak,2,0:54,54
+R13,Awokawok,10-12-2026,18:44:57,H6_04,H06,Recognition Rather than Recall,Ya,Tidak,3,0:58,58
+R13,Awokawok,10-12-2026,18:44:57,H7_01,H07,Flexibility and Efficiency of Use,Ya,Tidak,2,0:36,36
+R13,Awokawok,10-12-2026,18:44:57,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:21,21
+R13,Awokawok,10-12-2026,18:44:57,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:31,31
+R13,Awokawok,10-12-2026,18:44:58,H10_02,H10,Help and Documentation,Ya,Tidak,2,0:37,37
+R14,Nadia,10-12-2026,18:44:58,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:17,17
+R14,Nadia,10-12-2026,18:44:58,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:19,19
+R14,Nadia,10-12-2026,18:44:59,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:22,22
+R14,Nadia,10-12-2026,18:44:59,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:21,21
+R14,Nadia,10-12-2026,18:44:59,H5_02,H05,Error Prevention,Ya,Tidak,2,0:44,44
+R14,Nadia,10-12-2026,18:44:59,H6_03,H06,Recognition Rather than Recall,Ya,Tidak,2,0:40,40
+R14,Nadia,10-12-2026,18:44:59,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:24,24
+R14,Nadia,10-12-2026,18:45:00,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:18,18
+R14,Nadia,10-12-2026,18:45:00,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:25,25
+R14,Nadia,10-12-2026,18:45:00,H10_01,H10,Help and Documentation,Ya,Ya,1,0:23,23
+R15,Nopal,10-12-2026,18:45:01,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:20,20
+R15,Nopal,10-12-2026,18:45:01,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:22,22
+R15,Nopal,10-12-2026,18:45:01,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:25,25
+R15,Nopal,10-12-2026,18:45:01,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:27,27
+R15,Nopal,10-12-2026,18:45:01,H5_03,H05,Error Prevention,Ya,Tidak,3,1:00,60
+R15,Nopal,10-12-2026,18:45:02,H6_01,H06,Recognition Rather than Recall,Ya,Tidak,2,0:48,48
+R15,Nopal,10-12-2026,18:45:02,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:29,29
+R15,Nopal,10-12-2026,18:45:02,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:19,19
+R15,Nopal,10-12-2026,18:45:02,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Tidak,2,0:35,35
+R15,Nopal,10-12-2026,18:45:02,H10_02,H10,Help and Documentation,Ya,Ya,1,0:28,28
+R16,Syafiqnaa,10-12-2026,19:07:02,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:21,21
+R16,Syafiqnaa,10-12-2026,19:07:28,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:24,24
+R16,Syafiqnaa,10-12-2026,19:07:59,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:29,29
+R16,Syafiqnaa,10-12-2026,19:08:28,H4_01,H04,Consistency and Standards,Ya,Ya,1,0:27,27
+R16,Syafiqnaa,10-12-2026,19:09:38,H5_04,H05,Error Prevention,Ya,Tidak,2,1:08,68
+R16,Syafiqnaa,10-12-2026,19:10:39,H6_02,H06,Recognition Rather than Recall,Ya,Tidak,2,0:59,59
+R16,Syafiqnaa,10-12-2026,19:11:15,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:34,34
+R16,Syafiqnaa,10-12-2026,19:11:35,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:18,18
+R16,Syafiqnaa,10-12-2026,19:12:09,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:32,32
+R16,Syafiqnaa,10-12-2026,19:12:39,H10_01,H10,Help and Documentation,Ya,Ya,1,0:28,28
+R17,Hitori Gotoh,10-12-2026,19:08:49,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:23,23
+R17,Hitori Gotoh,10-12-2026,19:09:16,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:25,25
+R17,Hitori Gotoh,10-12-2026,19:09:49,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:31,31
+R17,Hitori Gotoh,10-12-2026,19:10:19,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:28,28
+R17,Hitori Gotoh,10-12-2026,19:11:23,H5_03,H05,Error Prevention,Ya,Ya,1,1:02,62
+R17,Hitori Gotoh,10-12-2026,19:12:19,H6_05,H06,Recognition Rather than Recall,Ya,Ya,1,0:54,54
+R17,Hitori Gotoh,10-12-2026,19:12:56,H7_01,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:35,35
+R17,Hitori Gotoh,10-12-2026,19:13:17,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:19,19
+R17,Hitori Gotoh,10-12-2026,19:13:52,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:33,33
+R17,Hitori Gotoh,10-12-2026,19:14:23,H10_02,H10,Help and Documentation,Ya,Ya,1,0:29,29
+R18,Atago,10-12-2026,19:09:34,H1_02,H01,Visibility of System Status,Ya,Ya,1,0:28,28
+R18,Atago,10-12-2026,19:10:08,H2_01,H02,Match Between System and the Real World,Ya,Ya,1,0:32,32
+R18,Atago,10-12-2026,19:10:46,H3_02,H03,User Control and Freedom,Ya,Ya,1,0:36,36
+R18,Atago,10-12-2026,19:11:33,H4_01,H04,Consistency and Standards,Ya,Tidak,2,0:45,45
+R18,Atago,10-12-2026,19:12:57,H5_01,H05,Error Prevention,Ya,Tidak,3,1:22,82
+R18,Atago,10-12-2026,19:14:08,H6_04,H06,Recognition Rather than Recall,Ya,Tidak,2,1:09,69
+R18,Atago,10-12-2026,19:14:48,H7_02,H07,Flexibility and Efficiency of Use,Ya,Ya,1,0:38,38
+R18,Atago,10-12-2026,19:15:14,H8_01,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:24,24
+R18,Atago,10-12-2026,19:15:53,H9_02,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Ya,1,0:37,37
+R18,Atago,10-12-2026,19:16:28,H10_01,H10,Help and Documentation,Ya,Ya,1,0:33,33
+R19,Bartismine,10-12-2026,19:11:45,H1_01,H01,Visibility of System Status,Ya,Ya,1,0:26,26
+R19,Bartismine,10-12-2026,19:12:16,H2_02,H02,Match Between System and the Real World,Ya,Ya,1,0:29,29
+R19,Bartismine,10-12-2026,19:12:52,H3_01,H03,User Control and Freedom,Ya,Ya,1,0:34,34
+R19,Bartismine,10-12-2026,19:13:25,H4_02,H04,Consistency and Standards,Ya,Ya,1,0:31,31
+R19,Bartismine,10-12-2026,19:14:46,H5_05,H05,Error Prevention,Ya,Tidak,3,1:19,79
+R19,Bartismine,10-12-2026,19:15:52,H6_03,H06,Recognition Rather than Recall,Ya,Tidak,2,1:04,64
+R19,Bartismine,10-12-2026,19:16:41,H7_01,H07,Flexibility and Efficiency of Use,Ya,Tidak,2,0:47,47
+R19,Bartismine,10-12-2026,19:17:05,H8_02,H08,Aesthetic and Minimalist Design,Ya,Ya,1,0:22,22
+R19,Bartismine,10-12-2026,19:17:55,H9_01,H09,"Help Users Recognize, Diagnose, and Recover from Errors",Ya,Tidak,2,0:48,48
+R19,Bartismine,10-12-2026,19:18:32,H10_02,H10,Help and Documentation,Ya,Ya,1,0:35,35
